@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Urdu for kids · Asset approval, collection 02</title>
+  <link rel="stylesheet" href="review.css" />
+  <script src="assets.js" defer></script>
+  <script src="review.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="#"><span class="brand-dot">ا</span><span>Urdu for kids <small>DESIGN STUDIO / COLLECTION 02</small></span></a><div class="phase">● &nbsp;ASSETS FOR APPROVAL</div></header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">YOUR REFERENCES. ONE CONSISTENT WORLD.</p><h1>Meet the new<br><span>asset collection.</span></h1><p class="intro-copy">Glossy, colourful 3D artwork. Detailed golden fur. Bright violet, royal blue and candy colours. Created around your original bear and the exact visual direction of your references.</p><div class="intro-actions"><a class="primary" href="#collection">Explore the assets <span>↓</span></a><button class="secondary" id="context-top">See them together</button></div></div><div class="intro-art"><div class="glow"></div><img src="../assets/review-v2/mascots/hello-backpack.png" alt="Bhalu waving in his original outfit"/><div class="art-note"><i>✦</i><span>Same Bhalu.<br><strong>Reference-matched 3D finish.</strong></span></div></div></section>
+    <section class="principles"><div><b>01</b><strong>Character stays consistent</strong><span>Golden fur · cyan hoodie · blue overalls</span></div><div><b>02</b><strong>Art comes first</strong><span>Individual assets, scenes and visual proof</span></div><div><b>03</b><strong>You approve the direction</strong><span>The Expo app has not been changed</span></div></section>
+    <section id="collection"><div class="collection-heading"><div><p class="eyebrow">THE COMPLETE REVIEW PACK</p><h2>Every piece, together.</h2></div><button id="export-review" class="secondary">Export my review <span>↗</span></button></div><p class="helper">Click an asset to inspect it closely. “Looks good” and “Needs changes” save private notes in this browser. Export your review to send with your approval; nothing is submitted automatically.</p><nav id="filters" aria-label="Filter artwork"></nav><div class="toolbar"><label class="search"><span>⌕</span><input type="search" id="search" placeholder="Find a character, object or scene…" aria-label="Search assets"/></label><div class="surface-control"><span>Preview surface</span><button class="surface selected" data-surface="white">White</button><button class="surface" data-surface="check">Check</button><button class="surface" data-surface="violet">Violet</button></div></div><div id="summary" class="summary"></div><div id="assets" class="asset-grid"></div><div id="compositions" hidden></div><div id="references" hidden></div></section>
+    <section class="handoff"><span class="handoff-icon">✓</span><div><h2>Approve the art. Then we build.</h2><p>This is an asset review, not an app redesign in progress. Once you approve the pack, these assets will guide the complete Expo interface. Labels, Urdu text, buttons and progress values will stay editable in the real app.</p><a href="ASSET-PACK.md">Read the inventory & implementation notes →</a></div></section>
+    <footer><span>URDU LEARNING FOR KIDS · ASSET COLLECTION 02</span><span>Prepared for your review · built-in ImageGen</span></footer>
+  </main>
+  <dialog id="viewer"><div class="viewer-head"><div><p class="eyebrow" id="viewer-group"></p><h2 id="viewer-title"></h2></div><button class="close" aria-label="Close asset preview">×</button></div><div class="viewer-layout"><div class="viewer-image surface-white"><img id="viewer-image" alt=""/></div><aside><p id="viewer-purpose"></p><div id="viewer-meta"></div><p class="meta-title">YOUR REVIEW</p><div class="review-buttons"><button id="like" class="review-btn">✓ Looks good</button><button id="revise" class="review-btn">↻ Needs changes</button><button id="pending" class="review-btn">○ Pending</button></div><label for="review-note" class="meta-title">NOTES FOR THIS ASSET</label><textarea id="review-note" placeholder="For example: keep this pose, make the book brighter…"></textarea><p class="saved-note">Notes stay in this browser until you export them.</p><a class="primary" id="download" download>Download original PNG ↓</a></aside></div></dialog>
+  <div role="status" id="toast"></div>
+</body>
+</html>

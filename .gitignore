@@ -1,0 +1,11 @@
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+.env*
+playwright-report/
+test-results/
+artifacts/*.apk
+artifacts/*.aab
+tmp/

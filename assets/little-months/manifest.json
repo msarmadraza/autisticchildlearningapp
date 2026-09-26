@@ -1,0 +1,107 @@
+{
+  "category": "months",
+  "columns": 4,
+  "rows": 3,
+  "generation": "built-in imagegen",
+  "prompts": "prompts.md",
+  "background": "../little-body/background.png",
+  "mascot": "../review-v2/mascots/curious-pointing.png",
+  "illustrations": [
+    {
+      "id": "january",
+      "file": "january.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1450929,
+      "sha256": "ac7171cd5c8bbc0b73c4c7242ac6ecf5cb77c74ef21f6e2ef2502d7fa4fd583d"
+    },
+    {
+      "id": "february",
+      "file": "february.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1598585,
+      "sha256": "7733c04c6b215c071f253c8b7452ed8e033f17a59db902847f6ce1ec6b852b97"
+    },
+    {
+      "id": "march",
+      "file": "march.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1278108,
+      "sha256": "84f44e6c584add39677596d15046ea2134d5f836e07ed47ed5b4c80bcff2b8fe"
+    },
+    {
+      "id": "april",
+      "file": "april.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1195090,
+      "sha256": "9d75870cd8a06483483c933dfff694d9533b50b02950666a82ebbc8187b5baa6"
+    },
+    {
+      "id": "may",
+      "file": "may.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1366538,
+      "sha256": "0336c8bbdbc190610c03b53a8117b9c2ca285b46815845f9b612dd32254d3652"
+    },
+    {
+      "id": "june",
+      "file": "june.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1482397,
+      "sha256": "936cde9440bb6f318cb629c26db52a7a0f318d5e08898dc3879dee313e9a606c"
+    },
+    {
+      "id": "july",
+      "file": "july.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1187546,
+      "sha256": "8b5b8d060869fe275de2cce0d12f336ade8c63b97a7a05aa50f76406bdb10a42"
+    },
+    {
+      "id": "august",
+      "file": "august.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1231699,
+      "sha256": "4517f588203bdf38f9998d2d198ab9abb90f9004c38e0866571b6dbb0f204325"
+    },
+    {
+      "id": "september",
+      "file": "september.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1349666,
+      "sha256": "e9685d1acf0eaf821a5524e109795f1f364438557a021cdb92e80619850e1a9c"
+    },
+    {
+      "id": "october",
+      "file": "october.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1481731,
+      "sha256": "7ac07fc23e5620585a4aa48fe44e9e52364d196e51c89c20bc7ccc5519a8bbe7"
+    },
+    {
+      "id": "november",
+      "file": "november.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1541157,
+      "sha256": "142b6265f5efe01dafc1b28bd6a0ca3f98934b537145b6508d73192a5e844aa1"
+    },
+    {
+      "id": "december",
+      "file": "december.png",
+      "width": 1254,
+      "height": 1254,
+      "bytes": 1407754,
+      "sha256": "84be319dda6063204d7feed12a4adce979b86e4b14070581d3dbc61ec709a63c"
+    }
+  ]
+}

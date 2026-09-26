@@ -1,0 +1,116 @@
+{
+  "category": "days",
+  "categoryPosition": 7,
+  "layout": {
+    "topRow": 4,
+    "bottomRow": 3,
+    "bottomRowAlignment": "center",
+    "mascot": "left"
+  },
+  "mascot": "../review-v2/mascots/curious-pointing.png",
+  "background": "background.png",
+  "days": [
+    {
+      "id": "monday",
+      "urdu": "پیر",
+      "image": "monday.png"
+    },
+    {
+      "id": "tuesday",
+      "urdu": "منگل",
+      "image": "tuesday.png"
+    },
+    {
+      "id": "wednesday",
+      "urdu": "بدھ",
+      "image": "wednesday.png"
+    },
+    {
+      "id": "thursday",
+      "urdu": "جمعرات",
+      "image": "thursday.png"
+    },
+    {
+      "id": "friday",
+      "urdu": "جمعہ",
+      "image": "friday.png"
+    },
+    {
+      "id": "saturday",
+      "urdu": "ہفتہ",
+      "image": "saturday.png"
+    },
+    {
+      "id": "sunday",
+      "urdu": "اتوار",
+      "image": "sunday.png"
+    }
+  ],
+  "generator": "Built-in image_gen.imagegen",
+  "assets": [
+    {
+      "file": "monday.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "bytes": 1172232,
+      "sha256": "f2187a03fd4c262ac8e583d551e143b8324cc2a15b71a66fb8ec9b39654d34ac"
+    },
+    {
+      "file": "tuesday.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "bytes": 1262437,
+      "sha256": "b9403d9d03fca53d4b572ac22dbba97446e78df901d67d0a55b047e83a45950e"
+    },
+    {
+      "file": "wednesday.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "bytes": 1320336,
+      "sha256": "45b79d23a88a42756a7be7457377bc38db70672d5b5dbd6232a898387208e455"
+    },
+    {
+      "file": "thursday.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "bytes": 1211864,
+      "sha256": "5f644174d5e6ad8b5feb13e193c9712301a94c2adbe317b6f8a48253340bf922"
+    },
+    {
+      "file": "friday.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "bytes": 1301118,
+      "sha256": "7f2ba61acae9713f0a29c198995c3709d054cdcd9cfc8ba4a6639ae96766aae9"
+    },
+    {
+      "file": "saturday.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "bytes": 1710248,
+      "sha256": "9903a9f97e2e3bca3daf53dbb24cae9d72a12b68c3324500acbcb75c0b066e1d"
+    },
+    {
+      "file": "sunday.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGB",
+      "bytes": 1166012,
+      "sha256": "460a8ee04fecf6eb44bb43fcc8e402b23243976347acba0ded26a1889ae9c229"
+    },
+    {
+      "file": "background.png",
+      "width": 1672,
+      "height": 941,
+      "mode": "RGB",
+      "bytes": 1605595,
+      "sha256": "864716ab3d802c797d3eb1357c27f159816011ce8891ea7643d04a6d616cbf72"
+    }
+  ]
+}

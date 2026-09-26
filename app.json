@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Urdu learning for kids",
+    "slug": "urdu-learning-for-kids",
+    "version": "1.0.1",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "icon": "./assets/art/app-icon.png",
+    "ios": {
+      "supportsTablet": true,
+      "requireFullScreen": true,
+      "bundleIdentifier": "com.orbly.urduforkids"
+    },
+    "android": {
+      "package": "com.orbly.urduforkids",
+      "versionCode": 2,
+      "edgeToEdgeEnabled": true
+    },
+    "web": {
+      "bundler": "metro",
+      "name": "Urdu learning for kids",
+      "shortName": "Urdu Kids",
+      "themeColor": "#1BACA0",
+      "backgroundColor": "#FFFCF5",
+      "favicon": "./assets/art/app-icon.png"
+    },
+    "plugins": [
+      "expo-font",
+      ["expo-screen-orientation", { "initialOrientation": "PORTRAIT_UP" }]
+    ]
+  }
+}

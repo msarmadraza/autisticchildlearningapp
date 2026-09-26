@@ -1,0 +1,68 @@
+[
+  {
+    "id": "hero-garden",
+    "title": "Welcome garden",
+    "file": "scenes/hero-garden.png",
+    "purpose": "Home hero; waving backpack bear at right with clear sky at left.",
+    "width": 1774,
+    "height": 887,
+    "group": "scenes",
+    "alpha": false,
+    "status": "new"
+  },
+  {
+    "id": "garden-background",
+    "title": "Garden clean plate",
+    "file": "scenes/garden-background.png",
+    "purpose": "Reusable background behind any transparent mascot pose.",
+    "width": 1774,
+    "height": 887,
+    "group": "scenes",
+    "alpha": false,
+    "status": "new"
+  },
+  {
+    "id": "onboarding-path",
+    "title": "A path to discovery",
+    "file": "scenes/onboarding-path.png",
+    "purpose": "Onboarding scenery with central stepping stone path and rainbow; center crop works for portrait.",
+    "width": 1536,
+    "height": 1024,
+    "group": "scenes",
+    "alpha": false,
+    "status": "new"
+  },
+  {
+    "id": "story-night",
+    "title": "Moonlit story time",
+    "file": "scenes/story-night.png",
+    "purpose": "Story hero; seated bear and glowing moon storybook at right, spacious sky at left.",
+    "width": 1774,
+    "height": 887,
+    "group": "scenes",
+    "alpha": false,
+    "status": "new"
+  },
+  {
+    "id": "sticker-garden",
+    "title": "My sticker garden",
+    "file": "scenes/sticker-garden.png",
+    "purpose": "Reward garden with a broad empty central lawn ready for interactive sticker placement.",
+    "width": 1536,
+    "height": 1024,
+    "group": "scenes",
+    "alpha": false,
+    "status": "new"
+  },
+  {
+    "id": "celebration-stage",
+    "title": "A little star's stage",
+    "file": "scenes/celebration-stage.png",
+    "purpose": "Lesson completion and reward backdrop; place transparent celebrating mascot on gold platform.",
+    "width": 1536,
+    "height": 1024,
+    "group": "scenes",
+    "alpha": false,
+    "status": "new"
+  }
+]

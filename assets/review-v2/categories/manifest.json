@@ -1,0 +1,98 @@
+[
+  {
+    "id": "alphabets-easel",
+    "title": "Urdu alphabets • glossy easel",
+    "purpose": "Alphabet category hero; warm wooden easel, ivory board, violet ا and crayon.",
+    "qaNote": "Reference-close object and glyph. Transparent alpha verified; inspect fine edge antialiasing on dark surfaces.",
+    "file": "assets/review-v2/categories/alphabets-easel.png",
+    "group": "categories",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "numbers-board",
+    "title": "Numbers • Urdu counting board",
+    "purpose": "Numbers category hero with glossy Urdu numerals ۱ ۲ ۳, green/orange/blue.",
+    "qaNote": "Correct reference digit shapes and colors. Transparent alpha verified.",
+    "file": "assets/review-v2/categories/numbers-board.png",
+    "group": "categories",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "words-apple",
+    "title": "Words • apple and flashcard",
+    "purpose": "Words category hero; red apple beside blank ivory flashcard for future text overlay.",
+    "qaNote": "Regenerated from the verified glossy Learn icon; broad halo removed. Blank ivory flashcard now has a green toy frame. Actual alpha verified in inventory.",
+    "file": "assets/review-v2/categories/words-apple.png",
+    "group": "categories",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "colors-palette",
+    "title": "Colors • crayons and palette",
+    "purpose": "Colors category hero; five rainbow crayons and paint palette.",
+    "qaNote": "Five crayons and five paint dabs verified; blank violet box. Transparent alpha verified.",
+    "file": "assets/review-v2/categories/colors-palette.png",
+    "group": "categories",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "body-parts",
+    "title": "Body parts • friendly learner",
+    "purpose": "Body parts category hero; smiling boy plus separate hand, ear and eye teaching illustrations.",
+    "qaNote": "Checkerboard removed using two imagegen edits via white intermediate. Final true transparency verified; five fingers and all three teaching icons present.",
+    "file": "assets/review-v2/categories/body-parts.png",
+    "group": "categories",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "days-calendar",
+    "title": "Days • seven colorful tiles",
+    "purpose": "Days category hero; violet desktop calendar with seven blank tiles for later day-label overlay.",
+    "qaNote": "Seven tiles in four-plus-three arrangement verified. Transparent alpha verified.",
+    "file": "assets/review-v2/categories/days-calendar.png",
+    "group": "categories",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "months-calendars",
+    "title": "Months • seasonal mini calendars",
+    "purpose": "Months category hero; pink, blue and green calendars with snowman, heart and flower.",
+    "qaNote": "Three icons and blank labels verified. Transparent alpha verified.",
+    "file": "assets/review-v2/categories/months-calendars.png",
+    "group": "categories",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "animals-bird",
+    "title": "Animals & birds • bluebird",
+    "purpose": "Animals and birds category hero; cheerful bluebird on leafy branch matching source reference.",
+    "qaNote": "Full wings, tail, branch and leaves in frame. Transparent alpha verified.",
+    "file": "assets/review-v2/categories/animals-bird.png",
+    "group": "categories",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  }
+]

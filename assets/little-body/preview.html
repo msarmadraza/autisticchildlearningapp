@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wonderful me · Body-parts asset preview</title>
+<style>
+@font-face{font-family:Nunito;src:url("../../node_modules/@expo-google-fonts/nunito/800ExtraBold/Nunito_800ExtraBold.ttf")}
+@font-face{font-family:Naskh;src:url("../../node_modules/@expo-google-fonts/noto-naskh-arabic/700Bold/NotoNaskhArabic_700Bold.ttf")}
+*{box-sizing:border-box}body{margin:0;background:#f6f8f3;color:#28443b;font-family:Nunito,"Segoe UI",sans-serif}
+main{max-width:1360px;padding:32px 44px 24px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:24px}.eyebrow{color:#56836d;text-transform:uppercase;font-size:12px;letter-spacing:2px;margin:0 0 6px}h1{margin:0;font-size:34px;letter-spacing:-1px}.title-urdu{font:700 38px/1.6 Naskh,serif;margin:0;color:#47745e}.intro{color:#708079;font-size:14px;margin:8px 0 0}
+.stage{position:relative;display:grid;grid-template-columns:minmax(220px, .82fr) minmax(0,2fr);gap:26px;align-items:center;padding:28px 26px;background:#fffdf6;border:1px solid #e4eadf;border-radius:36px}
+.character{margin:0;position:relative;min-width:0;overflow:hidden;padding:10px 0;background:radial-gradient(ellipse at 50% 55%,#e9f3d7 0%,#eef6df 40%,transparent 68%);border-radius:32px}.character img{display:block;width:145%;max-width:none;height:auto;margin-left:-22.5%}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.part{font:inherit;appearance:none;background:#fff;border:2px solid #e9eee5;border-radius:24px;padding:10px;box-shadow:0 5px 0 #e9eddf;color:#28443b;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s;touch-action:manipulation;min-width:0}
+.part:hover{transform:translateY(-3px);border-color:#9cbea2}.part:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 #e9eddf}.part:focus-visible{outline:3px solid #357254;outline-offset:4px}.part[aria-pressed=true]{border-color:#61a178;box-shadow:0 5px 0 #b9d6a9}
+.art{display:grid;place-items:center;aspect-ratio:1.04;background:var(--tint);border-radius:17px;overflow:hidden}.art img{display:block;width:94%;height:94%;object-fit:contain}.part[data-part=leg] .art img{width:100%;height:100%}
+.caption{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px 0}.word{font:700 30px/1.6 Naskh,serif;flex:1;text-align:center;white-space:nowrap}.speaker{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:50%;background:#edf6e8;color:#588159}
+footer{display:flex;justify-content:space-between;gap:24px;margin-top:18px;color:#768177;font-size:12px;line-height:1.7}footer p{margin:0}footer a{color:#4c785e}
+@media(min-width:1500px){main{padding-top:50px}}
+@media(max-width:950px){main{padding:22px}.stage{padding:20px 14px;gap:14px;grid-template-columns:minmax(150px,.7fr) minmax(0,2fr)}.grid{gap:10px}.part{padding:7px;border-radius:18px}.art{border-radius:12px}.word{font-size:25px}.speaker{width:28px;height:28px}.speaker svg{width:18px}h1{font-size:29px}}
+@media(max-width:650px){main{padding:20px 14px}.title-urdu{font-size:30px}h1{font-size:26px}.stage{grid-template-columns:1fr;padding:16px;border-radius:26px}.character{width:190px;margin:auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.part{padding:10px}.word{font-size:30px}.speaker{width:34px;height:34px}footer{display:block}footer p+p{margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.part{transition:none}.part:hover,.part:active{transform:none}}
+body{background:#f9e5c4 url("background.png") center/cover fixed no-repeat}main{min-height:100vh;display:flex;align-items:center;padding:24px 34px}.stage{width:100%;border:0;background:transparent;padding:16px 0;gap:26px}.character{background:none}.home{position:fixed;left:16px;top:16px;width:52px;height:52px;border:3px solid white;border-bottom:5px solid #2686ce;border-radius:20px;background:linear-gradient(#58bffe,#269cec);display:grid;place-items:center;color:white;z-index:5;box-shadow:0 4px 10px #80613e22}.home:active{transform:scale(.96)}@media(max-width:650px){main{padding:70px 16px 20px}.stage{padding:0}.character{background:none}}
+</style>
+</head>
+<body>
+<a class="home" href="http://localhost:8081/" aria-label="گھر"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3Z"/></svg></a><main>
+
+<section class="stage" aria-label="Boy on the left and eight body-part cards on the right">
+<figure class="character"><img src="boy.png" alt="Friendly full-body boy with his hands and bare feet visible" width="1254" height="1254"></figure>
+<div class="grid" aria-label="Body parts">
+<button class="part" data-part="head" aria-pressed="false" aria-label="Head: سر" style="--tint:#edf5ff"><span class="art"><img src="head.png" alt="Head" width="1254" height="1254"></span><span class="caption"><span class="word" lang="ur" dir="rtl">سر</span><span class="speaker" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span></span></button>
+<button class="part" data-part="eye" aria-pressed="false" aria-label="Eye: آنکھ" style="--tint:#f5efff"><span class="art"><img src="eye.png" alt="Eye" width="1254" height="1254"></span><span class="caption"><span class="word" lang="ur" dir="rtl">آنکھ</span><span class="speaker" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span></span></button>
+<button class="part" data-part="ear" aria-pressed="false" aria-label="Ear: کان" style="--tint:#fff2dc"><span class="art"><img src="ear.png" alt="Ear" width="1254" height="1254"></span><span class="caption"><span class="word" lang="ur" dir="rtl">کان</span><span class="speaker" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span></span></button>
+<button class="part" data-part="nose" aria-pressed="false" aria-label="Nose: ناک" style="--tint:#ffece7"><span class="art"><img src="nose.png" alt="Nose" width="1254" height="1254"></span><span class="caption"><span class="word" lang="ur" dir="rtl">ناک</span><span class="speaker" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span></span></button>
+<button class="part" data-part="mouth" aria-pressed="false" aria-label="Mouth: منہ" style="--tint:#fff0f4"><span class="art"><img src="mouth.png" alt="Mouth" width="1254" height="1254"></span><span class="caption"><span class="word" lang="ur" dir="rtl">منہ</span><span class="speaker" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span></span></button>
+<button class="part" data-part="hand" aria-pressed="false" aria-label="Hand: ہاتھ" style="--tint:#eaf7f1"><span class="art"><img src="hand.png" alt="Hand" width="1254" height="1254"></span><span class="caption"><span class="word" lang="ur" dir="rtl">ہاتھ</span><span class="speaker" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span></span></button>
+<button class="part" data-part="leg" aria-pressed="false" aria-label="Leg: ٹانگ" style="--tint:#fff5de"><span class="art"><img src="leg.png" alt="Leg" width="1254" height="1254"></span><span class="caption"><span class="word" lang="ur" dir="rtl">ٹانگ</span><span class="speaker" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span></span></button>
+<button class="part" data-part="foot" aria-pressed="false" aria-label="Foot: پاؤں" style="--tint:#edf4ff"><span class="art"><img src="foot.png" alt="Foot" width="1254" height="1254"></span><span class="caption"><span class="word" lang="ur" dir="rtl">پاؤں</span><span class="speaker" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></span></span></button>
+</div></section>
+
+</main>
+<script>
+document.querySelectorAll(".part").forEach(card=>card.addEventListener("click",()=>{document.querySelectorAll(".part").forEach(item=>item.setAttribute("aria-pressed",String(item===card)));}));
+</script>
+</body></html>
+

@@ -1,0 +1,20 @@
+{
+  "date": "2026-09-11",
+  "apk": "artifacts/urdu-tracing-full.apk",
+  "bytes": 76761236,
+  "sha256": "0f821f90660f1a11cdb0327dbddb2934718437dab1fec86393059fec857a7106",
+  "package": "com.orbly.urduforkids",
+  "version": "1.0.0",
+  "minimumAndroidApi": 24,
+  "targetAndroidApi": 36,
+  "architectures": [
+    "arm64-v8a",
+    "armeabi-v7a"
+  ],
+  "signature": "APK v2 verified; local development key",
+  "alignment": "16 KB ZIP alignment verified",
+  "guideResourcesMatched": 32,
+  "offlineHermesBundleBytes": 1412376,
+  "automatedTestsPassed": 87,
+  "physicalDeviceTesting": "Not performed: no Android device connected"
+}

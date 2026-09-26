@@ -1,0 +1,57 @@
+[
+  {
+    "id": "nav-home",
+    "title": "Home",
+    "file": "controls/nav-home.png",
+    "purpose": "Home navigation; glossy violet rounded house.",
+    "group": "controls",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "nav-library",
+    "title": "Library",
+    "file": "controls/nav-library.png",
+    "purpose": "Library navigation; glossy violet open book.",
+    "group": "controls",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "nav-profile",
+    "title": "Profile",
+    "file": "controls/nav-profile.png",
+    "purpose": "Profile navigation; friendly violet bear-face icon.",
+    "group": "controls",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "nav-more",
+    "title": "More",
+    "file": "controls/nav-more.png",
+    "purpose": "More navigation; four rounded violet tiles.",
+    "group": "controls",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "nav-settings",
+    "title": "Settings",
+    "file": "controls/nav-settings.png",
+    "purpose": "Parent settings entry; rounded glossy violet gear.",
+    "group": "controls",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  }
+]

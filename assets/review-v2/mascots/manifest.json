@@ -1,0 +1,124 @@
+[
+  {
+    "id": "hello-backpack",
+    "title": "Hello, little learner",
+    "file": "assets/review-v2/mascots/hello-backpack.png",
+    "group": "mascots",
+    "purpose": "Welcome, onboarding and dashboard hero",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "learn-reading",
+    "title": "Let’s read together",
+    "file": "assets/review-v2/mascots/learn-reading.png",
+    "group": "mascots",
+    "purpose": "Learn feature banner and lesson introduction",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "trace-pencil",
+    "title": "Ready, set, trace!",
+    "file": "assets/review-v2/mascots/trace-pencil.png",
+    "group": "mascots",
+    "purpose": "Trace feature banner and writing activities",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "games-goggles",
+    "title": "Let’s play!",
+    "file": "assets/review-v2/mascots/games-goggles.png",
+    "group": "mascots",
+    "purpose": "Games feature banner and game selection",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "stories-book",
+    "title": "A little story magic",
+    "file": "assets/review-v2/mascots/stories-book.png",
+    "group": "mascots",
+    "purpose": "Stories feature banner and storytime narrator",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "speak-listening",
+    "title": "I’m listening",
+    "file": "assets/review-v2/mascots/speak-listening.png",
+    "group": "mascots",
+    "purpose": "Speaking practice, listen and repeat prompts",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "celebrate-star",
+    "title": "Hooray, you did it!",
+    "file": "assets/review-v2/mascots/celebrate-star.png",
+    "group": "mascots",
+    "purpose": "Correct-answer celebration and milestone reward",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "sleepy-pillow",
+    "title": "Rest time",
+    "file": "assets/review-v2/mascots/sleepy-pillow.png",
+    "group": "mascots",
+    "purpose": "Session finished and come back tomorrow state",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "thinking",
+    "title": "Thinking Bhalu",
+    "file": "assets/review-v2/mascots/thinking.png",
+    "group": "mascots",
+    "purpose": "Loading and gentle thinking state",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  },
+  {
+    "id": "gentle-heart",
+    "title": "You can try again",
+    "file": "assets/review-v2/mascots/gentle-heart.png",
+    "group": "mascots",
+    "purpose": "Gentle encouragement after a wrong answer",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "candidate",
+    "qaNote": "Generated cutout currently needs transparency QA; checkerboard may be baked in."
+  },
+  {
+    "id": "curious-pointing",
+    "title": "What do you see?",
+    "file": "assets/review-v2/mascots/curious-pointing.png",
+    "group": "mascots",
+    "purpose": "Points toward lesson cards and interactive choices",
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "status": "new"
+  }
+]

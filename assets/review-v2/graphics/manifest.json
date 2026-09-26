@@ -1,0 +1,66 @@
+[
+  {
+    "id": "learn-tile",
+    "title": "Learn · letter tile & apple",
+    "file": "assets/review-v2/graphics/learn-tile.png",
+    "group": "graphics",
+    "purpose": "Learn shortcut and green lesson banner",
+    "status": "new"
+  },
+  {
+    "id": "trace-pencil",
+    "title": "Trace · pink pencil",
+    "file": "assets/review-v2/graphics/trace-pencil.png",
+    "group": "graphics",
+    "purpose": "Trace shortcut and tracing tools",
+    "status": "new"
+  },
+  {
+    "id": "games-controller",
+    "title": "Games · toy controller",
+    "file": "assets/review-v2/graphics/games-controller.png",
+    "group": "graphics",
+    "purpose": "Games shortcut and game selection cards",
+    "status": "new"
+  },
+  {
+    "id": "stories-book",
+    "title": "Stories · magical book",
+    "file": "assets/review-v2/graphics/stories-book.png",
+    "group": "graphics",
+    "purpose": "Stories shortcut and storybook library",
+    "status": "new"
+  },
+  {
+    "id": "rewards-gift",
+    "title": "Rewards · ribbon gift",
+    "file": "assets/review-v2/graphics/rewards-gift.png",
+    "group": "graphics",
+    "purpose": "Rewards shortcut and surprise unlock",
+    "status": "new"
+  },
+  {
+    "id": "star-trophy",
+    "title": "Progress · golden trophy",
+    "file": "assets/review-v2/graphics/star-trophy.png",
+    "group": "graphics",
+    "purpose": "Level banner and completion milestone",
+    "status": "new"
+  },
+  {
+    "id": "speak-microphone",
+    "title": "Speak · friendly microphone",
+    "file": "assets/review-v2/graphics/speak-microphone.png",
+    "group": "graphics",
+    "purpose": "Speaking practice and replay control",
+    "status": "new"
+  },
+  {
+    "id": "urdu-wordmark",
+    "title": "Brand · Urdu wordmark",
+    "file": "assets/review-v2/graphics/urdu-wordmark.png",
+    "group": "graphics",
+    "purpose": "App wordmark above every major screen",
+    "status": "new"
+  }
+]

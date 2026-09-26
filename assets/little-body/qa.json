@@ -1,0 +1,143 @@
+{
+  "asset_count": 9,
+  "all_rgba": true,
+  "all_have_transparent_background_and_opaque_subject": true,
+  "review": "Visually reviewed each selected generation and all nine at card size in preview.html; selected-state click verified in browser. No app screen integration or Urdu audio implemented in this asset stage.",
+  "assets": [
+    {
+      "file": "boy.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "transparent_pixel_percent": 75.26,
+      "visible_bounds": [
+        244,
+        28,
+        1011,
+        1210
+      ],
+      "bytes": 714806,
+      "sha256": "94981ddbd74bf38db89c952633c1e79e8503c1a9cc31aca8c6554baad446c120"
+    },
+    {
+      "file": "ear.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "transparent_pixel_percent": 67.49,
+      "visible_bounds": [
+        318,
+        128,
+        998,
+        1108
+      ],
+      "bytes": 698011,
+      "sha256": "8077ce98d5e9b797869496e72d16797e79fa20bfb8fba5f3848acdf7760982de"
+    },
+    {
+      "file": "eye.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "transparent_pixel_percent": 65.28,
+      "visible_bounds": [
+        206,
+        203,
+        1068,
+        1003
+      ],
+      "bytes": 828746,
+      "sha256": "d8302b2cd25573961e9d589f60414d4062cbb780a69cd666efdb4de69b970b5d"
+    },
+    {
+      "file": "foot.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "transparent_pixel_percent": 68.45,
+      "visible_bounds": [
+        184,
+        112,
+        1102,
+        1096
+      ],
+      "bytes": 695376,
+      "sha256": "f4d0c553e251bf93a0506f860876499df020e77f58723d645b712539e6cd4b2f"
+    },
+    {
+      "file": "hand.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "transparent_pixel_percent": 71.05,
+      "visible_bounds": [
+        189,
+        165,
+        1067,
+        1114
+      ],
+      "bytes": 651278,
+      "sha256": "5c7ba5f9d306cec75fd026bf5e142cb69a60b71d9c3c8018b0741f81a444a586"
+    },
+    {
+      "file": "head.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "transparent_pixel_percent": 49.96,
+      "visible_bounds": [
+        127,
+        126,
+        1109,
+        1146
+      ],
+      "bytes": 1214570,
+      "sha256": "cee98d81e1890e8805a2cab86438a21522bce98b7413b36f8ca57164aedf421e"
+    },
+    {
+      "file": "leg.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "transparent_pixel_percent": 81.06,
+      "visible_bounds": [
+        376,
+        71,
+        957,
+        1157
+      ],
+      "bytes": 504373,
+      "sha256": "ad3c71b941c37399ab1c6370a1072fd9dec4edf655098925ae170c132bd4f381"
+    },
+    {
+      "file": "mouth.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "transparent_pixel_percent": 67.47,
+      "visible_bounds": [
+        85,
+        355,
+        1167,
+        988
+      ],
+      "bytes": 712228,
+      "sha256": "be8f2f849ae065dede5b936409bd5e088904b606046cdcf8350d60502a84c725"
+    },
+    {
+      "file": "nose.png",
+      "width": 1254,
+      "height": 1254,
+      "mode": "RGBA",
+      "transparent_pixel_percent": 66.11,
+      "visible_bounds": [
+        181,
+        135,
+        1077,
+        1119
+      ],
+      "bytes": 754387,
+      "sha256": "3bc4c6532fd1f58c4f505d919df3f22b0977ba044541f749d5f9a2aaeb22a74a"
+    }
+  ]
+}

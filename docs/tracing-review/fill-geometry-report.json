@@ -1,0 +1,596 @@
+[
+  {
+    "letter": "alif",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 197,
+          "area": 79914
+        }
+      }
+    ],
+    "fillPixels": 101619
+  },
+  {
+    "letter": "bay",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 343,
+          "area": 117964
+        }
+      },
+      {
+        "3": {
+          "votes": 2,
+          "area": 8966
+        }
+      }
+    ],
+    "fillPixels": 161893
+  },
+  {
+    "letter": "pay",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 346,
+          "area": 118053
+        }
+      },
+      {
+        "4": {
+          "votes": 2,
+          "area": 8821
+        }
+      },
+      {
+        "3": {
+          "votes": 2,
+          "area": 8827
+        }
+      },
+      {
+        "5": {
+          "votes": 2,
+          "area": 7928
+        }
+      }
+    ],
+    "fillPixels": 186900
+  },
+  {
+    "letter": "tay",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 343,
+          "area": 118132
+        }
+      },
+      {
+        "4": {
+          "votes": 2,
+          "area": 8985
+        }
+      },
+      {
+        "3": {
+          "votes": 2,
+          "area": 8987
+        }
+      }
+    ],
+    "fillPixels": 175716
+  },
+  {
+    "letter": "ttay",
+    "selectedRegions": [
+      {
+        "3": {
+          "votes": 343,
+          "area": 117720
+        }
+      },
+      {
+        "2": {
+          "votes": 169,
+          "area": 33494
+        }
+      }
+    ],
+    "fillPixels": 193710
+  },
+  {
+    "letter": "say",
+    "selectedRegions": [
+      {
+        "3": {
+          "votes": 343,
+          "area": 118171
+        }
+      },
+      {
+        "5": {
+          "votes": 2,
+          "area": 8996
+        }
+      },
+      {
+        "4": {
+          "votes": 2,
+          "area": 8994
+        }
+      },
+      {
+        "2": {
+          "votes": 2,
+          "area": 8096
+        }
+      }
+    ],
+    "fillPixels": 188015
+  },
+  {
+    "letter": "jeem",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 562,
+          "area": 200241
+        }
+      },
+      {
+        "3": {
+          "votes": 2,
+          "area": 12137
+        }
+      }
+    ],
+    "fillPixels": 269377
+  },
+  {
+    "letter": "chay",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 563,
+          "area": 200411
+        }
+      },
+      {
+        "4": {
+          "votes": 2,
+          "area": 4707
+        }
+      },
+      {
+        "3": {
+          "votes": 2,
+          "area": 4705
+        }
+      },
+      {
+        "5": {
+          "votes": 2,
+          "area": 4234
+        }
+      }
+    ],
+    "fillPixels": 271959
+  },
+  {
+    "letter": "khay",
+    "selectedRegions": [
+      {
+        "3": {
+          "votes": 492,
+          "area": 137558
+        }
+      },
+      {
+        "2": {
+          "votes": 2,
+          "area": 8335
+        }
+      }
+    ],
+    "fillPixels": 184989
+  },
+  {
+    "letter": "dal",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 316,
+          "area": 204016
+        }
+      }
+    ],
+    "fillPixels": 258927
+  },
+  {
+    "letter": "ddal",
+    "selectedRegions": [
+      {
+        "4": {
+          "votes": 213,
+          "area": 94682
+        }
+      },
+      {
+        "2": {
+          "votes": 132,
+          "area": 22101
+        }
+      }
+    ],
+    "fillPixels": 150285
+  },
+  {
+    "letter": "zaal",
+    "selectedRegions": [
+      {
+        "3": {
+          "votes": 233,
+          "area": 114523
+        }
+      },
+      {
+        "2": {
+          "votes": 2,
+          "area": 14961
+        }
+      }
+    ],
+    "fillPixels": 167941
+  },
+  {
+    "letter": "ray",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 250,
+          "area": 131078
+        }
+      }
+    ],
+    "fillPixels": 183987
+  },
+  {
+    "letter": "rray",
+    "selectedRegions": [
+      {
+        "4": {
+          "votes": 181,
+          "area": 66064
+        }
+      },
+      {
+        "2": {
+          "votes": 118,
+          "area": 17694
+        }
+      }
+    ],
+    "fillPixels": 116970
+  },
+  {
+    "letter": "zhay",
+    "selectedRegions": [
+      {
+        "5": {
+          "votes": 175,
+          "area": 61236
+        }
+      },
+      {
+        "4": {
+          "votes": 2,
+          "area": 6653
+        }
+      },
+      {
+        "3": {
+          "votes": 2,
+          "area": 6648
+        }
+      },
+      {
+        "2": {
+          "votes": 2,
+          "area": 5979
+        }
+      }
+    ],
+    "fillPixels": 115144
+  },
+  {
+    "letter": "seen",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 597,
+          "area": 126956
+        }
+      }
+    ],
+    "fillPixels": 155557
+  },
+  {
+    "letter": "sheen",
+    "selectedRegions": [
+      {
+        "5": {
+          "votes": 597,
+          "area": 126913
+        }
+      },
+      {
+        "4": {
+          "votes": 2,
+          "area": 5758
+        }
+      },
+      {
+        "3": {
+          "votes": 2,
+          "area": 5761
+        }
+      },
+      {
+        "2": {
+          "votes": 2,
+          "area": 5181
+        }
+      }
+    ],
+    "fillPixels": 180775
+  },
+  {
+    "letter": "suad",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 544,
+          "area": 120179
+        }
+      },
+      {
+        "2": {
+          "votes": 82,
+          "area": 120179
+        }
+      }
+    ],
+    "fillPixels": 147485
+  },
+  {
+    "letter": "zuad",
+    "selectedRegions": [
+      {
+        "3": {
+          "votes": 544,
+          "area": 120285
+        }
+      },
+      {
+        "3": {
+          "votes": 82,
+          "area": 120285
+        }
+      },
+      {
+        "2": {
+          "votes": 2,
+          "area": 4957
+        }
+      }
+    ],
+    "fillPixels": 155171
+  },
+  {
+    "letter": "toay",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 189,
+          "area": 191920
+        }
+      },
+      {
+        "2": {
+          "votes": 417,
+          "area": 191920
+        }
+      }
+    ],
+    "fillPixels": 239517
+  },
+  {
+    "letter": "zoay",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 180,
+          "area": 191112
+        }
+      },
+      {
+        "2": {
+          "votes": 415,
+          "area": 191112
+        }
+      },
+      {
+        "3": {
+          "votes": 2,
+          "area": 10277
+        }
+      }
+    ],
+    "fillPixels": 253896
+  },
+  {
+    "letter": "ain",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 520,
+          "area": 152393
+        }
+      }
+    ],
+    "fillPixels": 193228
+  },
+  {
+    "letter": "ghain",
+    "selectedRegions": [
+      {
+        "3": {
+          "votes": 418,
+          "area": 104827
+        }
+      },
+      {
+        "2": {
+          "votes": 2,
+          "area": 6334
+        }
+      }
+    ],
+    "fillPixels": 142438
+  },
+  {
+    "letter": "fay",
+    "selectedRegions": [
+      {
+        "3": {
+          "votes": 592,
+          "area": 169784
+        }
+      },
+      {
+        "2": {
+          "votes": 2,
+          "area": 9014
+        }
+      }
+    ],
+    "fillPixels": 224505
+  },
+  {
+    "letter": "qaaf",
+    "selectedRegions": [
+      {
+        "4": {
+          "votes": 620,
+          "area": 186312
+        }
+      },
+      {
+        "3": {
+          "votes": 2,
+          "area": 10274
+        }
+      },
+      {
+        "2": {
+          "votes": 2,
+          "area": 10261
+        }
+      }
+    ],
+    "fillPixels": 262533
+  },
+  {
+    "letter": "laam",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 369,
+          "area": 107886
+        }
+      }
+    ],
+    "fillPixels": 134628
+  },
+  {
+    "letter": "meem",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 408,
+          "area": 159962
+        }
+      }
+    ],
+    "fillPixels": 200059
+  },
+  {
+    "letter": "noon",
+    "selectedRegions": [
+      {
+        "3": {
+          "votes": 400,
+          "area": 172200
+        }
+      },
+      {
+        "2": {
+          "votes": 2,
+          "area": 14009
+        }
+      }
+    ],
+    "fillPixels": 238836
+  },
+  {
+    "letter": "wao",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 608,
+          "area": 194518
+        }
+      }
+    ],
+    "fillPixels": 240139
+  },
+  {
+    "letter": "gol-hay",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 549,
+          "area": 196406
+        }
+      }
+    ],
+    "fillPixels": 243621
+  },
+  {
+    "letter": "choti-yay",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 430,
+          "area": 125101
+        }
+      }
+    ],
+    "fillPixels": 155099
+  },
+  {
+    "letter": "bari-yay",
+    "selectedRegions": [
+      {
+        "2": {
+          "votes": 370,
+          "area": 109003
+        }
+      }
+    ],
+    "fillPixels": 134298
+  }
+]

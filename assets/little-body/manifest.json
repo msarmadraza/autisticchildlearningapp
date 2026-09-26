@@ -1,0 +1,77 @@
+{
+  "title": "Wonderful me",
+  "urdu": "میرا جسم",
+  "stage": "Integrated into Discover > Wonderful me",
+  "generator": "Built-in image_gen.imagegen",
+  "layout": {
+    "character": "left",
+    "cardColumns": 4,
+    "cardRows": 2
+  },
+  "character": {
+    "id": "boy",
+    "file": "boy.png"
+  },
+  "parts": [
+    {
+      "id": "head",
+      "urdu": "سر",
+      "roman": "Sar",
+      "english": "Head",
+      "file": "head.png"
+    },
+    {
+      "id": "eye",
+      "urdu": "آنکھ",
+      "roman": "Aankh",
+      "english": "Eye",
+      "file": "eye.png"
+    },
+    {
+      "id": "ear",
+      "urdu": "کان",
+      "roman": "Kaan",
+      "english": "Ear",
+      "file": "ear.png"
+    },
+    {
+      "id": "nose",
+      "urdu": "ناک",
+      "roman": "Naak",
+      "english": "Nose",
+      "file": "nose.png"
+    },
+    {
+      "id": "mouth",
+      "urdu": "منہ",
+      "roman": "Munh",
+      "english": "Mouth",
+      "file": "mouth.png"
+    },
+    {
+      "id": "hand",
+      "urdu": "ہاتھ",
+      "roman": "Haath",
+      "english": "Hand",
+      "file": "hand.png"
+    },
+    {
+      "id": "leg",
+      "urdu": "ٹانگ",
+      "roman": "Taang",
+      "english": "Leg",
+      "file": "leg.png"
+    },
+    {
+      "id": "foot",
+      "urdu": "پاؤں",
+      "roman": "Paaon",
+      "english": "Foot",
+      "file": "foot.png"
+    }
+  ],
+  "background": {
+    "file": "background.png",
+    "description": "Generated warm sunlit classroom"
+  }
+}
