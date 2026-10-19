@@ -1,0 +1,28 @@
+[
+  {
+    "device": {
+      "name": "iphone-15",
+      "width": 393,
+      "height": 852
+    },
+    "innerWidth": 393,
+    "innerHeight": 852,
+    "scrollWidth": 393,
+    "horizontalOverflow": 0,
+    "overlaps": [],
+    "outOfBounds": []
+  },
+  {
+    "device": {
+      "name": "pixel-8",
+      "width": 412,
+      "height": 915
+    },
+    "innerWidth": 412,
+    "innerHeight": 915,
+    "scrollWidth": 412,
+    "horizontalOverflow": 0,
+    "overlaps": [],
+    "outOfBounds": []
+  }
+]

@@ -1,0 +1,85 @@
+{
+  "category": "game-balloon-pop",
+  "group": "balloon-pop",
+  "id": "ain-object",
+  "romanText": "Ain se Ainak.",
+  "synthesisText": "عَیْن سے عَینَک۔",
+  "alignment": {
+    "characters": [
+      "ع",
+      "َ",
+      "ی",
+      "ْ",
+      "ن",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "ع",
+      "َ",
+      "ی",
+      "ن",
+      "َ",
+      "ک",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.12000000000000455,
+      0.20693877551019568,
+      0.23591836734694027,
+      0.3228571428571456,
+      0.351836734693876,
+      0.612653061224492,
+      0.8734693877551081,
+      0.9314285714285688,
+      0.9604081632653134,
+      0.9748979591836786,
+      0.989387755102058,
+      1.0763265306122491,
+      1.1632653061224545,
+      1.3661224489795956,
+      1.4385714285714357,
+      1.5110204081632759
+    ],
+    "character_end_times_seconds": [
+      0.20693877551019568,
+      0.23591836734694027,
+      0.3228571428571456,
+      0.351836734693876,
+      0.612653061224492,
+      0.8734693877551081,
+      0.9314285714285688,
+      0.9604081632653134,
+      0.9748979591836786,
+      0.989387755102058,
+      1.0763265306122491,
+      1.1632653061224545,
+      1.3661224489795956,
+      1.4385714285714357,
+      1.5110204081632759,
+      1.5400000000000063
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1720,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 78.13,
+    "masterEnd": 79.85000000000001
+  }
+}

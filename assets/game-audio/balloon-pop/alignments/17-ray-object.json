@@ -1,0 +1,70 @@
+{
+  "category": "game-balloon-pop",
+  "group": "balloon-pop",
+  "id": "ray-object",
+  "romanText": "Ray se Rail.",
+  "synthesisText": "رے سے رَیل۔",
+  "alignment": {
+    "characters": [
+      "ر",
+      "ے",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "ر",
+      "َ",
+      "ی",
+      "ل",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999744,
+      0.4031999999999911,
+      0.6863999999999919,
+      1.063999999999993,
+      1.3471999999999937,
+      1.4887999999999906,
+      1.6303999999999874,
+      1.8663999999999916,
+      1.9371999999999971,
+      2.0079999999999885,
+      2.3855999999999895
+    ],
+    "character_end_times_seconds": [
+      0.4031999999999911,
+      0.6863999999999919,
+      1.063999999999993,
+      1.3471999999999937,
+      1.4887999999999906,
+      1.6303999999999874,
+      1.8663999999999916,
+      1.9371999999999971,
+      2.0079999999999885,
+      2.3855999999999895,
+      2.479999999999997
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 2660,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 59.510000000000005,
+    "masterEnd": 62.17
+  }
+}

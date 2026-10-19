@@ -27,5 +27,9 @@ export const fonts = {
   black: "Nunito_900Black",
   urdu: "NotoNaskhArabic_700Bold",
 };
+export { dashboardTokens } from "./dashboard";
+export { learningTokens } from "./learning";
+export { gamesTokens } from "./games";
+export { storyTokens } from "./stories";
 export type Mood =
   "happy" | "gentle" | "curious" | "sleepy" | "celebrating" | "thinking";

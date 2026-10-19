@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Playroom Gallery reference</title>
+    <style>
+      @font-face {
+        font-family: NunitoLocal;
+        src: url("/assets/review-v2/references/Nunito-ExtraBold.ttf");
+        font-weight: 800 900;
+      }
+      :root {
+        --ink: #121b46;
+        --muted: #48557f;
+        --purple: #7026e9;
+        --yellow: #ffc132;
+        font-family: NunitoLocal, system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; color: var(--ink); background: #f6f3fb; }
+      .phone {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: linear-gradient(160deg, #fbf8ff 0%, #f1f8ff 56%, #fff9e9 100%);
+      }
+      .topbar {
+        height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 20px;
+        background: #fff;
+        border-bottom: 1px solid #ebe6f3;
+      }
+      .wordmark { width: 54px; height: 35px; object-fit: contain; }
+      .top-actions { display: flex; align-items: center; gap: 8px; }
+      .top-action {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #e4e6e1;
+        border-radius: 15px;
+        background: #fff;
+        color: #58766c;
+        font-size: 20px;
+      }
+      .avatar {
+        position: relative;
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border: 4px solid var(--purple);
+        border-radius: 50%;
+        background: #fff4c7;
+        font-size: 23px;
+      }
+      .level { position: absolute; top: 46px; color: var(--purple); font-size: 9px; white-space: nowrap; }
+      .content {
+        height: calc(100% - 144px);
+        overflow: hidden;
+        padding: 16px 20px 34px;
+      }
+      .heading { display: flex; align-items: center; gap: 13px; min-height: 61px; }
+      .back {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #ded8ee;
+        border-radius: 15px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 25px;
+      }
+      h1 { margin: 0; color: var(--purple); font-size: 29px; line-height: 34px; }
+      .subtitle { color: var(--muted); font-size: 12px; }
+      .feature {
+        position: relative;
+        height: 248px;
+        margin-top: 12px;
+        overflow: hidden;
+        border: 2px solid #fff;
+        border-radius: 28px;
+        background: #dff5ff;
+        box-shadow: 0 8px 22px rgba(48, 34, 88, .16);
+      }
+      .feature-art { width: 100%; height: 100%; object-fit: cover; }
+      .feature::after {
+        content: "";
+        position: absolute;
+        inset: 38% 0 0;
+        background: linear-gradient(transparent, rgba(18, 27, 70, .22));
+        pointer-events: none;
+      }
+      .feature-tag {
+        position: absolute;
+        z-index: 2;
+        left: 13px;
+        top: 13px;
+        padding: 7px 11px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.94);
+        color: #5c24bd;
+        font-size: 11px;
+        letter-spacing: .7px;
+      }
+      .letter { position: absolute; z-index: 2; color: #fff; font-family: serif; font-size: 25px; font-weight: 800; text-shadow: 0 1px 2px rgba(18,27,70,.25); }
+      .letter.a { left: 19%; top: 20%; }
+      .letter.b { left: 35%; top: 8%; }
+      .letter.p { left: 53%; top: 15%; }
+      .feature-panel {
+        position: absolute;
+        z-index: 3;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        min-height: 78px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 10px 10px 14px;
+        border: 1px solid rgba(255,255,255,.9);
+        border-radius: 20px;
+        background: rgba(255,255,255,.94);
+        box-shadow: 0 4px 12px rgba(31,31,70,.13);
+      }
+      .feature-copy { flex: 1; min-width: 0; }
+      .urdu { color: #51279a; font-family: serif; font-size: 22px; font-weight: 800; line-height: 27px; }
+      .feature-title { font-size: 14px; line-height: 18px; }
+      .feature-skill { color: var(--muted); font-size: 11px; line-height: 15px; }
+      .play {
+        width: 50px;
+        height: 50px;
+        flex: 0 0 50px;
+        display: grid;
+        place-items: center;
+        border-radius: 17px;
+        background: var(--yellow);
+        color: #4e1cb4;
+        font-size: 23px;
+        box-shadow: 0 4px 0 #df9f0b;
+      }
+      .section-heading { display: flex; align-items: end; justify-content: space-between; margin: 17px 0 9px; }
+      .section-heading h2 { margin: 0; font-size: 20px; }
+      .section-heading span { color: var(--muted); font-size: 11px; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .tile {
+        position: relative;
+        min-height: 196px;
+        padding: 10px;
+        overflow: hidden;
+        border: 1px solid rgba(42,40,83,.12);
+        border-radius: 22px;
+        box-shadow: 0 5px 13px rgba(48,34,88,.10);
+      }
+      .tile.purple { background: #eee8ff; }
+      .tile.blue { background: #dff5ff; }
+      .tile.green { background: #e7f6ec; }
+      .tile.coral { background: #ffe8ef; }
+      .art {
+        height: 96px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        overflow: hidden;
+        border-radius: 16px;
+        background: rgba(255,255,255,.72);
+      }
+      .art img { width: 62px; height: 62px; object-fit: contain; }
+      .word-tile { width: 36px; height: 40px; display: grid; place-items: center; border-radius: 11px; background: #fff; color: #58399e; font-family: serif; font-size: 22px; }
+      .word-tile.blank { border: 2px dashed #8c6cd0; background: rgba(255,255,255,.5); }
+      .tile-urdu { margin-top: 7px; color: #512f91; font-family: serif; font-size: 20px; line-height: 25px; font-weight: 800; }
+      .tile-title { font-size: 13px; line-height: 17px; }
+      .tile-skill { margin-top: 1px; color: var(--muted); font-size: 10px; line-height: 14px; }
+      .tile-play { position: absolute; right: 9px; bottom: 9px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 13px; background: #fff; color: var(--purple); }
+      .bottomnav {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 68px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 5px 8px;
+        gap: 5px;
+        background: #fff;
+        border-top: 1px solid #e9e8e3;
+      }
+      .navitem { display: grid; place-items: center; align-content: center; gap: 2px; color: #667a6c; font-size: 10px; border-radius: 17px; }
+      .navitem b { font-size: 20px; line-height: 23px; }
+      .navitem.active { color: var(--purple); background: #f3edff; }
+      @media (max-width: 359px) {
+        .grid { grid-template-columns: 1fr; }
+        .feature { height: 238px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="phone" aria-label="Playroom Gallery reference mockup">
+      <header class="topbar">
+        <img class="wordmark" src="/assets/review-v2/graphics/urdu-wordmark.png" alt="Urdu" />
+        <div class="top-actions">
+          <div class="top-action" aria-label="Parent corner">♢</div>
+          <div class="top-action" aria-label="Sound">♫</div>
+          <div class="avatar" aria-label="Level 1">🐻<span class="level">LEVEL 1</span></div>
+        </div>
+      </header>
+      <section class="content">
+        <div class="heading">
+          <div class="back" aria-label="Go back">←</div>
+          <div>
+            <h1>Play time</h1>
+            <div class="subtitle">Pick a game and grow a new skill.</div>
+          </div>
+        </div>
+        <article class="feature" aria-label="Featured: Urdu Balloon Pop">
+          <img class="feature-art" src="/assets/games/playroom-balloon-hero.png" alt="" />
+          <div class="feature-tag">★ FEATURED ADVENTURE</div>
+          <span class="letter a" lang="ur">ا</span>
+          <span class="letter b" lang="ur">ب</span>
+          <span class="letter p" lang="ur">پ</span>
+          <div class="feature-panel">
+            <div class="feature-copy">
+              <div class="urdu" lang="ur" dir="rtl">حرفوں کے غبارے</div>
+              <div class="feature-title">Urdu Balloon Pop</div>
+              <div class="feature-skill">Listen · Find the letter · Pop!</div>
+            </div>
+            <div class="play">▶</div>
+          </div>
+        </article>
+        <div class="section-heading">
+          <h2>More games</h2>
+          <span>4 playful adventures</span>
+        </div>
+        <div class="grid">
+          <article class="tile purple">
+            <div class="art">
+              <img src="/assets/learning-objects-3d/apple-v1.png" alt="" />
+              <div class="word-tile">س</div><div class="word-tile blank">؟</div><div class="word-tile">ب</div>
+            </div>
+            <div class="tile-urdu" lang="ur" dir="rtl">حرف ڈھونڈو</div>
+            <div class="tile-title">Missing letter</div>
+            <div class="tile-skill">Build an Urdu word</div>
+            <div class="tile-play">▶</div>
+          </article>
+          <article class="tile blue">
+            <div class="art">
+              <div class="word-tile">ا</div><span style="color:#8c6cd0">•••</span>
+              <img src="/assets/letter-match/objects/pomegranate.png" alt="" />
+            </div>
+            <div class="tile-urdu" lang="ur" dir="rtl">حرف ملاؤ</div>
+            <div class="tile-title">Letter match</div>
+            <div class="tile-skill">Pair letters and pictures</div>
+            <div class="tile-play">▶</div>
+          </article>
+        </div>
+      </section>
+      <nav class="bottomnav" aria-label="Main navigation">
+        <div class="navitem"><b>⌂</b><span>My world</span></div>
+        <div class="navitem"><b>◒</b><span>Discover</span></div>
+        <div class="navitem active"><b>♣</b><span>Play time</span></div>
+        <div class="navitem"><b>✿</b><span>My garden</span></div>
+      </nav>
+    </main>
+  </body>
+</html>

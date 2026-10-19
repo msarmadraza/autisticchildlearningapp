@@ -1,0 +1,79 @@
+{
+  "category": "game-letter-match",
+  "group": "letter-match",
+  "id": "jeem-airplane-hint",
+  "romanText": "Jeem se Jahaaz.",
+  "synthesisText": "جِیم سے جَہاز۔",
+  "alignment": {
+    "characters": [
+      "ج",
+      "ِ",
+      "ی",
+      "م",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "ج",
+      "َ",
+      "ہ",
+      "ا",
+      "ز",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.120000000000001,
+      0.22127071823204858,
+      0.3147513812154692,
+      0.36149171270718483,
+      0.4082320441988969,
+      0.47055248618784873,
+      0.532872928176797,
+      0.6575138121546971,
+      0.688674033149173,
+      0.7198342541436453,
+      0.8444751381215454,
+      1.052469613259671,
+      1.103883977900555,
+      1.156077348066301
+    ],
+    "character_end_times_seconds": [
+      0.22127071823204858,
+      0.3147513812154692,
+      0.36149171270718483,
+      0.4082320441988969,
+      0.47055248618784873,
+      0.532872928176797,
+      0.6575138121546971,
+      0.688674033149173,
+      0.7198342541436453,
+      0.8444751381215454,
+      1.052469613259671,
+      1.103883977900555,
+      1.156077348066301,
+      1.5300000000000011
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1710,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 29.39,
+    "masterEnd": 31.1
+  }
+}

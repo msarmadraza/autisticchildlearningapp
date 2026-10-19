@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stories & Poems — Quiet Media Shelf</title>
+    <style>
+      @font-face {
+        font-family: Nunito;
+        src: url("/assets/review-v2/references/Nunito-ExtraBold.ttf");
+        font-weight: 800 900;
+      }
+      :root {
+        --canvas: #fafbff;
+        --surface: #fff;
+        --ink: #121b46;
+        --muted: #64709a;
+        --line: #e5e7f2;
+        --audio: #0875a4;
+        --audio-soft: #edf8ff;
+        --video: #7026e9;
+        --video-soft: #f5eeff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: Nunito, "Segoe UI", sans-serif;
+      }
+      .app {
+        width: 100vw;
+        height: 100vh;
+        background: var(--canvas);
+      }
+      .topbar {
+        height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        background: #fffefa;
+        border-bottom: 1px solid #eceee3;
+      }
+      .wordmark {
+        width: 42px;
+        height: 30px;
+        object-fit: contain;
+      }
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .round {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border-radius: 17px;
+        color: #73938b;
+        background: white;
+        border: 1px solid #eaede3;
+        font: 800 19px/1 Nunito;
+      }
+      .profile {
+        width: 56px;
+        height: 60px;
+        position: relative;
+        display: grid;
+        place-items: start center;
+      }
+      .profile-ring {
+        width: 49px;
+        height: 49px;
+        border: 5px solid #eee6ff;
+        border-top-color: var(--video);
+        border-right-color: var(--video);
+        border-radius: 50%;
+        background: #fff4c9;
+        overflow: hidden;
+      }
+      .profile-ring img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 15%;
+      }
+      .level {
+        position: absolute;
+        bottom: -1px;
+        color: #4f13d1;
+        font-size: 9px;
+        letter-spacing: 0.3px;
+      }
+      .viewport {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 76px;
+        bottom: 76px;
+        overflow: hidden;
+      }
+      main {
+        padding: 18px 20px 30px;
+      }
+      .page-title {
+        height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+      .back {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        background: white;
+        font: 800 28px/1 "Segoe UI";
+      }
+      h1 {
+        margin: 0;
+        font-size: 27px;
+        line-height: 34px;
+      }
+      section {
+        margin-top: 18px;
+      }
+      section + section {
+        margin-top: 22px;
+      }
+      .section-title {
+        height: 32px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .section-title .icon {
+        width: 32px;
+        height: 32px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        font-size: 15px;
+      }
+      .audio-icon {
+        color: var(--audio);
+        background: var(--audio-soft);
+      }
+      .video-icon {
+        color: var(--video);
+        background: var(--video-soft);
+      }
+      h2 {
+        margin: 0;
+        flex: 1;
+        font-size: 20px;
+        line-height: 28px;
+      }
+      .count {
+        min-width: 31px;
+        height: 28px;
+        padding: 0 9px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: white;
+        font-size: 11px;
+      }
+      .poem-shelf {
+        display: flex;
+        gap: 12px;
+        margin-top: 10px;
+        overflow: hidden;
+      }
+      .poem-card {
+        flex: 0 0 clamp(142px, 41.4vw, 156px);
+        min-width: 0;
+      }
+      .poem-cover {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        overflow: hidden;
+        border: 1px solid rgba(8, 117, 164, 0.16);
+        border-radius: 18px;
+        background: var(--cover);
+      }
+      .orb {
+        position: absolute;
+        width: 39px;
+        height: 39px;
+        right: 14px;
+        top: 14px;
+        border-radius: 50%;
+        background: var(--orb);
+      }
+      .cloud {
+        position: absolute;
+        width: 58px;
+        height: 17px;
+        left: 13px;
+        top: 48px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.62);
+      }
+      .cover-symbol {
+        position: absolute;
+        left: 50%;
+        top: 47%;
+        transform: translate(-50%, -50%);
+        width: 76px;
+        height: 76px;
+        display: grid;
+        place-items: center;
+        border-radius: 25px;
+        background: rgba(255, 255, 255, 0.72);
+        font-size: 47px;
+      }
+      .bear {
+        position: absolute;
+        left: -7px;
+        bottom: -2px;
+        width: 76px;
+        height: 88px;
+        object-fit: contain;
+      }
+      .listen {
+        position: absolute;
+        right: 9px;
+        bottom: 9px;
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        border-radius: 15px;
+        color: white;
+        background: var(--audio);
+        font-size: 18px;
+        padding-left: 2px;
+        box-shadow: 0 5px 10px rgba(8, 117, 164, 0.2);
+      }
+      .poem-copy {
+        min-height: 47px;
+        padding: 6px 3px 0;
+      }
+      .urdu {
+        font:
+          700 18px/24px "Noto Naskh Arabic",
+          "Segoe UI",
+          sans-serif;
+        direction: rtl;
+        text-align: right;
+      }
+      .english {
+        margin-top: 1px;
+        font-size: 14px;
+        line-height: 18px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .story-card {
+        margin-top: 10px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        background: white;
+        box-shadow: 0 5px 12px rgba(63, 65, 111, 0.08);
+      }
+      .story-media {
+        position: relative;
+        margin: 6px;
+        aspect-ratio: 16/9;
+        overflow: hidden;
+        border-radius: 18px;
+      }
+      .story-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .page-count {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        height: 28px;
+        padding: 0 10px;
+        display: grid;
+        place-items: center;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.94);
+        font-size: 10px;
+      }
+      .play {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border-radius: 17px;
+        background: var(--video);
+        color: white;
+        font-size: 20px;
+        padding-left: 2px;
+      }
+      .story-copy {
+        min-height: 54px;
+        padding: 3px 14px 10px;
+      }
+      .story-title-row {
+        display: flex;
+        align-items: end;
+        gap: 10px;
+      }
+      .story-title-row .urdu {
+        flex: 1;
+        font-size: 19px;
+        line-height: 27px;
+      }
+      .story-title-row .english {
+        flex: 1.35;
+        margin: 0;
+        font-size: 15px;
+        line-height: 21px;
+      }
+      nav {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 76px;
+        display: flex;
+        padding: 6px 8px;
+        gap: 5px;
+        border-top: 1px solid #eaece3;
+        background: white;
+      }
+      .nav-item {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        color: #667a6c;
+        font-size: 10px;
+        line-height: 14px;
+      }
+      .nav-item strong {
+        display: block;
+        color: #a2b1a5;
+        font-size: 20px;
+        line-height: 22px;
+      }
+      @media (min-width: 410px) {
+        .poem-card {
+          flex-basis: 154px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <img
+          class="wordmark"
+          src="/assets/review-v2/graphics/urdu-wordmark.png"
+          alt="Urdu"
+        />
+        <div class="top-actions">
+          <div class="round">♢</div>
+          <div class="round">◖</div>
+          <div class="profile">
+            <div class="profile-ring">
+              <img src="/assets/review-v2/mascots/hello-backpack.png" alt="" />
+            </div>
+            <div class="level">LEVEL 1</div>
+          </div>
+        </div>
+      </header>
+      <div class="viewport">
+        <main>
+          <div class="page-title">
+            <div class="back">←</div>
+            <h1>Stories &amp; Poems</h1>
+          </div>
+          <section>
+            <div class="section-title">
+              <div class="icon audio-icon">●</div>
+              <h2>Poems</h2>
+              <div class="count">3</div>
+            </div>
+            <div class="poem-shelf">
+              <article class="poem-card">
+                <div
+                  class="poem-cover"
+                  style="--cover: #e7e5f5; --orb: #ffe19a"
+                >
+                  <span class="orb"></span><span class="cloud"></span>
+                  <span class="cover-symbol">⭐</span>
+                  <img
+                    class="bear"
+                    src="/assets/review-v2/mascots/sleepy-pillow.png"
+                    alt=""
+                  />
+                  <span class="listen">▶</span>
+                </div>
+                <div class="poem-copy">
+                  <div class="urdu">ننھا تارا</div>
+                  <div class="english">Twinkle with me</div>
+                </div>
+              </article>
+              <article class="poem-card">
+                <div
+                  class="poem-cover"
+                  style="--cover: #dfeaf8; --orb: #fff0bf"
+                >
+                  <span class="orb"></span><span class="cloud"></span>
+                  <span class="cover-symbol">🌙</span>
+                  <img
+                    class="bear"
+                    src="/assets/review-v2/mascots/gentle-heart.png"
+                    alt=""
+                  />
+                  <span class="listen">▶</span>
+                </div>
+                <div class="poem-copy">
+                  <div class="urdu">پیارا چاند</div>
+                  <div class="english">Hello, little moon</div>
+                </div>
+              </article>
+              <article class="poem-card">
+                <div
+                  class="poem-cover"
+                  style="--cover: #dff2f3; --orb: #c9e8ff"
+                >
+                  <span class="orb"></span><span class="cloud"></span>
+                  <span class="cover-symbol">☔</span>
+                  <img
+                    class="bear"
+                    src="/assets/review-v2/mascots/hello-backpack.png"
+                    alt=""
+                  />
+                  <span class="listen">▶</span>
+                </div>
+                <div class="poem-copy">
+                  <div class="urdu">بارش آئی</div>
+                  <div class="english">Rain, tap tap</div>
+                </div>
+              </article>
+            </div>
+          </section>
+          <section>
+            <div class="section-title">
+              <div class="icon video-icon">■</div>
+              <h2>Stories</h2>
+              <div class="count">2</div>
+            </div>
+            <article class="story-card">
+              <div class="story-media">
+                <img src="/assets/art/story-garden.png" alt="" />
+                <span class="page-count">4 pages</span>
+                <span class="play">▶</span>
+              </div>
+              <div class="story-copy">
+                <div class="story-title-row">
+                  <div class="english">A little seed, a big hello</div>
+                  <div class="urdu">ننھا سا بیج</div>
+                </div>
+              </div>
+            </article>
+          </section>
+        </main>
+      </div>
+      <nav>
+        <div class="nav-item">
+          <span><strong>⌂</strong>My world</span>
+        </div>
+        <div class="nav-item">
+          <span><strong>◒</strong>Discover</span>
+        </div>
+        <div class="nav-item">
+          <span><strong>♣</strong>Play time</span>
+        </div>
+        <div class="nav-item">
+          <span><strong>✿</strong>My garden</span>
+        </div>
+      </nav>
+    </div>
+  </body>
+</html>

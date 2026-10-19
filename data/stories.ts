@@ -9,7 +9,17 @@ export type StoryPage = {
   object: string;
   mood: Mood;
   sky: string;
+  /** Optional position of this verse/page inside the story media file. */
+  mediaStart?: number;
 };
+export type StoryMediaSource =
+  | string
+  | number
+  | {
+      uri?: string;
+      assetId?: number;
+      headers?: Record<string, string>;
+    };
 export type Story = {
   id: string;
   title: string;
@@ -19,6 +29,12 @@ export type Story = {
   color: string;
   accent: string;
   icon: string;
+  /** MP3 for RHYME items and MP4 for STORY items. Local assets use require(...). */
+  mediaSource?: StoryMediaSource;
+  /** Items marked as coming soon stay visible as non-interactive previews. */
+  comingSoon?: boolean;
+  /** Optional source lyrics; the player intentionally does not render a transcript. */
+  lyrics?: string;
   pages: StoryPage[];
 };
 
@@ -29,6 +45,7 @@ export const stories: Story[] = [
     urdu: "ننھا سا بیج",
     subtitle: "Grow something lovely with Bhalu",
     kind: "STORY",
+    comingSoon: true,
     color: "#E4F3D9",
     accent: "#6E9E58",
     icon: "🌱",
@@ -81,6 +98,7 @@ export const stories: Story[] = [
     urdu: "رنگوں والا دن",
     subtitle: "Find colours hiding in the garden",
     kind: "STORY",
+    comingSoon: true,
     color: "#FFE9D8",
     accent: "#D89158",
     icon: "🌈",
@@ -133,6 +151,7 @@ export const stories: Story[] = [
     urdu: "ننھا تارا",
     subtitle: "A gentle rhyme for little dreamers",
     kind: "RHYME",
+    comingSoon: true,
     color: "#EEE6F8",
     accent: "#9380BE",
     icon: "⭐",
@@ -176,6 +195,240 @@ export const stories: Story[] = [
         object: "💤",
         mood: "sleepy",
         sky: "#D9DCF0",
+      },
+    ],
+  },
+  {
+    id: "little-moon",
+    title: "Hello, little moon",
+    urdu: "پیارا چاند",
+    subtitle: "A soft nighttime hello",
+    kind: "RHYME",
+    comingSoon: true,
+    color: "#DFEAF8",
+    accent: "#6388B7",
+    icon: "🌙",
+    pages: [
+      {
+        urdu: "پیارے چاند، چمکتے چاند",
+        english: "Lovely moon, shining bright.",
+        cue: "Make a round moon with your hands.",
+        word: "Moon",
+        wordUrdu: "چاند",
+        object: "🌙",
+        mood: "gentle",
+        sky: "#DFEAF8",
+      },
+      {
+        urdu: "بادل پیچھے چھپتے چاند",
+        english: "Moon, you hide behind the cloud.",
+        cue: "Hide, then peek out with the moon.",
+        word: "Cloud",
+        wordUrdu: "بادل",
+        object: "☁️",
+        mood: "curious",
+        sky: "#D8E6F6",
+      },
+      {
+        urdu: "آؤ ہم کو راہ دکھاؤ",
+        english: "Come and show us a gentle path.",
+        cue: "Point to a little path in the sky.",
+        word: "Path",
+        wordUrdu: "راہ",
+        object: "✨",
+        mood: "happy",
+        sky: "#D4E2F3",
+      },
+      {
+        urdu: "پیارے چاند، شب بخیر",
+        english: "Lovely moon, goodnight.",
+        cue: "Wave a soft goodnight.",
+        word: "Goodnight",
+        wordUrdu: "شب بخیر",
+        object: "💤",
+        mood: "sleepy",
+        sky: "#D1DCF0",
+      },
+    ],
+  },
+  {
+    id: "rain-tap-tap",
+    title: "Rain, tap tap",
+    urdu: "بارش آئی",
+    subtitle: "A splashy little weather rhyme",
+    kind: "RHYME",
+    comingSoon: true,
+    color: "#DFF2F3",
+    accent: "#4A99A2",
+    icon: "☔",
+    pages: [
+      {
+        urdu: "ٹپ ٹپ ٹپ، بارش آئی",
+        english: "Tap, tap, tap—the rain is here.",
+        cue: "Tap three tiny raindrops with your fingers.",
+        word: "Rain",
+        wordUrdu: "بارش",
+        object: "🌧️",
+        mood: "happy",
+        sky: "#DFF2F3",
+      },
+      {
+        urdu: "چھوٹی بوندیں ساتھ میں لائی",
+        english: "It brought along little drops.",
+        cue: "Wiggle your fingers like falling rain.",
+        word: "Drop",
+        wordUrdu: "بوند",
+        object: "💧",
+        mood: "curious",
+        sky: "#D9EEF2",
+      },
+      {
+        urdu: "چھتری لے کر باہر جائیں",
+        english: "Let us take an umbrella outside.",
+        cue: "Hold an imaginary umbrella up high.",
+        word: "Umbrella",
+        wordUrdu: "چھتری",
+        object: "☔",
+        mood: "gentle",
+        sky: "#D5EAF0",
+      },
+      {
+        urdu: "چھپ چھپ کر کے گیت سنائیں",
+        english: "Splash, splash—sing a rainy song.",
+        cue: "Make two happy splashes.",
+        word: "Song",
+        wordUrdu: "گیت",
+        object: "🎵",
+        mood: "celebrating",
+        sky: "#D2E8EE",
+      },
+    ],
+  },
+  {
+    id: "bandar-miyaan-ka-dhoka",
+    title: "Bandar Miyaan ka Dhoka",
+    urdu: "بندر میاں کا دھوکا",
+    subtitle: "A funny banana song",
+    kind: "RHYME",
+    comingSoon: false,
+    color: "#FFF0BD",
+    accent: "#D87928",
+    icon: "🐒",
+    mediaSource: require("../assets/poems/bandar-miyaan-ka-dhoka.mp3"),
+    lyrics: `[Intro]
+(Ooh ooh, aah aah!)
+
+[Verse 1]
+Bandar miyaan aaye, aaye,
+Saath mein kelay bhar kar laaye.
+Kela khaaya, chilka daala,
+Pisal gaye to shor machaala!
+
+[Chorus]
+Ooh ooh, aah aah! Bandar bola,
+Kelay ne to de diya dhoka!
+Ooh ooh, aah aah! Sab hans padey,
+Bandar miyaan dham se giray!
+
+[Verse 2]
+Uchhlay, koodey, dham se giray,
+Bachchay hans hans lot pot huay.
+Sab bachchay taali bajaayen,
+Bandar miyaan ko gallay lagaayen.
+
+[Chorus]
+Ooh ooh, aah aah! Bandar bola,
+Kelay ne to de diya dhoka!
+Ooh ooh, aah aah! Sab hans padey,
+Bandar miyaan dham se giray!
+
+[Bridge]
+(Clap clap clap!)
+Kela khaao, chilka phenko,
+Par zara sambhal ke chalo!
+
+[Final Chorus]
+Ooh ooh, aah aah! Bandar bola,
+Kelay ne to de diya dhoka!
+Ooh ooh, aah aah! Sab hans padey,
+Bandar miyaan... dham se giray!
+
+[Outro]
+(Ooh ooh, aah aah!)`,
+    pages: [
+      {
+        urdu: "بندر میاں کا دھوکا",
+        english: "Bandar Miyaan ka Dhoka",
+        cue: "A funny banana song",
+        word: "Monkey",
+        wordUrdu: "بندر",
+        object: "🍌",
+        mood: "happy",
+        sky: "#FFF0BD",
+      },
+    ],
+  },
+  {
+    id: "baarish-mein-naach-jaao",
+    title: "Baarish Mein Naach Jaao",
+    urdu: "بارش میں ناچ جاؤ",
+    subtitle: "A happy rainy-day song",
+    kind: "RHYME",
+    comingSoon: false,
+    color: "#DFF2FF",
+    accent: "#2789B7",
+    icon: "☔",
+    mediaSource: require("../assets/poems/baarish-mein-naach-jaao.mp3"),
+    lyrics: `[Intro]
+(Tip tip tip tip...)
+
+[Verse 1]
+Tip tip tip tip, baarish aayi,
+Kaali badli jhoom ke chhaayi.
+Chham chham boondain naachti aayen,
+Chhat par jaisay dhol bajaayen!
+
+[Chorus]
+Baarish aayi, chhap chhap chhap!
+Paani mein hum karayn chhap chhap!
+Chhatri kholo, ya bheeg jaao,
+Nanhi boondon mein naach jaao!
+
+[Verse 2]
+Mendak bola, "Terr terr terr!"
+Bheeg gaye sab, ho gayi der.
+Chidiya boli, "Chun chun chun,"
+Baarish ki hai apni dhun!
+
+[Chorus]
+Baarish aayi, chhap chhap chhap!
+Paani mein hum karayn chhap chhap!
+Chhatri kholo, ya bheeg jaao,
+Nanhi boondon mein naach jaao!
+
+[Bridge]
+(Clap clap clap!)
+Kaagaz ki kashti banaayen,
+Paani mein phir usay chalaayen!
+
+[Final Chorus]
+Baarish aayi, chhap chhap chhap!
+Paani mein hum karayn chhap chhap!
+Chhatri kholo, ya bheeg jaao,
+Nanhi boondon mein naach jaao!
+
+[Outro]
+(Tip tip tip tip...)`,
+    pages: [
+      {
+        urdu: "بارش میں ناچ جاؤ",
+        english: "Baarish Mein Naach Jaao",
+        cue: "A happy rainy-day song",
+        word: "Rain",
+        wordUrdu: "بارش",
+        object: "🌧️",
+        mood: "happy",
+        sky: "#DFF2FF",
       },
     ],
   },

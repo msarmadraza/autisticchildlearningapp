@@ -1,0 +1,76 @@
+{
+  "category": "game-letter-match",
+  "group": "letter-match",
+  "id": "sheen-lion-hint",
+  "romanText": "Sheen se Sher.",
+  "synthesisText": "شِین سے شَیر۔",
+  "alignment": {
+    "characters": [
+      "ش",
+      "ِ",
+      "ی",
+      "ن",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "ش",
+      "َ",
+      "ی",
+      "ر",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999744,
+      0.2288118811881148,
+      0.3220792079207939,
+      0.3687128712871228,
+      0.41534653465346594,
+      0.4775247524752473,
+      0.5397029702970286,
+      0.8195049504950518,
+      0.8972277227722714,
+      0.9749504950495052,
+      1.0371287128712865,
+      1.1614851485148492,
+      1.2858415841584119
+    ],
+    "character_end_times_seconds": [
+      0.2288118811881148,
+      0.3220792079207939,
+      0.3687128712871228,
+      0.41534653465346594,
+      0.4775247524752473,
+      0.5397029702970286,
+      0.8195049504950518,
+      0.8972277227722714,
+      0.9749504950495052,
+      1.0371287128712865,
+      1.1614851485148492,
+      1.2858415841584119,
+      1.6899999999999977
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1870,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 43.830000000000005,
+    "masterEnd": 45.7
+  }
+}

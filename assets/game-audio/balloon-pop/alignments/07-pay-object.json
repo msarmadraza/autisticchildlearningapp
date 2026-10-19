@@ -1,0 +1,76 @@
+{
+  "category": "game-balloon-pop",
+  "group": "balloon-pop",
+  "id": "pay-object",
+  "romanText": "Pay se Patang.",
+  "synthesisText": "پے سے پَتَنگ۔",
+  "alignment": {
+    "characters": [
+      "پ",
+      "ے",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "پ",
+      "َ",
+      "ت",
+      "َ",
+      "ن",
+      "گ",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.120000000000001,
+      0.35626091422701833,
+      0.450765279917821,
+      0.4743913713405199,
+      0.4980174627632259,
+      0.6397740112994335,
+      0.6634001027221395,
+      0.6870261941448383,
+      0.7342783769902432,
+      0.7815305598356481,
+      0.8287827426810459,
+      0.8996610169491568,
+      0.9705392912172606
+    ],
+    "character_end_times_seconds": [
+      0.35626091422701833,
+      0.450765279917821,
+      0.4743913713405199,
+      0.4980174627632259,
+      0.6397740112994335,
+      0.6634001027221395,
+      0.6870261941448383,
+      0.7342783769902432,
+      0.7815305598356481,
+      0.8287827426810459,
+      0.8996610169491568,
+      0.9705392912172606,
+      1.2699999999999996
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1450,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 31.77,
+    "masterEnd": 33.22
+  }
+}

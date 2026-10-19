@@ -241,8 +241,8 @@ test("the full Letter Match game is wired into its component, screen and card", 
   assert.match(component, /letter-match-object-\$\{pair\.id\}/);
   assert.match(component, /testID=["']letter-match-feedback["']/);
   assert.match(component, /testID=["']letter-match-complete["']/);
-  assert.match(component, /testID=["']letter-match-sound["']/);
-  assert.match(component, /testID=["']letter-match-hint["']/);
+  assert.match(component, /soundTestID=["']letter-match-sound["']/);
+  assert.match(component, /hintTestID=["']letter-match-hint["']/);
   assert.match(component, /URDU_LETTER_MATCH_PAGE_TOTAL/);
   assert.match(component, /pair\.word/);
   assert.match(component, /pair\.accessibilityName/);

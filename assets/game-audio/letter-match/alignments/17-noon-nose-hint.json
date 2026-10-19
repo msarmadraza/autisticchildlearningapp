@@ -1,0 +1,73 @@
+{
+  "category": "game-letter-match",
+  "group": "letter-match",
+  "id": "noon-nose-hint",
+  "romanText": "Noon se Naak.",
+  "synthesisText": "نُون سے ناک۔",
+  "alignment": {
+    "characters": [
+      "ن",
+      "ُ",
+      "و",
+      "ن",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "ن",
+      "ا",
+      "ک",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999744,
+      0.23487036298364927,
+      0.2674272038292784,
+      0.300598324690867,
+      0.33315516553649616,
+      0.43143996808935015,
+      0.529724770642197,
+      0.7017231751096915,
+      0.7631511767052217,
+      0.824579178300759,
+      0.9228639808536059,
+      1.0211487834064599
+    ],
+    "character_end_times_seconds": [
+      0.23487036298364927,
+      0.2674272038292784,
+      0.300598324690867,
+      0.33315516553649616,
+      0.43143996808935015,
+      0.529724770642197,
+      0.7017231751096915,
+      0.7631511767052217,
+      0.824579178300759,
+      0.9228639808536059,
+      1.0211487834064599,
+      1.6599999999999966
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1840,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 53.67,
+    "masterEnd": 55.51
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "category": "game-letter-match",
+  "group": "letter-match",
+  "id": "ray-train-hint",
+  "romanText": "Ray se Rail.",
+  "synthesisText": "رے سے رَیل۔",
+  "alignment": {
+    "characters": [
+      "ر",
+      "ے",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "ر",
+      "َ",
+      "ی",
+      "ل",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999744,
+      0.22021052631578897,
+      0.363368421052634,
+      0.4063157894736875,
+      0.4492631578947339,
+      0.6783157894736789,
+      0.735578947368424,
+      0.7928421052631549,
+      0.8501052631578929,
+      0.964631578947369,
+      1.0791578947368379
+    ],
+    "character_end_times_seconds": [
+      0.22021052631578897,
+      0.363368421052634,
+      0.4063157894736875,
+      0.4492631578947339,
+      0.6783157894736789,
+      0.735578947368424,
+      0.7928421052631549,
+      0.8501052631578929,
+      0.964631578947369,
+      1.0791578947368379,
+      1.4799999999999969
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1660,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 36.56,
+    "masterEnd": 38.22
+  }
+}

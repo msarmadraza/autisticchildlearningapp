@@ -1,0 +1,82 @@
+{
+  "category": "game-balloon-pop",
+  "group": "balloon-pop",
+  "id": "ghain-object",
+  "romanText": "Ghain se Ghazal.",
+  "synthesisText": "غَیْن سے غَزال۔",
+  "alignment": {
+    "characters": [
+      "غ",
+      "َ",
+      "ی",
+      "ْ",
+      "ن",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "غ",
+      "َ",
+      "ز",
+      "ا",
+      "ل",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.12000000000000455,
+      0.44291666666667595,
+      0.5075000000000074,
+      0.6043750000000045,
+      0.652812499999996,
+      0.7012500000000017,
+      0.7658333333333331,
+      0.8304166666666646,
+      1.0564583333333388,
+      1.1371875000000102,
+      1.2179166666666674,
+      1.2824999999999989,
+      1.3470833333333303,
+      1.508541666666673,
+      1.67
+    ],
+    "character_end_times_seconds": [
+      0.44291666666667595,
+      0.5075000000000074,
+      0.6043750000000045,
+      0.652812499999996,
+      0.7012500000000017,
+      0.7658333333333331,
+      0.8304166666666646,
+      1.0564583333333388,
+      1.1371875000000102,
+      1.2179166666666674,
+      1.2824999999999989,
+      1.3470833333333303,
+      1.508541666666673,
+      1.67,
+      1.67
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1670,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 84.25,
+    "masterEnd": 85.92
+  }
+}

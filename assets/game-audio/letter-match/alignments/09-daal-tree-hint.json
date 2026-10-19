@@ -1,0 +1,79 @@
+{
+  "category": "game-letter-match",
+  "group": "letter-match",
+  "id": "daal-tree-hint",
+  "romanText": "Daal se Darakht.",
+  "synthesisText": "دال سے دَرَخت۔",
+  "alignment": {
+    "characters": [
+      "د",
+      "ا",
+      "ل",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "د",
+      "َ",
+      "ر",
+      "َ",
+      "خ",
+      "ت",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999744,
+      0.2574592994573237,
+      0.3162654168722199,
+      0.37507153428712314,
+      0.46328071040946384,
+      0.5514898865318116,
+      0.7573112974839589,
+      0.8014158855451328,
+      0.8455204736063138,
+      0.8749235323137583,
+      0.9043265910212099,
+      0.9631327084361061,
+      1.0807449432659055,
+      1.1983571780956979
+    ],
+    "character_end_times_seconds": [
+      0.2574592994573237,
+      0.3162654168722199,
+      0.37507153428712314,
+      0.46328071040946384,
+      0.5514898865318116,
+      0.7573112974839589,
+      0.8014158855451328,
+      0.8455204736063138,
+      0.8749235323137583,
+      0.9043265910212099,
+      0.9631327084361061,
+      1.0807449432659055,
+      1.1983571780956979,
+      1.6099999999999923
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1790,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 34.150000000000006,
+    "masterEnd": 35.94
+  }
+}

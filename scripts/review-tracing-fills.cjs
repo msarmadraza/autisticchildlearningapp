@@ -10,7 +10,17 @@ const {
 } = require("../data/tracing-fill.ts");
 const root = path.join(__dirname, "..");
 (async () => {
-  for (const id of ["ddal", "seen", "sheen", "suad", "fay", "gol-hay"]) {
+  for (const id of [
+    "ddal",
+    "seen",
+    "sheen",
+    "suad",
+    "zuad",
+    "fay",
+    "qaaf",
+    "wao",
+    "gol-hay",
+  ]) {
     const letter = tracingLetters.find((l) => l.id === id);
     const guide = fs
       .readFileSync(

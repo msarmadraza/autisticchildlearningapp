@@ -1,10 +1,4 @@
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import React, { createContext, useContext, useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BackHandler, Platform } from "react-native";
 import type { AppContextValue, Progress, Route, RouteName } from "./types";
@@ -13,41 +7,46 @@ import {
   initialProgress,
   restoreProgress,
 } from "../data/progress";
+import useStoredRecord from "./useStoredRecord";
+import StorageRecovery from "../components/StorageRecovery";
+import { appAudio } from "../audio/app-audio";
+import { getLevelStatus } from "../data/level";
 
 const Context = createContext<AppContextValue | null>(null);
 const STORAGE_KEY = "urdu-kids-progress-v1";
+function decodeSavedProgress(raw: string): Progress {
+  const parsed: unknown = JSON.parse(raw);
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+    throw new Error("Saved progress is unavailable");
+  return restoreProgress(parsed);
+}
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [progress, setProgress] = useState<Progress>(initialProgress);
-  const [ready, setReady] = useState(false);
+  const saved = useStoredRecord(
+    STORAGE_KEY,
+    initialProgress,
+    decodeSavedProgress,
+  );
+  const progress = saved.value;
   const [stack, setStack] = useState<Route[]>([{ name: "home" }]);
-  const progressRef = useRef(progress);
-  const queue = useRef(Promise.resolve());
-  useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
-      .then((raw) => {
-        if (raw) {
-          const next = restoreProgress(JSON.parse(raw));
-          progressRef.current = next;
-          setProgress(next);
-        }
-      })
-      .catch(() => {})
-      .finally(() => setReady(true));
-  }, []);
-  useEffect(() => {
-    if (ready) {
-      const value = JSON.stringify(progress);
-      queue.current = queue.current
-        .then(() => AsyncStorage.setItem(STORAGE_KEY, value))
-        .catch(() => {});
-    }
-  }, [progress, ready]);
+  const [routeRevision, setRouteRevision] = useState(0);
+  const progressRef = saved.valueRef;
   const updateProgress = (patch: Partial<Progress>) => {
+    if (patch.sound !== undefined && patch.sound !== progressRef.current.sound) {
+      appAudio.setEnabled(patch.sound);
+      if (patch.sound) appAudio.play("toggle-switch");
+    } else if (patch.motion !== undefined && patch.motion !== progressRef.current.motion) {
+      appAudio.play("toggle-switch");
+    }
     const next = { ...progressRef.current, ...patch };
-    progressRef.current = next;
-    setProgress(next);
+    if (getLevelStatus(next.completed.length).level > getLevelStatus(progressRef.current.completed.length).level)
+      appAudio.play("level-up");
+    saved.setValue(next);
   };
   const navigate = (name: RouteName, params?: Record<string, any>) => {
+    appAudio.leaveRoute();
+    appAudio.play(["game", "balloonPop", "jorTor", "letterMatch", "lesson", "trace"].includes(name)
+      ? "play-start" : name === "home" ? "navigate-back" : "navigate-next");
+    setRouteRevision((revision) => revision + 1);
     setStack((prev) =>
       [
         "home",
@@ -62,10 +61,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         : [...prev, { name, params }],
     );
   };
-  const back = () =>
+  const back = () => {
+    appAudio.leaveRoute();
+    appAudio.play("navigate-back");
+    setRouteRevision((revision) => revision + 1);
     setStack((prev) =>
       prev.length > 1 ? prev.slice(0, -1) : [{ name: "home" }],
     );
+  };
   useEffect(() => {
     if (Platform.OS !== "android") return;
     const listener = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -80,27 +83,29 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const complete = (id: string, label: string, stars = 3) => {
     const old = progressRef.current;
     const next = finishActivity(old, id, stars);
-    progressRef.current = next;
-    setProgress(next);
+    if (!saved.setValue(next)) return;
     navigate("celebration", {
       id,
       label,
       stars: next.stars - old.stars,
       sticker: next.stickers.find((s) => !old.stickers.includes(s)),
       replay: stack[stack.length - 1],
+      levelUp: getLevelStatus(next.completed.length).level > getLevelStatus(old.completed.length).level,
     });
   };
   const resetProgress = () => {
-    const fresh = { ...initialProgress };
-    progressRef.current = fresh;
-    setProgress(fresh);
+    appAudio.leaveRoute();
+    const fresh = { ...initialProgress, onboarded: true };
+    if (!saved.setValue(fresh)) return;
     setStack([{ name: "home" }]);
+    setRouteRevision((revision) => revision + 1);
     AsyncStorage.removeItem("urdu-kids-garden-v1").catch(() => {});
   };
   return (
     <Context.Provider
       value={{
         route: stack[stack.length - 1],
+        routeRevision,
         navigate,
         back,
         progress,
@@ -109,7 +114,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         resetProgress,
       }}
     >
-      {ready ? children : null}
+      {saved.status === "ready" ? (
+        children
+      ) : (
+        <StorageRecovery
+          fullScreen
+          loading={saved.status === "loading"}
+          onRetry={() => {
+            void saved.retry();
+          }}
+        />
+      )}
     </Context.Provider>
   );
 }

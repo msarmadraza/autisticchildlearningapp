@@ -87,6 +87,30 @@ export function letterWindow(index: number, visibleCount: number): number[] {
   return Array.from({ length: count }, (_, slot) => start + slot);
 }
 
+// A few Urdu silhouettes sit visually below their SVG box's midpoint. Lift
+// them within the Letters lesson so the teaching board and menu tabs show the
+// complete form, including the lower strokes, on short landscape phones.
+const lowLetterLift: Record<string, number> = {
+  tay: 0.14,
+  ttay: 0.14,
+  say: 0.14,
+  seen: 0.18,
+  "choti-ye": 0.22,
+  "bari-ye": 0.3,
+};
+
+export function letterLessonGlyphOffset(
+  id: string,
+  size: number,
+  placement: "board" | "tab",
+  platform = "android",
+): number {
+  if (platform === "web") return 0;
+  const ratio = lowLetterLift[id];
+  if (!ratio) return 0;
+  return -size * (placement === "tab" ? 0.4 : ratio);
+}
+
 export function littleLetterLayout(width: number, height: number) {
   const short = height < 400;
   const compact = height < 550;

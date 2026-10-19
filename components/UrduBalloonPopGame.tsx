@@ -1,3 +1,4 @@
+import { appAudio } from "../audio/app-audio";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -27,31 +28,37 @@ import {
   URDU_BALLOON_HITS_TO_MASTER,
   urduBalloonPopRounds,
 } from "../data/urdu-balloon-pop";
+import { gameAudioSources } from "../data/game-audio-sources";
 import { fonts } from "../theme";
+import useRecordedGameAudio from "./useRecordedGameAudio";
+import GameHeader, { getGameHeaderLayout } from "./GameHeader";
+import { useFullBleedActivityBackground } from "./ActivityStage";
 
 type Point = { x: number; y: number };
 type GamePhase = "intro" | "playing" | "popping" | "complete";
 
 const GOLDEN_OBJECT_ASSETS: Record<string, ImageSourcePropType> = {
-  alif: require("../assets/balloon-pop/golden-objects/pomegranate.png"),
-  bay: require("../assets/balloon-pop/golden-objects/cat.png"),
-  pay: require("../assets/balloon-pop/golden-objects/kite.png"),
-  tay: require("../assets/balloon-pop/golden-objects/butterfly.png"),
-  jeem: require("../assets/balloon-pop/golden-objects/airplane.png"),
-  chay: require("../assets/balloon-pop/golden-objects/moon.png"),
-  daal: require("../assets/balloon-pop/golden-objects/tree.png"),
-  ray: require("../assets/balloon-pop/golden-objects/train.png"),
-  seen: require("../assets/balloon-pop/golden-objects/apple.png"),
-  sheen: require("../assets/balloon-pop/golden-objects/lion.png"),
-  ain: require("../assets/balloon-pop/golden-objects/glasses.png"),
-  ghain: require("../assets/balloon-pop/golden-objects/gazelle.png"),
+  alif: require("../assets/balloon-pop/golden-objects/pomegranate.webp"),
+  bay: require("../assets/balloon-pop/golden-objects/cat.webp"),
+  pay: require("../assets/balloon-pop/golden-objects/kite.webp"),
+  tay: require("../assets/balloon-pop/golden-objects/butterfly.webp"),
+  jeem: require("../assets/balloon-pop/golden-objects/airplane.webp"),
+  chay: require("../assets/balloon-pop/golden-objects/moon.webp"),
+  daal: require("../assets/balloon-pop/golden-objects/tree.webp"),
+  ray: require("../assets/balloon-pop/golden-objects/train.webp"),
+  seen: require("../assets/balloon-pop/golden-objects/apple.webp"),
+  sheen: require("../assets/balloon-pop/golden-objects/lion.webp"),
+  ain: require("../assets/balloon-pop/golden-objects/glasses.webp"),
+  ghain: require("../assets/balloon-pop/golden-objects/gazelle.webp"),
 };
 
 export type UrduBalloonPopGameProps = {
   initialRound?: number;
+  soundEnabled?: boolean;
   motionEnabled?: boolean;
   backgroundSource?: ImageSourcePropType;
   onExit?: () => void;
+  onToggleSound?: () => void;
   onProgress?: (progress: UrduBalloonPopProgress) => void;
   onComplete?: (result: UrduBalloonPopResult) => void;
   testID?: string;
@@ -154,7 +161,8 @@ function FloatingBalloon({
     cycleX.setValue(0);
 
     if (!animationsEnabled) {
-      rise.setValue(Math.max(4, fieldHeight * (0.1 + index * 0.16)));
+      // Keep stationary balloons fully inside the reserved field as well.
+      rise.setValue(8 + Math.max(0, fieldHeight - totalHeight - 16) * index / 3);
       cycleX.setValue((index % 2 === 0 ? -1 : 1) * (5 + index * 2));
       return;
     }
@@ -179,11 +187,15 @@ function FloatingBalloon({
       const animation = Animated.sequence([
         Animated.delay(waitMs),
         Animated.timing(rise, {
-          toValue: -totalHeight - 24,
+          toValue: -fieldTop - totalHeight - 24,
           duration: durationMs,
           easing: Easing.linear,
-          useNativeDriver: true,
+          // Layout-driven movement keeps Android's touch target aligned with
+          // the painted balloon throughout its flight.
+          useNativeDriver: false,
         }),
+        // Let the final offscreen layout paint before resetting the next ascent.
+        Animated.delay(100),
       ]);
       riseAnimation.current = animation;
       animation.start(({ finished }) => {
@@ -197,19 +209,19 @@ function FloatingBalloon({
           toValue: motion.swayPx,
           duration: motion.swayDurationMs,
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
+          useNativeDriver: false,
         }),
         Animated.timing(sway, {
           toValue: -motion.swayPx,
           duration: Math.round(motion.swayDurationMs * 1.12),
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
+          useNativeDriver: false,
         }),
         Animated.timing(sway, {
           toValue: 0,
           duration: Math.round(motion.swayDurationMs * 0.72),
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
+          useNativeDriver: false,
         }),
       ]),
     );
@@ -226,6 +238,7 @@ function FloatingBalloon({
     cycleX,
     choice.id,
     fieldHeight,
+    fieldTop,
     index,
     motion.delayMs,
     motion.durationMs,
@@ -268,28 +281,28 @@ function FloatingBalloon({
       Animated.timing(wobble, {
         toValue: -1,
         duration: 70,
-        useNativeDriver: true,
+        useNativeDriver: false,
       }),
       Animated.timing(wobble, {
         toValue: 1,
         duration: 105,
-        useNativeDriver: true,
+        useNativeDriver: false,
       }),
       Animated.timing(wobble, {
         toValue: -0.72,
         duration: 90,
-        useNativeDriver: true,
+        useNativeDriver: false,
       }),
       Animated.timing(wobble, {
         toValue: 0.45,
         duration: 80,
-        useNativeDriver: true,
+        useNativeDriver: false,
       }),
       Animated.spring(wobble, {
         toValue: 0,
         speed: 28,
         bounciness: 7,
-        useNativeDriver: true,
+        useNativeDriver: false,
       }),
     ]);
     wrongAnimation.current = animation;
@@ -387,17 +400,11 @@ function FloatingBalloon({
       style={[
         styles.balloonLane,
         {
-          left,
-          top: fieldTop,
+          left: Animated.add(left, Animated.add(cycleX, Animated.add(sway, wobbleX))),
+          top: Animated.add(fieldTop, rise),
           width: size,
           height: totalHeight,
-          transform: [
-            { translateY: rise },
-            {
-              translateX: Animated.add(cycleX, Animated.add(sway, wobbleX)),
-            },
-            { rotate: wobbleRotation },
-          ],
+          transform: [{ rotate: wobbleRotation }],
         },
       ]}
     >
@@ -482,7 +489,8 @@ function FloatingBalloon({
           accessibilityHint={`ہدف ${round.target} تلاش کریں`}
           accessibilityState={{ disabled: !active }}
           disabled={!active}
-          onPress={handlePress}
+          onPressIn={handlePress}
+          hitSlop={12}
           style={({ pressed }) => [
             styles.balloonTap,
             { width: size, height: totalHeight },
@@ -626,11 +634,12 @@ function GoldenLearningObject({
       const animation = Animated.sequence([
         Animated.delay(waitMs),
         Animated.timing(rise, {
-          toValue: -size * 1.7,
+          toValue: -fieldTop - size * 1.7,
           duration: durationMs,
           easing: Easing.linear,
-          useNativeDriver: true,
+          useNativeDriver: false,
         }),
+        Animated.delay(100),
       ]);
       riseAnimation.current = animation;
       animation.start(({ finished }) => {
@@ -644,19 +653,19 @@ function GoldenLearningObject({
           toValue: size * 0.14,
           duration: 1_500,
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
+          useNativeDriver: false,
         }),
         Animated.timing(sway, {
           toValue: -size * 0.12,
           duration: 1_850,
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
+          useNativeDriver: false,
         }),
         Animated.timing(sway, {
           toValue: 0,
           duration: 1_250,
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
+          useNativeDriver: false,
         }),
       ]),
     );
@@ -666,19 +675,19 @@ function GoldenLearningObject({
           toValue: 1,
           duration: 1_100,
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
+          useNativeDriver: false,
         }),
         Animated.timing(bob, {
           toValue: -1,
           duration: 1_350,
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
+          useNativeDriver: false,
         }),
         Animated.timing(bob, {
           toValue: 0,
           duration: 900,
           easing: Easing.inOut(Easing.sin),
-          useNativeDriver: true,
+          useNativeDriver: false,
         }),
       ]),
     );
@@ -697,6 +706,7 @@ function GoldenLearningObject({
     bob,
     drift,
     fieldHeight,
+    fieldTop,
     object.icon,
     rise,
     size,
@@ -754,15 +764,14 @@ function GoldenLearningObject({
       style={[
         styles.goldenObjectLane,
         {
-          left,
-          top: fieldTop,
+          // Move layout bounds with the object so Android can hit the image
+          // at its painted position throughout the ascent and horizontal sway.
+          left: Animated.add(left, Animated.add(drift, sway)),
+          top: Animated.add(fieldTop, Animated.add(rise, bobY)),
           width: size,
           height: size,
           opacity: active ? 1 : 0.72,
           transform: [
-            { translateY: rise },
-            { translateX: Animated.add(drift, sway) },
-            { translateY: bobY },
             { rotate: rotation },
           ],
         },
@@ -773,7 +782,8 @@ function GoldenLearningObject({
         accessibilityLabel={`${object.word}, ${object.accessibilityName}, حرف ${targetLetter}`}
         accessibilityHint="اس سنہری چیز کو بڑا کر کے دیکھیں"
         disabled={!active}
-        onPress={handleSelect}
+        testID="balloon-pop-object-tap"
+        onPressIn={handleSelect}
         hitSlop={10}
         style={({ pressed }) => [
           styles.goldenObjectTap,
@@ -816,13 +826,16 @@ function GoldenLearningObject({
 
 export default function UrduBalloonPopGame({
   initialRound,
+  soundEnabled = true,
   motionEnabled = true,
   backgroundSource,
   onExit,
+  onToggleSound,
   onProgress,
   onComplete,
   testID = "urdu-balloon-pop-game",
 }: UrduBalloonPopGameProps) {
+  const fullBleedBackground = useFullBleedActivityBackground();
   const firstRound = clampUrduBalloonRound(initialRound);
   const [roundIndex, setRoundIndex] = useState(firstRound);
   const [roundHits, setRoundHits] = useState(0);
@@ -843,11 +856,11 @@ export default function UrduBalloonPopGame({
     { start: Point; roundIndex: number } | undefined
   >();
   const [objectDiscovered, setObjectDiscovered] = useState(false);
-  const [celebratedSlot, setCelebratedSlot] = useState<number | null>(null);
   const flightProgress = useRef(new Animated.Value(0)).current;
   const slotPulse = useRef(new Animated.Value(1)).current;
   const introProgress = useRef(new Animated.Value(0)).current;
   const objectFocusProgress = useRef(new Animated.Value(0)).current;
+  const objectFocusCanDismiss = useRef(false);
   const flightAnimation = useRef<Animated.CompositeAnimation | null>(null);
   const slotAnimation = useRef<Animated.CompositeAnimation | null>(null);
   const introAnimation = useRef<Animated.CompositeAnimation | null>(null);
@@ -856,7 +869,13 @@ export default function UrduBalloonPopGame({
   const nextRoundTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flightFrame = useRef<number | null>(null);
   const completionSent = useRef(false);
+  const { play: playAudio, stop: stopAudio } =
+    useRecordedGameAudio(soundEnabled);
   const round = urduBalloonPopRounds[roundIndex];
+  const roundAudio =
+    gameAudioSources.balloonPop.rounds[
+      round.id as keyof typeof gameAudioSources.balloonPop.rounds
+    ];
   const waveItems = useMemo(
     () => createUrduBalloonWave(round),
     [round, roundIndex, waveIndex],
@@ -899,6 +918,11 @@ export default function UrduBalloonPopGame({
     });
   }, [masteredLetters.length, mistakes, onProgress, round.target, roundIndex]);
 
+  useEffect(() => {
+    if (phase === "intro") playAudio(roundAudio.prompt);
+    if (phase === "complete") playAudio(gameAudioSources.balloonPop.complete);
+  }, [phase, round.id, soundEnabled]);
+
   useEffect(
     () => () => {
       if (nextRoundTimer.current) clearTimeout(nextRoundTimer.current);
@@ -919,19 +943,13 @@ export default function UrduBalloonPopGame({
 
   const compact = size.width < 690 || size.height < 360;
   const veryCompact = size.width < 610 || size.height < 330;
-  const exitSize = veryCompact ? 43 : 50;
-  const targetSize = veryCompact ? 57 : compact ? 63 : 72;
-  const progressItemSize = veryCompact ? 17 : compact ? 20 : 23;
-  const progressGap = veryCompact ? 2 : 3;
-  const progressPad = veryCompact ? 6 : 8;
-  const progressRight = veryCompact ? 9 : 15;
-  const progressTop = veryCompact ? 10 : 14;
-  const progressWidth =
-    progressPad * 2 +
-    progressItemSize * urduBalloonPopRounds.length +
-    progressGap * (urduBalloonPopRounds.length - 1);
-  const fieldTop = veryCompact ? 70 : compact ? 78 : 91;
-  const fieldHeight = Math.max(185, size.height - fieldTop - 3);
+  const headerLayout = getGameHeaderLayout(size.width, size.height, urduBalloonPopRounds.length);
+  const targetSize = veryCompact ? 48 : 52;
+  const targetWidth = veryCompact ? 104 : 116;
+  const targetTop = headerLayout.height + 4;
+  const targetLeft = (size.width - targetWidth) / 2;
+  const fieldTop = targetTop + targetSize + 8;
+  const fieldHeight = Math.max(100, size.height - fieldTop);
   const fieldLeft = veryCompact ? 8 : 15;
   const fieldRight = veryCompact ? 8 : 15;
   const fieldWidth = Math.max(300, size.width - fieldLeft - fieldRight);
@@ -940,14 +958,8 @@ export default function UrduBalloonPopGame({
     76,
     veryCompact ? 106 : compact ? 116 : 126,
   );
-  const targetLeft = onExit
-    ? (veryCompact ? 9 : 14) + exitSize + (veryCompact ? 8 : 11)
-    : veryCompact
-      ? 10
-      : 16;
-  const targetTop = veryCompact ? 7 : 10;
   const targetDestination = {
-    x: targetLeft + targetSize / 2,
+    x: targetLeft + targetWidth / 2,
     y: targetTop + targetSize / 2,
   };
   const introSize = clamp(
@@ -1071,12 +1083,19 @@ export default function UrduBalloonPopGame({
 
   const handleLearningObject = (point: Point) => {
     if (phase !== "playing" || objectFocus || objectDiscovered) return;
+    objectFocusCanDismiss.current = false;
+    playAudio(roundAudio.object);
     setObjectDiscovered(true);
     setObjectFocus({ start: point, roundIndex });
   };
 
-  const dismissObjectFocus = () => {
+  const dismissObjectFocus = (event?: GestureResponderEvent) => {
     if (!objectFocus) return;
+    // Only a fresh gesture may dismiss the preview. The opening touch can
+    // finish here (including a delayed web compatibility click).
+    const keyboardActivation = Platform.OS === "web" &&
+      (event?.nativeEvent as unknown as { detail?: number })?.detail === 0;
+    if (!objectFocusCanDismiss.current && !keyboardActivation) return;
     if (objectFocusTimer.current) clearTimeout(objectFocusTimer.current);
     objectFocusAnimation.current?.stop();
 
@@ -1102,8 +1121,12 @@ export default function UrduBalloonPopGame({
   const completeHit = (completedIndex: number, targetLetter: string) => {
     const nextHitCount = roundHits + 1;
     const targetMastered = nextHitCount >= URDU_BALLOON_HITS_TO_MASTER;
+    playAudio(
+      targetMastered
+        ? gameAudioSources.common.letterComplete
+        : gameAudioSources.common.correct,
+    );
     setFlight(undefined);
-    setCelebratedSlot(targetMastered ? completedIndex : null);
     setRoundHits(targetMastered ? 0 : nextHitCount);
     if (targetMastered) {
       setMasteredLetters((current) => {
@@ -1133,7 +1156,6 @@ export default function UrduBalloonPopGame({
       () => {
         if (!targetMastered) {
           setWaveIndex((current) => current + 1);
-          setCelebratedSlot(null);
           setPhase("playing");
         } else if (isLastTarget) {
           setPhase("complete");
@@ -1153,16 +1175,16 @@ export default function UrduBalloonPopGame({
         } else {
           setWaveIndex(0);
           setRoundIndex(completedIndex + 1);
-          setCelebratedSlot(null);
           setPhase("intro");
         }
       },
-      animationsEnabled ? 330 : 120,
+      targetMastered ? 2700 : animationsEnabled ? 330 : 120,
     );
   };
 
   const handleCorrect = (point: Point) => {
     if (phase !== "playing") return;
+    appAudio.play("balloon-pop");
     const completedIndex = roundIndex;
     const targetLetter = round.target;
     setPhase("popping");
@@ -1198,10 +1220,16 @@ export default function UrduBalloonPopGame({
   };
 
   const handleWrong = () => {
-    if (phase === "playing") setMistakes((count) => count + 1);
+    if (phase === "playing") {
+      appAudio.play("try-again");
+      setMistakes((count) => count + 1);
+      playAudio(gameAudioSources.common.tryAgain);
+    }
   };
 
   const replay = () => {
+    appAudio.play("replay");
+    stopAudio();
     if (nextRoundTimer.current) clearTimeout(nextRoundTimer.current);
     if (flightFrame.current !== null) cancelAnimationFrame(flightFrame.current);
     flightAnimation.current?.stop();
@@ -1210,7 +1238,6 @@ export default function UrduBalloonPopGame({
     slotPulse.setValue(1);
     completionSent.current = false;
     setFlight(undefined);
-    setCelebratedSlot(null);
     setMasteredLetters([]);
     setRoundHits(0);
     setWaveIndex(0);
@@ -1235,13 +1262,13 @@ export default function UrduBalloonPopGame({
         }
       }}
     >
-      <LinearGradient
+      {!fullBleedBackground && <LinearGradient
         colors={["#DDF7FF", "#FFF5D8"]}
         start={{ x: 0.15, y: 0 }}
         end={{ x: 0.85, y: 1 }}
         style={StyleSheet.absoluteFill}
-      />
-      {backgroundSource ? (
+      />}
+      {!fullBleedBackground && (backgroundSource ? (
         <Image
           source={backgroundSource}
           resizeMode="cover"
@@ -1265,123 +1292,52 @@ export default function UrduBalloonPopGame({
           <View style={[styles.flower, { left: "72%", bottom: 25 }]} />
           <View style={[styles.flower, { right: "8%", bottom: 13 }]} />
         </View>
-      )}
-      <LinearGradient
+      ))}
+      {!fullBleedBackground && <LinearGradient
         pointerEvents="none"
         colors={["#FFFFFF1C", "#FFFFFF00", "#FFE7A817"]}
         style={StyleSheet.absoluteFill}
-      />
+      />}
 
-      {onExit && (
-        <Pressable
-          testID="balloon-pop-exit"
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-          onPress={onExit}
-          style={({ pressed }) => [
-            styles.exitButton,
-            {
-              width: exitSize,
-              height: exitSize,
-              borderRadius: exitSize / 2,
-              left: veryCompact ? 9 : 14,
-              top: veryCompact ? 10 : 14,
-              transform: [{ scale: pressed ? 0.94 : 1 }],
-            },
-          ]}
-        >
-          <Ionicons
-            name="arrow-back"
-            size={veryCompact ? 25 : 29}
-            color="#376C80"
-          />
-        </Pressable>
-      )}
+      <GameHeader
+        width={size.width} height={size.height}
+        total={urduBalloonPopRounds.length} completed={masteredLetters.length} current={roundIndex}
+        testID="balloon-pop-header" exitTestID="balloon-pop-exit"
+        progressTestID="balloon-pop-progress" soundTestID="balloon-pop-sound"
+        hintTestID="balloon-pop-hint" hintDisabled={phase !== "playing"}
+        onExit={onExit ? () => { stopAudio(); onExit(); } : undefined}
+        onSound={() => {
+          if (!soundEnabled) onToggleSound?.();
+          playAudio(roundAudio.prompt);
+        }} soundEnabled={soundEnabled}
+        soundLabel={soundEnabled ? "Hear the target letter" : "Turn sound on and hear the target letter"}
+        onHint={() => {
+          if (!soundEnabled) onToggleSound?.();
+          playAudio(roundAudio.prompt);
+          if (!animationsEnabled) return;
+          slotAnimation.current?.stop();
+          slotPulse.setValue(1.06);
+          const pulse = Animated.spring(slotPulse, {toValue:1,speed:18,bounciness:6,useNativeDriver:true});
+          slotAnimation.current=pulse; pulse.start();
+        }} hintLabel="Hear the target letter"
+      />
 
       <Animated.View
         testID="balloon-pop-target"
-        accessible
-        accessibilityRole="text"
-        accessibilityLabel={`ہدف حرف ${round.target}`}
-        style={[
-          styles.targetBadge,
-          {
-            width: targetSize,
-            height: targetSize,
-            borderRadius: targetSize / 2,
-            left: targetLeft,
-            top: targetTop,
-            opacity:
-              phase === "intro"
-                ? introProgress.interpolate({
-                    inputRange: [0, 0.8, 1],
-                    outputRange: [0, 0, 1],
-                  })
-                : 1,
-          },
-        ]}
+        accessible accessibilityRole="text"
+        accessibilityLabel={`ہدف حرف ${round.target}, ${roundHits} of ${URDU_BALLOON_HITS_TO_MASTER} balloons`}
+        style={[styles.targetBadge, {
+          width: targetWidth, height: targetSize, left: targetLeft, top: targetTop,
+          transform: [{scale:slotPulse}],
+          opacity: phase === "intro" ? introProgress.interpolate({inputRange:[0,0.8,1],outputRange:[0,0,1]}) : 1,
+        }]}
       >
-        <LinearGradient
-          pointerEvents="none"
-          colors={["#FFF58E", "#FFD53E", "#F5A51C"]}
-          start={{ x: 0.2, y: 0 }}
-          end={{ x: 0.76, y: 1 }}
-          style={[StyleSheet.absoluteFill, { borderRadius: targetSize / 2 }]}
-        />
-        <View style={styles.targetSpark}>
-          <Ionicons
-            name="sparkles"
-            size={veryCompact ? 13 : 15}
-            color="#A96708"
-          />
-        </View>
-        <Text
-          allowFontScaling={false}
-          style={[
-            styles.targetLetter,
-            {
-              fontSize: targetSize * 0.55,
-              lineHeight: targetSize * 0.72,
-            },
-          ]}
-        >
-          {round.target}
-        </Text>
+        <Text allowFontScaling={false} style={[styles.targetLetter,{fontSize:targetSize*.7,lineHeight:targetSize*.88}]}>{round.target}</Text>
         <View pointerEvents="none" style={styles.targetPips}>
-          {Array.from({ length: URDU_BALLOON_HITS_TO_MASTER }, (_, index) => (
-            <View
-              key={`target-hit-${index}`}
-              style={[
-                styles.targetPip,
-                index < roundHits && styles.targetPipFilled,
-              ]}
-            />
+          {Array.from({length:URDU_BALLOON_HITS_TO_MASTER},(_,index)=>(
+            <View key={index} style={[styles.targetPip,index<roundHits&&styles.targetPipFilled]} />
           ))}
         </View>
-        <View
-          pointerEvents="none"
-          style={[
-            styles.targetNeck,
-            {
-              width: targetSize * 0.13,
-              height: targetSize * 0.09,
-              borderRadius: targetSize,
-              bottom: -targetSize * 0.055,
-            },
-          ]}
-        />
-        <View
-          pointerEvents="none"
-          style={[
-            styles.targetTie,
-            {
-              width: targetSize * 0.23,
-              height: targetSize * 0.075,
-              borderRadius: targetSize,
-              bottom: -targetSize * 0.12,
-            },
-          ]}
-        />
       </Animated.View>
 
       {phase === "intro" && layoutReady && motionPreferenceReady && (
@@ -1428,148 +1384,14 @@ export default function UrduBalloonPopGame({
             },
           ]}
         >
-          <View
-            style={[
-              styles.introAura,
-              {
-                width: introSize * 1.02,
-                height: introSize * 1.16,
-                borderRadius: introSize,
-                left: -introSize * 0.01,
-                top: -introSize * 0.045,
-              },
-            ]}
-          />
-          <LinearGradient
-            colors={["#FFF9A9", "#FFD638", "#F09A13"]}
-            start={{ x: 0.2, y: 0 }}
-            end={{ x: 0.78, y: 1 }}
-            style={[
-              styles.introBalloonBody,
-              {
-                width: introSize * 0.84,
-                height: introSize * 1.08,
-                borderTopLeftRadius: introSize * 0.47,
-                borderTopRightRadius: introSize * 0.47,
-                borderBottomLeftRadius: introSize * 0.4,
-                borderBottomRightRadius: introSize * 0.4,
-              },
-            ]}
-          >
-            <Ionicons
-              name="sparkles"
-              size={introSize * 0.18}
-              color="#B97208"
-              style={styles.introSpark}
-            />
-            <Text
-              allowFontScaling={false}
-              style={[
-                styles.introLetter,
-                {
-                  fontSize: introSize * 0.5,
-                  lineHeight: introSize * 0.7,
-                },
-              ]}
-            >
-              {round.target}
-            </Text>
-          </LinearGradient>
-          <View
-            style={[
-              styles.introNeck,
-              {
-                width: introSize * 0.12,
-                height: introSize * 0.075,
-                borderRadius: introSize,
-              },
-            ]}
-          />
-          <View
-            style={[
-              styles.introTie,
-              {
-                width: introSize * 0.2,
-                height: introSize * 0.064,
-                borderRadius: introSize,
-              },
-            ]}
-          />
-          <View style={[styles.introString, { height: introSize * 0.18 }]} />
+          <View style={[styles.introLetterCard,{width:introSize,height:introSize}]}>
+            <Text allowFontScaling={false} style={[styles.introLetter,{fontSize:introSize*.58,lineHeight:introSize*.82}]}>{round.target}</Text>
+          </View>
         </Animated.View>
       )}
 
-      <View
-        accessibilityRole="progressbar"
-        accessibilityValue={{
-          min: 0,
-          max: urduBalloonPopRounds.length,
-          now: masteredLetters.length,
-        }}
-        accessibilityLabel="Letters collected"
-        style={[
-          styles.progressRack,
-          {
-            width: progressWidth,
-            height: progressItemSize + progressPad * 2,
-            padding: progressPad,
-            gap: progressGap,
-            right: progressRight,
-            top: progressTop,
-          },
-        ]}
-      >
-        {urduBalloonPopRounds.map((item, index) => {
-          const filled = index < masteredLetters.length;
-          const current = index === roundIndex && phase !== "complete";
-          const animated = index === celebratedSlot;
-          return (
-            <Animated.View
-              key={item.id}
-              style={[
-                styles.progressSlot,
-                {
-                  width: progressItemSize,
-                  height: progressItemSize,
-                  borderRadius: progressItemSize / 2,
-                  borderColor: current ? "#F1AE2F" : "#D6E7DF",
-                  backgroundColor: filled
-                    ? "#FFE17B"
-                    : current
-                      ? "#FFF8DD"
-                      : "#F6FAF7",
-                  transform: [{ scale: animated ? slotPulse : 1 }],
-                },
-              ]}
-            >
-              {filled ? (
-                <Text
-                  allowFontScaling={false}
-                  style={{
-                    fontFamily: fonts.urdu,
-                    color: "#6A5420",
-                    fontSize: progressItemSize * 0.62,
-                    lineHeight: progressItemSize * 0.82,
-                    textAlign: "center",
-                  }}
-                >
-                  {masteredLetters[index]}
-                </Text>
-              ) : (
-                <View
-                  style={{
-                    width: Math.max(3, progressItemSize * 0.2),
-                    height: Math.max(3, progressItemSize * 0.2),
-                    borderRadius: progressItemSize,
-                    backgroundColor: current ? "#F4BE43" : "#C9DCD5",
-                  }}
-                />
-              )}
-            </Animated.View>
-          );
-        })}
-      </View>
-
+      <View testID="balloon-pop-play-field" pointerEvents="box-none"
+        style={[StyleSheet.absoluteFill, {overflow:"hidden"}]}>
       {(phase === "playing" || phase === "popping") &&
         waveItems.map((item, index) => {
           const itemSize = balloonSize * item.sizeScale;
@@ -1610,6 +1432,8 @@ export default function UrduBalloonPopGame({
           />
         )}
 
+      </View>
+
       {flight && (
         <Animated.View
           pointerEvents="none"
@@ -1645,7 +1469,7 @@ export default function UrduBalloonPopGame({
                 {
                   scale: flightProgress.interpolate({
                     inputRange: [0, 0.55, 1],
-                    outputRange: [1, 0.82, progressItemSize / flightSize],
+                    outputRange: [1, 0.82, Math.min(1, targetSize * 0.6 / flightSize)],
                   }),
                 },
                 {
@@ -1699,6 +1523,10 @@ export default function UrduBalloonPopGame({
             accessibilityRole="button"
             accessibilityLabel={`${round.object.word}, ${round.object.accessibilityName}, حرف ${round.target}`}
             accessibilityHint="مرکزی منظر بند کریں"
+            onTouchStart={() => { objectFocusCanDismiss.current = true; }}
+            onPointerDown={() => { objectFocusCanDismiss.current = true; }}
+            accessibilityActions={[{name:"activate",label:"Close preview"}]}
+            onAccessibilityAction={() => { objectFocusCanDismiss.current = true; dismissObjectFocus(); }}
             onPress={dismissObjectFocus}
             style={StyleSheet.absoluteFill}
           >
@@ -1829,7 +1657,7 @@ export default function UrduBalloonPopGame({
       )}
 
       {phase === "complete" && (
-        <View style={styles.completeScrim}>
+        <View style={[styles.completeScrim, {top:headerLayout.height}]}>
           <View
             accessible
             accessibilityLabel="شاباش، تمام حروف مکمل"
@@ -1928,7 +1756,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
     minHeight: 0,
     overflow: "hidden",
-    backgroundColor: "#DDF7FF",
+    backgroundColor: "transparent",
   },
   cloud: {
     position: "absolute",
@@ -1989,149 +1817,26 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: "#FFFFFF",
   },
-  exitButton: {
-    position: "absolute",
-    zIndex: 40,
-    backgroundColor: "#FFFFFFEE",
-    borderWidth: 2,
-    borderColor: "#FFFFFF",
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#32677E",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.17,
-    shadowRadius: 7,
-    elevation: 5,
-  },
   targetBadge: {
-    position: "absolute",
-    zIndex: 60,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FFD53E",
-    borderWidth: 3,
-    borderColor: "#FFF4AA",
-    shadowColor: "#8B5A12",
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.25,
-    shadowRadius: 9,
-    elevation: 7,
+    position: "absolute", zIndex: 20, flexDirection: "row", gap: 14,
+    alignItems: "center", justifyContent: "center", borderRadius: 18,
+    backgroundColor: "#FFFCF0", borderWidth: 2, borderColor: "#F3E3B9",
   },
-  targetSpark: {
-    position: "absolute",
-    top: 3,
-    right: 4,
-  },
-  targetLetter: {
-    fontFamily: fonts.urdu,
-    color: "#71480D",
-    textAlign: "center",
-    marginTop: -3,
-    textShadowColor: "#FFFFFF90",
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 1,
-  },
-  targetPips: {
-    position: "absolute",
-    bottom: 5,
-    flexDirection: "row",
-    gap: 3,
-  },
-  targetPip: {
-    width: 5,
-    height: 5,
-    borderRadius: 5,
-    backgroundColor: "#FFFBE0B8",
-    borderWidth: 1,
-    borderColor: "#FFFFFFAA",
-  },
-  targetPipFilled: {
-    backgroundColor: "#8B5B16",
-    borderColor: "#70450C",
-  },
-  targetNeck: {
-    position: "absolute",
-    left: "43.5%",
-    backgroundColor: "#F0A018",
-  },
-  targetTie: {
-    position: "absolute",
-    left: "38.5%",
-    backgroundColor: "#C9820B",
-  },
+  targetLetter: { fontFamily: fonts.urdu, color: "#745933", textAlign: "center" },
+  targetPips: { flexDirection: "row", gap: 5 },
+  targetPip: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#E6DCC3" },
+  targetPipFilled: { backgroundColor: "#6AAF99" },
   introTarget: {
     position: "absolute",
     zIndex: 70,
     alignItems: "center",
   },
-  introAura: {
-    position: "absolute",
-    backgroundColor: "#FFD95838",
+  introLetterCard: {
+    alignItems: "center", justifyContent: "center", borderRadius: 28,
+    backgroundColor: "#FFFCF0", borderWidth: 3, borderColor: "#F3E3B9",
+    shadowColor: "#36576B", shadowOffset: {width:0,height:5}, shadowOpacity:0.12, shadowRadius:10,
   },
-  introBalloonBody: {
-    zIndex: 2,
-    overflow: "hidden",
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 4,
-    borderColor: "#FFF4A5",
-    shadowColor: "#6E480E",
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.28,
-    shadowRadius: 15,
-    elevation: 10,
-  },
-  introSpark: {
-    position: "absolute",
-    right: "13%",
-    top: "10%",
-  },
-  introLetter: {
-    zIndex: 3,
-    fontFamily: fonts.urdu,
-    color: "#70450C",
-    textAlign: "center",
-    marginTop: -7,
-    textShadowColor: "#FFFFFFA8",
-    textShadowOffset: { width: 0, height: 3 },
-    textShadowRadius: 2,
-  },
-  introNeck: {
-    zIndex: 1,
-    marginTop: -4,
-    backgroundColor: "#E99A16",
-  },
-  introTie: {
-    zIndex: 1,
-    marginTop: -1,
-    backgroundColor: "#BD7308",
-  },
-  introString: {
-    zIndex: 0,
-    width: 2,
-    borderRadius: 2,
-    backgroundColor: "#7A654F88",
-  },
-  progressRack: {
-    position: "absolute",
-    zIndex: 30,
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: 999,
-    backgroundColor: "#FFFFFFDC",
-    borderWidth: 2,
-    borderColor: "#FFFFFF",
-    shadowColor: "#32677E",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  progressSlot: {
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1.5,
-  },
+  introLetter: {fontFamily:fonts.urdu,color:"#745933",textAlign:"center"},
   balloonLane: {
     position: "absolute",
     zIndex: 10,

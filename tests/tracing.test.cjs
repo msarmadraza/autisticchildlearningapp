@@ -13,6 +13,7 @@ const {
   distance,
 } = require("../data/tracing-engine.ts");
 const bay = tracingLetters.find((l) => l.id === "bay");
+const byId = (id) => tracingLetters.find((l) => l.id === id);
 const follow = (letter, state, step, perturb = (p) => p, stride = 1) => {
   state = traceInput(letter, state, "start", perturb(step.points[0]));
   for (let i = 1; i < step.points.length; i += stride)
@@ -163,6 +164,68 @@ test("small closed loops cannot be completed by tapping their shared start/end",
   state = traceInput(letter, state, "move", step.points.at(-1));
   assert.ok(!isComplete(letter, state));
   assert.equal(state.travel, 0);
+});
+test("Urdu loop-and-tail letters start at the join and continue in writing order", () => {
+  const expectedStarts = {
+    wao: { x: 133, y: 158 },
+    fay: { x: 243, y: 187 },
+    qaaf: { x: 225, y: 190 },
+    suad: { x: 180, y: 148 },
+    zuad: { x: 180, y: 167 },
+  };
+  const formerWrongStarts = {
+    wao: { x: 162, y: 62 },
+    fay: { x: 250, y: 139 },
+    qaaf: { x: 230, y: 131 },
+    suad: { x: 236, y: 96 },
+    zuad: { x: 236, y: 115 },
+  };
+  for (const [id, expected] of Object.entries(expectedStarts)) {
+    const letter = byId(id);
+    const first = letter.steps[0].points[0];
+    assert.ok(distance(first, expected) < 0.01, `${id} starts at its body join`);
+    const rejected = traceInput(
+      letter,
+      createTraceState(),
+      "start",
+      formerWrongStarts[id],
+    );
+    assert.equal(rejected.engaged, false, `${id} rejects its former wrong start`);
+    assert.equal(rejected.travel, 0, `${id} makes no progress from the wrong start`);
+  }
+
+  assert.equal(byId("suad").steps.length, 1, "Suad is one continuous body stroke");
+  assert.equal(
+    byId("zuad").steps.length,
+    2,
+    "Zuad uses the same continuous body followed by its dot",
+  );
+
+  const wao = byId("wao").steps[0];
+  const waoTop = wao.points.findIndex((p) => p.x > 150 && p.y < 75);
+  const waoTail = wao.points.findIndex((p) => p.x < 115 && p.y > 240);
+  assert.ok(waoTop > 0, "Wao curves upward after the join");
+  assert.ok(waoTail > waoTop, "Wao continues down into its tail afterward");
+
+  for (const id of ["fay", "qaaf"]) {
+    const body = byId(id).steps[0];
+    const upperRight = body.points.findIndex(
+      (p) => p.x > 225 && p.y < 145,
+    );
+    const lowerBowl = body.points.findIndex(
+      (p) => p.x < 180 && p.y > 240,
+    );
+    assert.ok(upperRight > 0, `${id} circles upward after the join`);
+    assert.ok(lowerBowl > upperRight, `${id} continues into the bowl afterward`);
+  }
+
+  for (const id of ["suad", "zuad"]) {
+    const body = byId(id).steps[0];
+    const topOfLoop = body.points.findIndex((p) => p.x > 225 && p.y < 120);
+    const farBowl = body.points.findIndex((p) => p.x < 80 && p.y > 175);
+    assert.ok(topOfLoop > 0, `${id} rises around the loop after the join`);
+    assert.ok(farBowl > topOfLoop, `${id} reaches the bowl after the loop`);
+  }
 });
 test("restart state is isolated, invalid inputs are harmless and completion is stable", () => {
   let state = createTraceState();

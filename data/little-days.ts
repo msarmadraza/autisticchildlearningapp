@@ -81,7 +81,7 @@ export function daysActivityLayout(width: number, height: number) {
   const contentWidth = Math.min(1600, width - edge * 2);
   const contentHeight = height - edge * 2;
 
-  const boardWidth = contentWidth * 0.64;
+  const boardWidth = contentWidth * (width < 700 ? 0.76 : 0.64);
   const mascotZoneWidth = contentWidth - boardWidth - compositionGap;
   const heroWidth = boardWidth * 0.355;
   const boardHeight = Math.min(
@@ -105,6 +105,8 @@ export function daysActivityLayout(width: number, height: number) {
   const menuWidth = contentWidth - mascotWidth - gap;
   const tileWidth = (menuWidth - gap * 3) / 4 - 0.1;
   const tileHeight = Math.min((contentHeight - gap) / 2, tileWidth * 1.4);
+  const compactFontSize = Math.max(20, Math.min(32, compactCardWidth * 0.25));
+  const heroFontSize = Math.max(38, Math.min(64, heroWidth * 0.23));
 
   return {
     compact,
@@ -124,10 +126,10 @@ export function daysActivityLayout(width: number, height: number) {
     compactCardHeight,
     menuPanelWidth,
     mascotZoneWidth,
-    compactFontSize: Math.max(15, Math.min(27, compactCardWidth * 0.18)),
-    heroFontSize: Math.max(30, Math.min(56, heroWidth * 0.17)),
-    compactCaptionHeight: Math.max(36, Math.min(54, compactCardHeight * 0.24)),
-    heroCaptionHeight: Math.max(58, Math.min(82, boardHeight * 0.18)),
+    compactFontSize,
+    heroFontSize,
+    compactCaptionHeight: Math.ceil(compactFontSize * 1.75),
+    heroCaptionHeight: Math.ceil(heroFontSize * 1.75),
     guideSize: Math.max(compact ? 120 : 180, guideSize),
     mascotWidth,
     menuWidth,

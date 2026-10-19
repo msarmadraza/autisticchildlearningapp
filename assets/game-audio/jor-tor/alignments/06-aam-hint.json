@@ -1,0 +1,88 @@
+{
+  "category": "game-jor-tor",
+  "group": "jor-tor",
+  "id": "aam-hint",
+  "romanText": "Saheeh harf Meem hai.",
+  "synthesisText": "صحیح حرف مِیم ہے۔",
+  "alignment": {
+    "characters": [
+      "ص",
+      "ح",
+      "ی",
+      "ح",
+      " ",
+      "ح",
+      "ر",
+      "ف",
+      " ",
+      "م",
+      "ِ",
+      "ی",
+      "م",
+      " ",
+      "ہ",
+      "ے",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.120000000000001,
+      0.20877499999999927,
+      0.29838750000000047,
+      0.33188750000000056,
+      0.36538750000000064,
+      0.44913750000000263,
+      0.5328875000000011,
+      0.6166375000000031,
+      0.7003875000000015,
+      0.7673875000000017,
+      0.8343875000000018,
+      0.901387500000002,
+      0.9683875000000022,
+      1.0353875000000023,
+      1.0688875000000024,
+      1.135887499999999,
+      1.2028875000000028
+    ],
+    "character_end_times_seconds": [
+      0.20877499999999927,
+      0.29838750000000047,
+      0.33188750000000056,
+      0.36538750000000064,
+      0.44913750000000263,
+      0.5328875000000011,
+      0.6166375000000031,
+      0.7003875000000015,
+      0.7673875000000017,
+      0.8343875000000018,
+      0.901387500000002,
+      0.9683875000000022,
+      1.0353875000000023,
+      1.0688875000000024,
+      1.135887499999999,
+      1.2028875000000028,
+      1.4600000000000009
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1640,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 27.919999999999998,
+    "masterEnd": 29.56
+  }
+}

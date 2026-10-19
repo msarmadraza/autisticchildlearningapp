@@ -83,7 +83,7 @@ export type UrduBalloonPopResult = {
   masteredLetters: string[];
 };
 
-/** Repetition keeps each target meaningful without making a round feel long. */
+/** Each balloon pops on one tap; three correct balloons master a letter. */
 export const URDU_BALLOON_HITS_TO_MASTER = 3;
 
 /** The wave generator always leaves at least this much normalized centre gap. */

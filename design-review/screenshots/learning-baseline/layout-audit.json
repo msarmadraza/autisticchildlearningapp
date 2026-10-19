@@ -1,0 +1,32 @@
+[
+  {
+    "device": {
+      "name": "iphone-15",
+      "width": 393,
+      "height": 852
+    },
+    "innerWidth": 393,
+    "innerHeight": 852,
+    "scrollWidth": 393,
+    "scrollHeight": 852,
+    "horizontalOverflow": 0,
+    "shortTouchTargets": [],
+    "interactiveCount": 16,
+    "visibleText": "\n\nLEVEL 1\nHELLO 👋\nLittle Learner\n\nChoose a lesson\nPick a picture and Bhalu will guide you.\nStart\n\nLittle letters\nحروف\nMeet your first Urdu letters\nStart\n\nCount with me\nگنتی\nA little world of counting\nStart\n\nLittle words\nالفاظ\nEveryday words to discover\nStart\n\nRainbow room\nرنگ\nGive your world a little color\nStart\n\nAnimal friends\nجانور اور پرندے\nSay hello to your new friends\nStart\n\nWonderful me\nمیرا جسم\nA little discovery from head to toe\nStart\n\nHappy days\nدن\nEvery day is a new adventure\nStart\n\nAround the year\nمہینے\nA year full of little wonders\n\nEight little worlds, one friendly guide.\n\nMy world\n\nDiscover\n\nPlay time\n\nMy garden"
+  },
+  {
+    "device": {
+      "name": "pixel-8",
+      "width": 412,
+      "height": 915
+    },
+    "innerWidth": 412,
+    "innerHeight": 915,
+    "scrollWidth": 412,
+    "scrollHeight": 915,
+    "horizontalOverflow": 0,
+    "shortTouchTargets": [],
+    "interactiveCount": 16,
+    "visibleText": "\n\nLEVEL 1\nHELLO 👋\nLittle Learner\n\nChoose a lesson\nPick a picture and Bhalu will guide you.\nStart\n\nLittle letters\nحروف\nMeet your first Urdu letters\nStart\n\nCount with me\nگنتی\nA little world of counting\nStart\n\nLittle words\nالفاظ\nEveryday words to discover\nStart\n\nRainbow room\nرنگ\nGive your world a little color\nStart\n\nAnimal friends\nجانور اور پرندے\nSay hello to your new friends\nStart\n\nWonderful me\nمیرا جسم\nA little discovery from head to toe\nStart\n\nHappy days\nدن\nEvery day is a new adventure\nStart\n\nAround the year\nمہینے\nA year full of little wonders\n\nEight little worlds, one friendly guide.\n\nMy world\n\nDiscover\n\nPlay time\n\nMy garden"
+  }
+]

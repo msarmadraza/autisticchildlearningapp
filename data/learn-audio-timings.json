@@ -1,0 +1,439 @@
+{
+  "letters": {
+    "alif": {
+      "wordStart": 1451,
+      "durationMs": 3130
+    },
+    "alif-madd": {
+      "wordStart": 1703,
+      "durationMs": 4050
+    },
+    "bay": {
+      "wordStart": 1709,
+      "durationMs": 3150
+    },
+    "pay": {
+      "wordStart": 1606,
+      "durationMs": 2940
+    },
+    "tay": {
+      "wordStart": 1633,
+      "durationMs": 2900
+    },
+    "ttay": {
+      "wordStart": 1648,
+      "durationMs": 3020
+    },
+    "say": {
+      "wordStart": 1770,
+      "durationMs": 3040
+    },
+    "jeem": {
+      "wordStart": 1641,
+      "durationMs": 3070
+    },
+    "chay": {
+      "wordStart": 1593,
+      "durationMs": 3000
+    },
+    "hay": {
+      "wordStart": 1797,
+      "durationMs": 3420
+    },
+    "khay": {
+      "wordStart": 1727,
+      "durationMs": 3240
+    },
+    "daal": {
+      "wordStart": 1774,
+      "durationMs": 3050
+    },
+    "ddaal": {
+      "wordStart": 1804,
+      "durationMs": 3150
+    },
+    "zaal": {
+      "wordStart": 1865,
+      "durationMs": 3240
+    },
+    "ray": {
+      "wordStart": 1541,
+      "durationMs": 2940
+    },
+    "rray": {
+      "wordStart": 208,
+      "durationMs": 2910
+    },
+    "zay": {
+      "wordStart": 1510,
+      "durationMs": 3090
+    },
+    "zhay": {
+      "wordStart": 1447,
+      "durationMs": 3030
+    },
+    "seen": {
+      "wordStart": 1865,
+      "durationMs": 3210
+    },
+    "sheen": {
+      "wordStart": 1863,
+      "durationMs": 3190
+    },
+    "suad": {
+      "wordStart": 1853,
+      "durationMs": 3130
+    },
+    "zuad": {
+      "wordStart": 1885,
+      "durationMs": 3310
+    },
+    "toay": {
+      "wordStart": 1699,
+      "durationMs": 2990
+    },
+    "zoay": {
+      "wordStart": 1877,
+      "durationMs": 3170
+    },
+    "ain": {
+      "wordStart": 1669,
+      "durationMs": 2900
+    },
+    "ghain": {
+      "wordStart": 1770,
+      "durationMs": 3170
+    },
+    "fay": {
+      "wordStart": 1708,
+      "durationMs": 3100
+    },
+    "qaaf": {
+      "wordStart": 1688,
+      "durationMs": 3000
+    },
+    "kaaf": {
+      "wordStart": 1716,
+      "durationMs": 3050
+    },
+    "gaaf": {
+      "wordStart": 1836,
+      "durationMs": 3100
+    },
+    "laam": {
+      "wordStart": 1665,
+      "durationMs": 3050
+    },
+    "meem": {
+      "wordStart": 1553,
+      "durationMs": 3070
+    },
+    "noon": {
+      "wordStart": 1739,
+      "durationMs": 3140
+    },
+    "noon-ghunna": {
+      "wordStart": 1410,
+      "durationMs": 3630
+    },
+    "wao": {
+      "wordStart": 1762,
+      "durationMs": 3180
+    },
+    "he": {
+      "wordStart": 2149,
+      "durationMs": 3540
+    },
+    "do-chashmi-he": {
+      "wordStart": 1566,
+      "durationMs": 3790
+    },
+    "hamza": {
+      "wordStart": 661,
+      "durationMs": 3060
+    },
+    "choti-ye": {
+      "wordStart": 2146,
+      "durationMs": 3390
+    },
+    "bari-ye": {
+      "wordStart": 422,
+      "durationMs": 2910
+    }
+  },
+  "words": {
+    "angoor": {
+      "spellingStart": 5265,
+      "letterStarts": [
+        5265,
+        6076,
+        7444,
+        9782,
+        11417
+      ],
+      "finalWordStart": 12738,
+      "durationMs": 15810
+    },
+    "anda": {
+      "spellingStart": 5175,
+      "letterStarts": [
+        5175,
+        6441,
+        8202,
+        10181
+      ],
+      "finalWordStart": 11328,
+      "durationMs": 13030
+    },
+    "seb": {
+      "spellingStart": 4927,
+      "letterStarts": [
+        4927,
+        5744,
+        7359
+      ],
+      "finalWordStart": 8651,
+      "durationMs": 11260
+    },
+    "aam": {
+      "spellingStart": 4719,
+      "letterStarts": [
+        4719,
+        6089
+      ],
+      "finalWordStart": 7445,
+      "durationMs": 9643
+    },
+    "kela": {
+      "spellingStart": 4345,
+      "letterStarts": [
+        4345,
+        5993,
+        7627,
+        9060
+      ],
+      "finalWordStart": 10218,
+      "durationMs": 12610
+    },
+    "tarbooz": {
+      "spellingStart": 4931,
+      "letterStarts": [
+        4931,
+        6113,
+        7456,
+        8759,
+        10323
+      ],
+      "finalWordStart": 11445,
+      "durationMs": 13863
+    },
+    "billi": {
+      "spellingStart": 4569,
+      "letterStarts": [
+        4569,
+        5737,
+        7005
+      ],
+      "finalWordStart": 8676,
+      "durationMs": 10960
+    },
+    "titli": {
+      "spellingStart": 4828,
+      "letterStarts": [
+        4828,
+        6099,
+        7215,
+        8643
+      ],
+      "finalWordStart": 10371,
+      "durationMs": 12520
+    },
+    "kitaab": {
+      "spellingStart": 4808,
+      "letterStarts": [
+        4808,
+        6138,
+        7448,
+        8493
+      ],
+      "finalWordStart": 9291,
+      "durationMs": 12663
+    },
+    "gulaab": {
+      "spellingStart": 4592,
+      "letterStarts": [
+        4592,
+        5855,
+        7390,
+        8703
+      ],
+      "finalWordStart": 9986,
+      "durationMs": 12560
+    },
+    "machhli": {
+      "spellingStart": 4641,
+      "letterStarts": [
+        4641,
+        5867,
+        6987,
+        8635,
+        9960
+      ],
+      "finalWordStart": 11740,
+      "durationMs": 14243
+    },
+    "phool": {
+      "spellingStart": 4654,
+      "letterStarts": [
+        4654,
+        5789,
+        7502,
+        8916
+      ],
+      "finalWordStart": 10342,
+      "durationMs": 12560
+    }
+  },
+  "colors": {
+    "red": {
+      "durationMs": 3260
+    },
+    "yellow": {
+      "durationMs": 2920
+    },
+    "purple": {
+      "durationMs": 3240
+    },
+    "pink": {
+      "durationMs": 3180
+    },
+    "orange": {
+      "durationMs": 3340
+    },
+    "green": {
+      "durationMs": 3070
+    },
+    "blue": {
+      "durationMs": 3020
+    },
+    "brown": {
+      "durationMs": 2810
+    }
+  },
+  "animals": {
+    "parrot": {
+      "durationMs": 3400
+    },
+    "peacock": {
+      "durationMs": 3230
+    },
+    "duck": {
+      "durationMs": 3450
+    },
+    "sparrow": {
+      "durationMs": 3320
+    },
+    "elephant": {
+      "durationMs": 3370
+    },
+    "rabbit": {
+      "durationMs": 3660
+    },
+    "cat": {
+      "durationMs": 3290
+    },
+    "lion": {
+      "durationMs": 3240
+    },
+    "goat": {
+      "durationMs": 3120
+    }
+  },
+  "body": {
+    "head": {
+      "durationMs": 2140
+    },
+    "eye": {
+      "durationMs": 3150
+    },
+    "ear": {
+      "durationMs": 3043
+    },
+    "nose": {
+      "durationMs": 3160
+    },
+    "mouth": {
+      "durationMs": 3140
+    },
+    "hand": {
+      "durationMs": 3030
+    },
+    "leg": {
+      "durationMs": 3140
+    },
+    "foot": {
+      "durationMs": 2700
+    }
+  },
+  "days": {
+    "monday": {
+      "durationMs": 3310
+    },
+    "tuesday": {
+      "durationMs": 3410
+    },
+    "wednesday": {
+      "durationMs": 3240
+    },
+    "thursday": {
+      "durationMs": 3610
+    },
+    "friday": {
+      "durationMs": 3250
+    },
+    "saturday": {
+      "durationMs": 3410
+    },
+    "sunday": {
+      "durationMs": 3350
+    }
+  },
+  "months": {
+    "january": {
+      "durationMs": 3640
+    },
+    "february": {
+      "durationMs": 3590
+    },
+    "march": {
+      "durationMs": 3410
+    },
+    "april": {
+      "durationMs": 3403
+    },
+    "may": {
+      "durationMs": 3143
+    },
+    "june": {
+      "durationMs": 3213
+    },
+    "july": {
+      "durationMs": 3317
+    },
+    "august": {
+      "durationMs": 3453
+    },
+    "september": {
+      "durationMs": 3757
+    },
+    "october": {
+      "durationMs": 3690
+    },
+    "november": {
+      "durationMs": 3730
+    },
+    "december": {
+      "durationMs": 3410
+    }
+  }
+}

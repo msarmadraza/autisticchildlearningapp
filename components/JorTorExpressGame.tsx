@@ -1,11 +1,10 @@
+import { appAudio, controlSound } from "../audio/app-audio";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
-import * as Speech from "expo-speech";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
-  AppState,
   Image,
   Platform,
   Pressable,
@@ -15,15 +14,18 @@ import {
 } from "react-native";
 import {
   isCorrectJorTorChoice,
-  JorTorAudioCue,
   JorTorChoice,
   JorTorProgress,
   JorTorResult,
   jorTorRounds,
   jorTorStars,
 } from "../data/jor-tor-express";
+import { gameAudioSources } from "../data/game-audio-sources";
 import { fonts } from "../theme";
 import Picture from "./Picture";
+import useRecordedGameAudio from "./useRecordedGameAudio";
+import { useFullBleedActivityBackground } from "./ActivityStage";
+import GameHeader, { getGameHeaderLayout } from "./GameHeader";
 
 export type JorTorExpressGameProps = {
   soundEnabled?: boolean;
@@ -33,7 +35,6 @@ export type JorTorExpressGameProps = {
   onProgress?: (progress: JorTorProgress) => void;
   onComplete?: (result: JorTorResult) => void;
   onToggleSound?: () => void;
-  onAudioCue?: (cue: JorTorAudioCue) => void | (() => void);
 };
 
 type Phase = "playing" | "wrong" | "correct" | "complete";
@@ -55,23 +56,20 @@ export default function JorTorExpressGame({
   onProgress,
   onComplete,
   onToggleSound,
-  onAudioCue,
 }: JorTorExpressGameProps) {
+  const fullBleedBackground = useFullBleedActivityBackground();
   const [roundIndex, setRoundIndex] = useState(() => clampRound(initialRound));
   const [phase, setPhase] = useState<Phase>("playing");
   const [wrongChoice, setWrongChoice] = useState<string | null>(null);
   const [correctChoice, setCorrectChoice] = useState<string | null>(null);
   const [hintedChoice, setHintedChoice] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
-  const [speaking, setSpeaking] = useState(false);
   const [size, setSize] = useState({ width: 1024, height: 600 });
 
   const wrongTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const nextTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const completionSent = useRef(false);
-  const audioRun = useRef(0);
-  const stopExternalAudio = useRef<(() => void) | null>(null);
   const shake = useRef(new Animated.Value(0)).current;
   const pop = useRef(new Animated.Value(1)).current;
   const roundEnter = useRef(new Animated.Value(1)).current;
@@ -87,9 +85,21 @@ export default function JorTorExpressGame({
     roundIndex + (phase === "correct" || phase === "complete" ? 1 : 0);
   const compact = size.width < 820 || size.height < 480;
   const tiny = size.width < 610 || size.height < 365;
-  const pictureSize = tiny ? 128 : compact ? 174 : 245;
+  const playHeight = Math.max(
+    180,
+    size.height - getGameHeaderLayout(size.width, size.height, jorTorRounds.length).height - (compact ? 11 : 32),
+  );
+  const pictureSize = Math.min(tiny ? 128 : compact ? 174 : 245, playHeight * 0.7);
   const letterSize = tiny ? 58 : compact ? 70 : 88;
   const optionSize = tiny ? 62 : compact ? 76 : 96;
+  const {
+    play: playRecordedAudio,
+    stop: stopAudio,
+  } = useRecordedGameAudio(soundEnabled);
+  const roundAudio =
+    gameAudioSources.jorTor.rounds[
+      round.id as keyof typeof gameAudioSources.jorTor.rounds
+    ];
 
   const clearTimers = () => {
     if (wrongTimer.current) clearTimeout(wrongTimer.current);
@@ -100,43 +110,7 @@ export default function JorTorExpressGame({
     hintTimer.current = null;
   };
 
-  const stopAudio = () => {
-    audioRun.current += 1;
-    stopExternalAudio.current?.();
-    stopExternalAudio.current = null;
-    setSpeaking(false);
-    void Speech.stop().catch(() => {});
-  };
-
-  const playAudio = async (cue: JorTorAudioCue) => {
-    if (!soundEnabled) return;
-    stopAudio();
-    const run = audioRun.current;
-    if (onAudioCue) {
-      const stop = onAudioCue(cue);
-      if (typeof stop === "function") stopExternalAudio.current = stop;
-      return;
-    }
-    try {
-      setSpeaking(true);
-      Speech.speak(cue.text, {
-        language: "ur-PK",
-        rate: cue.kind === "letter" ? 0.66 : 0.72,
-        pitch: 1.03,
-        onDone: () => {
-          if (run === audioRun.current) setSpeaking(false);
-        },
-        onStopped: () => {
-          if (run === audioRun.current) setSpeaking(false);
-        },
-        onError: () => {
-          if (run === audioRun.current) setSpeaking(false);
-        },
-      });
-    } catch {
-      if (run === audioRun.current) setSpeaking(false);
-    }
-  };
+  const playAudio = (source: number) => playRecordedAudio(source);
 
   useEffect(() => {
     onProgress?.({
@@ -162,18 +136,16 @@ export default function JorTorExpressGame({
   }, [motionEnabled, round.id, roundEnter]);
 
   useEffect(() => {
-    const listener = AppState.addEventListener("change", (state) => {
-      if (state !== "active") stopAudio();
-    });
-    return () => listener.remove();
-  }, []);
+    if (phase === "playing") playAudio(roundAudio.prompt);
+  }, [round.id, soundEnabled]);
+
+  useEffect(() => {
+    if (phase === "complete") playAudio(gameAudioSources.jorTor.complete);
+  }, [phase]);
 
   useEffect(
     () => () => {
       clearTimers();
-      stopExternalAudio.current?.();
-      audioRun.current += 1;
-      void Speech.stop().catch(() => {});
       shake.stopAnimation();
       pop.stopAnimation();
       roundEnter.stopAnimation();
@@ -270,6 +242,7 @@ export default function JorTorExpressGame({
     setHintedChoice(null);
 
     if (!isCorrectJorTorChoice(round, choice)) {
+      appAudio.play("try-again");
       setMistakes((value) => value + 1);
       setWrongChoice(choice.id);
       setPhase("wrong");
@@ -286,11 +259,7 @@ export default function JorTorExpressGame({
           () => {},
         );
       }
-      void playAudio({
-        kind: "letter",
-        text: choice.spokenName,
-        roundId: round.id,
-      });
+      playAudio(gameAudioSources.common.tryAgain);
       wrongTimer.current = setTimeout(() => {
         setWrongChoice(null);
         setPhase("playing");
@@ -299,6 +268,7 @@ export default function JorTorExpressGame({
     }
 
     setCorrectChoice(choice.id);
+    appAudio.play("drop-snap");
     setPhase("correct");
     animateCorrect();
     if (Platform.OS !== "web") {
@@ -306,18 +276,15 @@ export default function JorTorExpressGame({
         Haptics.NotificationFeedbackType.Success,
       ).catch(() => {});
     }
-    void playAudio({ kind: "success", text: round.word, roundId: round.id });
-    nextTimer.current = setTimeout(advanceRound, motionEnabled ? 1120 : 720);
+    playAudio(roundAudio.success);
+    nextTimer.current = setTimeout(advanceRound, motionEnabled ? 2600 : 2300);
   };
 
   const showHint = () => {
     if (!answerChoice || phase !== "playing") return;
+    appAudio.play("hint-reveal");
     setHintedChoice(answerChoice.id);
-    void playAudio({
-      kind: "letter",
-      text: answerChoice.spokenName,
-      roundId: round.id,
-    });
+    playAudio(roundAudio.hint);
     if (hintTimer.current) clearTimeout(hintTimer.current);
     hintTimer.current = setTimeout(() => setHintedChoice(null), 1800);
   };
@@ -343,9 +310,32 @@ export default function JorTorExpressGame({
         onLayout={(event) => setSize(event.nativeEvent.layout)}
       >
         <CalmDecor />
+        <GameHeader
+          testID="jor-tor-header"
+          progressTestID="jor-tor-progress"
+          exitTestID="jor-tor-back"
+          soundTestID="jor-tor-sound"
+          width={size.width}
+          height={size.height}
+          total={jorTorRounds.length}
+          completed={jorTorRounds.length}
+          current={jorTorRounds.length}
+          onExit={() => {
+            clearTimers();
+            stopAudio();
+            onExit?.();
+          }}
+          soundEnabled={soundEnabled}
+          soundLabel={soundEnabled ? "Hear your celebration" : "Turn sound on and hear your celebration"}
+          onSound={() => {
+            if (!soundEnabled) onToggleSound?.();
+            playAudio(gameAudioSources.jorTor.complete);
+          }}
+        />
+        <View style={s.completeBody}>
         <View style={[s.completeCard, compact && s.completeCardCompact]}>
-          <View style={s.trophyHalo}>
-            <Ionicons name="trophy" size={compact ? 53 : 76} color="#F5B52F" />
+          <View style={[s.trophyHalo, compact && s.trophyHaloCompact]}>
+            <Ionicons name="trophy" size={compact ? 37 : 76} color="#F5B52F" />
           </View>
           <Text
             style={[s.urdu, s.completeTitle, compact && s.completeTitleCompact]}
@@ -356,7 +346,7 @@ export default function JorTorExpressGame({
             {jorTorRounds.map((item) => (
               <View
                 key={item.id}
-                style={[s.reward, { backgroundColor: item.palette.pale }]}
+                style={[s.reward, compact && s.rewardCompact, { backgroundColor: item.palette.pale }]}
               >
                 <Picture value={item.picture} size={compact ? 29 : 38} />
               </View>
@@ -373,12 +363,16 @@ export default function JorTorExpressGame({
               <RoundButton
                 icon="home"
                 label="Back to games"
-                onPress={onExit}
+                onPress={() => {
+                  stopAudio();
+                  onExit();
+                }}
                 accent="#3EA777"
                 primary
               />
             )}
           </View>
+        </View>
         </View>
       </LinearGradient>
     );
@@ -387,7 +381,7 @@ export default function JorTorExpressGame({
   return (
     <LinearGradient
       testID="jor-tor-express-game"
-      colors={["#F3FAFF18", "#FFF5FC2E", "#FFF9E83D"]}
+      colors={fullBleedBackground ? ["#00000000", "#00000000", "#00000000"] : ["#F3FAFF18", "#FFF5FC2E", "#FFF9E83D"]}
       locations={[0, 0.55, 1]}
       style={s.root}
       onLayout={(event) => {
@@ -395,84 +389,38 @@ export default function JorTorExpressGame({
         if (width > 0 && height > 0) setSize({ width, height });
       }}
     >
-      <Image
-        source={require("../assets/jor-tor/meadow-background.png")}
+      {!fullBleedBackground && <Image
+        source={require("../assets/jor-tor/meadow-background.webp")}
         resizeMode="cover"
         blurRadius={5}
         style={[StyleSheet.absoluteFill, s.backgroundImage]}
+      />}
+      {!fullBleedBackground && <View pointerEvents="none" style={s.backgroundWash} />}
+      <GameHeader
+        testID="jor-tor-header"
+        progressTestID="jor-tor-progress"
+        exitTestID="jor-tor-back"
+        soundTestID="jor-tor-sound"
+        hintTestID="jor-tor-hint"
+        width={size.width}
+        height={size.height}
+        total={jorTorRounds.length}
+        completed={completedWords}
+        current={roundIndex}
+        onExit={() => {
+          stopAudio();
+          onExit?.();
+        }}
+        onHint={showHint}
+        hintDisabled={phase !== "playing"}
+        hintActive={!!hintedChoice}
+        soundEnabled={soundEnabled}
+        soundLabel={soundEnabled ? "Listen to this word" : "Turn sound on and listen to this word"}
+        onSound={() => {
+          if (!soundEnabled) onToggleSound?.();
+          playAudio(roundAudio.prompt);
+        }}
       />
-      <View pointerEvents="none" style={s.backgroundWash} />
-      <View style={[s.header, { height: tiny ? 52 : compact ? 62 : 76 }]}>
-        <RoundButton
-          icon="arrow-back"
-          label="Back to games"
-          onPress={() => {
-            stopAudio();
-            onExit?.();
-          }}
-          accent="#526C8A"
-          compact={compact}
-        />
-
-        <View
-          testID="jor-tor-progress"
-          style={s.progress}
-          accessibilityRole="progressbar"
-          accessibilityValue={{
-            min: 0,
-            max: jorTorRounds.length,
-            now: completedWords,
-          }}
-        >
-          {jorTorRounds.map((item, index) => (
-            <View
-              key={item.id}
-              style={[
-                s.progressDot,
-                compact && s.progressDotCompact,
-                index < completedWords && s.progressDotDone,
-                index === roundIndex && s.progressDotCurrent,
-              ]}
-            >
-              {index < completedWords && (
-                <Ionicons
-                  name="checkmark"
-                  size={compact ? 8 : 10}
-                  color="#FFFFFF"
-                />
-              )}
-            </View>
-          ))}
-        </View>
-
-        <View style={s.headerActions}>
-          <RoundButton
-            icon="bulb"
-            label="Show a hint"
-            onPress={showHint}
-            accent="#E3A52C"
-            compact={compact}
-          />
-          {onToggleSound && (
-            <RoundButton
-              icon={
-                soundEnabled
-                  ? speaking
-                    ? "volume-high"
-                    : "volume-medium"
-                  : "volume-mute"
-              }
-              label={soundEnabled ? "Turn sound off" : "Turn sound on"}
-              onPress={() => {
-                stopAudio();
-                onToggleSound();
-              }}
-              accent={round.palette.accent}
-              compact={compact}
-            />
-          )}
-        </View>
-      </View>
 
       <Animated.View
         key={round.id}
@@ -495,13 +443,12 @@ export default function JorTorExpressGame({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Listen to ${round.roman}`}
-          onPress={() =>
-            playAudio({ kind: "word", text: round.word, roundId: round.id })
-          }
+          onPress={() => playAudio(roundAudio.prompt)}
           style={({ pressed }) => [
             s.picturePod,
             compact && s.picturePodCompact,
             {
+              maxHeight: playHeight - 10,
               borderColor: `${round.palette.accent}42`,
               backgroundColor: `${round.palette.pale}F2`,
             },
@@ -513,18 +460,9 @@ export default function JorTorExpressGame({
           >
             <Picture value={round.picture} size={pictureSize * 0.96} />
           </View>
-          <View
-            style={[s.listenBadge, { backgroundColor: round.palette.accent }]}
-          >
-            <Ionicons
-              name={speaking ? "volume-high" : "volume-medium"}
-              size={compact ? 16 : 20}
-              color="#FFFFFF"
-            />
-          </View>
         </Pressable>
 
-        <View style={[s.puzzle, compact && s.puzzleCompact]}>
+        <View style={[s.puzzle, compact && s.puzzleCompact, { minHeight: Math.min(compact ? 270 : 420, playHeight) }]}>
           <View
             style={[
               s.instructionPill,
@@ -532,9 +470,13 @@ export default function JorTorExpressGame({
             ]}
           >
             <View
-              style={[s.instructionRay, { backgroundColor: round.palette.accent }]}
+              style={[
+                s.instructionRay,
+                { backgroundColor: round.palette.accent },
+              ]}
             />
             <Text
+              testID="jor-tor-instruction"
               style={[
                 s.urdu,
                 s.instructionText,
@@ -544,7 +486,10 @@ export default function JorTorExpressGame({
               درست حرف منتخب کریں
             </Text>
             <View
-              style={[s.instructionRay, { backgroundColor: round.palette.accent }]}
+              style={[
+                s.instructionRay,
+                { backgroundColor: round.palette.accent },
+              ]}
             />
           </View>
           <View
@@ -590,15 +535,15 @@ export default function JorTorExpressGame({
                     />
                   ) : (
                     <Text
+                      testID={`jor-tor-glyph-${index}`}
                       numberOfLines={1}
-                      adjustsFontSizeToFit
                       style={[
                         s.urdu,
                         s.wordLetter,
                         {
                           color: solved ? "#258A52" : round.palette.ink,
-                          fontSize: letterSize * 0.58,
-                          lineHeight: letterSize * 0.82,
+                          fontSize: letterSize * 0.66,
+                          lineHeight: Math.ceil(letterSize * 0.66 * 1.75),
                         },
                       ]}
                     >
@@ -636,6 +581,7 @@ export default function JorTorExpressGame({
                   }}
                   disabled={phase === "correct"}
                   onPress={() => chooseLetter(choice)}
+                  onPressIn={() => appAudio.play("drag-pickup")}
                   style={({ pressed }) => pressed && s.choicePressed}
                 >
                   <Animated.View
@@ -679,8 +625,8 @@ export default function JorTorExpressGame({
                         s.urdu,
                         s.choiceLetter,
                         {
-                          fontSize: optionSize * 0.54,
-                          lineHeight: optionSize * 0.78,
+                          fontSize: optionSize * 0.62,
+                          lineHeight: Math.ceil(optionSize * 0.62 * 1.75),
                         },
                       ]}
                     >
@@ -781,7 +727,11 @@ function RoundButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={onPress}
+      onPress={() => {
+        const sound = controlSound(icon);
+        if (sound) appAudio.play(sound);
+        onPress();
+      }}
       style={({ pressed }) => [
         s.roundButton,
         compact && s.roundButtonCompact,
@@ -845,14 +795,6 @@ const s = StyleSheet.create({
     backgroundColor: "#D9D2F04A",
     transform: [{ rotate: "-4deg" }],
   },
-  header: {
-    zIndex: 3,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    gap: 12,
-  },
-  headerActions: { flexDirection: "row", gap: 8 },
   roundButton: {
     width: 48,
     height: 48,
@@ -870,30 +812,6 @@ const s = StyleSheet.create({
     elevation: 3,
   },
   roundButtonCompact: { width: 40, height: 40, minWidth: 40, borderRadius: 14 },
-  progress: {
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 8,
-  },
-  progressDot: {
-    width: 19,
-    height: 19,
-    borderRadius: 10,
-    backgroundColor: "#FFFFFFB8",
-    borderWidth: 2,
-    borderColor: "#A9C8D5",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  progressDotCompact: { width: 13, height: 13, borderRadius: 7, gap: 5 },
-  progressDotDone: { backgroundColor: "#65BA83", borderColor: "#65BA83" },
-  progressDotCurrent: {
-    borderColor: "#865FD1",
-    backgroundColor: "#F5EEFF",
-    transform: [{ scale: 1.18 }],
-  },
   stage: {
     flex: 1,
     minHeight: 0,
@@ -928,24 +846,6 @@ const s = StyleSheet.create({
   pictureHalo: {
     alignItems: "center",
     justifyContent: "center",
-  },
-  listenBadge: {
-    position: "absolute",
-    left: "50%",
-    bottom: -10,
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    borderWidth: 5,
-    borderColor: "#FFFFFFE8",
-    alignItems: "center",
-    justifyContent: "center",
-    transform: [{ translateX: -29 }],
-    shadowColor: "#475D75",
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 4,
   },
   puzzle: {
     flex: 1,
@@ -986,11 +886,12 @@ const s = StyleSheet.create({
   },
   instructionText: {
     color: "#304C8F",
-    fontSize: 26,
-    lineHeight: 38,
+    fontSize: 30,
+    lineHeight: 53,
     textAlign: "center",
+    flexShrink: 1,
   },
-  instructionTextCompact: { fontSize: 18, lineHeight: 28 },
+  instructionTextCompact: { fontSize: 22, lineHeight: 39 },
   instructionRay: {
     width: 18,
     height: 5,
@@ -1013,7 +914,12 @@ const s = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
-  wordLetter: { textAlign: "center" },
+  wordLetter: {
+    width: "100%",
+    flexShrink: 0,
+    textAlign: "center",
+    textAlignVertical: "center",
+  },
   correctBadge: {
     position: "absolute",
     right: -7,
@@ -1055,6 +961,7 @@ const s = StyleSheet.create({
     opacity: 0.72,
   },
   choiceLetter: {
+    flexShrink: 0,
     color: "#FFFFFF",
     textAlign: "center",
     textShadowColor: "#35415C42",
@@ -1116,6 +1023,7 @@ const s = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 5,
   },
+  completeBody: { flex: 1, minHeight: 0, justifyContent: "center" },
   completeCardCompact: { padding: 14, borderRadius: 29, gap: 6 },
   trophyHalo: {
     width: 112,
@@ -1127,6 +1035,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  trophyHaloCompact: { width: 64, height: 64, borderRadius: 32, borderWidth: 4 },
   completeTitle: {
     fontSize: 51,
     lineHeight: 74,
@@ -1149,5 +1058,6 @@ const s = StyleSheet.create({
     borderWidth: 2,
     borderColor: "#FFFFFF",
   },
+  rewardCompact: { width: 38, height: 38, borderRadius: 13 },
   completeActions: { flexDirection: "row", gap: 12, marginTop: 3 },
 });

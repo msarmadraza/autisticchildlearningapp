@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { appAudio } from "../audio/app-audio";
 import { Modal, View } from "react-native";
 import { colors } from "../theme";
 import { Button, Icon, Mascot, Tap, TextLabel } from "./ui";
@@ -9,6 +10,8 @@ export default function ParentGate({
   onUnlock: () => void;
   onClose: () => void;
 }) {
+  useEffect(() => { appAudio.play("panel-open"); }, []);
+  const close = () => { appAudio.play("panel-close"); onClose(); };
   const [question] = useState(() => {
     const a = 13 + Math.floor(Math.random() * 6);
     const b = 6 + Math.floor(Math.random() * 5);
@@ -25,7 +28,7 @@ export default function ParentGate({
     }
   };
   return (
-    <Modal transparent animationType="fade" onRequestClose={onClose}>
+    <Modal transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={close}>
       <View
         style={{
           flex: 1,
@@ -47,7 +50,8 @@ export default function ParentGate({
         >
           <Tap
             label="Close parent gate"
-            onPress={onClose}
+            onPress={close}
+            sound={null}
             style={{
               alignSelf: "flex-end",
               width: 44,

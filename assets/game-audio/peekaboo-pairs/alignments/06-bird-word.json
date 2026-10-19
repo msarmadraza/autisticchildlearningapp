@@ -1,0 +1,55 @@
+{
+  "category": "game-peekaboo-pairs",
+  "group": "peekaboo-pairs",
+  "id": "bird-word",
+  "romanText": "Chiriya.",
+  "synthesisText": "چِڑیا۔",
+  "alignment": {
+    "characters": [
+      "چ",
+      "ِ",
+      "ڑ",
+      "ی",
+      "ا",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.120000000000001,
+      0.18360000000000198,
+      0.2048000000000023,
+      0.22600000000000264,
+      0.2577999999999996,
+      0.2896000000000001
+    ],
+    "character_end_times_seconds": [
+      0.18360000000000198,
+      0.2048000000000023,
+      0.22600000000000264,
+      0.2577999999999996,
+      0.2896000000000001,
+      0.6500000000000021
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 830,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 23.619999999999997,
+    "masterEnd": 24.45
+  }
+}

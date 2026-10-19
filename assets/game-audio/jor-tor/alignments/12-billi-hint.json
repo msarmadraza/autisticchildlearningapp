@@ -1,0 +1,85 @@
+{
+  "category": "game-jor-tor",
+  "group": "jor-tor",
+  "id": "billi-hint",
+  "romanText": "Saheeh harf Laam hai.",
+  "synthesisText": "صحیح حرف لام ہے۔",
+  "alignment": {
+    "characters": [
+      "ص",
+      "ح",
+      "ی",
+      "ح",
+      " ",
+      "ح",
+      "ر",
+      "ف",
+      " ",
+      "ل",
+      "ا",
+      "م",
+      " ",
+      "ہ",
+      "ے",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999744,
+      0.22303850782189727,
+      0.32525270758122105,
+      0.3911973525872341,
+      0.5230866425992744,
+      0.6549759326113076,
+      0.7868652226233408,
+      0.918754512635374,
+      1.0506438026474143,
+      1.0836161251504208,
+      1.1165884476534274,
+      1.1825330926594404,
+      1.215505415162454,
+      1.2814500601684742,
+      1.297936221419974,
+      1.3144223826714807
+    ],
+    "character_end_times_seconds": [
+      0.22303850782189727,
+      0.32525270758122105,
+      0.3911973525872341,
+      0.5230866425992744,
+      0.6549759326113076,
+      0.7868652226233408,
+      0.918754512635374,
+      1.0506438026474143,
+      1.0836161251504208,
+      1.1165884476534274,
+      1.1825330926594404,
+      1.215505415162454,
+      1.2814500601684742,
+      1.297936221419974,
+      1.3144223826714807,
+      1.490000000000002
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1663,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 45.79,
+    "masterEnd": 47.45333333333333
+  }
+}

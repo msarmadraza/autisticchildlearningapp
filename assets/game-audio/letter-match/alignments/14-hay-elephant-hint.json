@@ -1,0 +1,91 @@
+{
+  "category": "game-letter-match",
+  "group": "letter-match",
+  "id": "hay-elephant-hint",
+  "romanText": "Choti Hay se Haathi.",
+  "synthesisText": "چھوٹی ہے سے ہاتھی۔",
+  "alignment": {
+    "characters": [
+      "چ",
+      "ھ",
+      "و",
+      "ٹ",
+      "ی",
+      " ",
+      "ہ",
+      "ے",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "ہ",
+      "ا",
+      "ت",
+      "ھ",
+      "ی",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999744,
+      0.22036026762737748,
+      0.2512403499742675,
+      0.28212043232115036,
+      0.4056407617086961,
+      0.436520844055579,
+      0.4674009264024619,
+      0.5600411734431248,
+      0.6526814204837876,
+      0.6835615028306705,
+      0.7144415851775534,
+      0.8688419969119892,
+      0.9614822439526449,
+      1.0850025733401907,
+      1.1158826556870807,
+      1.1467627380339636,
+      1.2085229027277364,
+      1.2702830674215164
+    ],
+    "character_end_times_seconds": [
+      0.22036026762737748,
+      0.2512403499742675,
+      0.28212043232115036,
+      0.4056407617086961,
+      0.436520844055579,
+      0.4674009264024619,
+      0.5600411734431248,
+      0.6526814204837876,
+      0.6835615028306705,
+      0.7144415851775534,
+      0.8688419969119892,
+      0.9614822439526449,
+      1.0850025733401907,
+      1.1158826556870807,
+      1.1467627380339636,
+      1.2085229027277364,
+      1.2702830674215164,
+      1.6199999999999974
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1800,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 46.330000000000005,
+    "masterEnd": 48.13
+  }
+}

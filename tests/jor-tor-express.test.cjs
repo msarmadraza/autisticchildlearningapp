@@ -73,7 +73,7 @@ test("the game is picture-led, low-text, animated, and no longer a train", () =>
   assert.match(component, /Animated\.sequence/);
   assert.match(component, /setTimeout\(advanceRound/);
   assert.match(component, /<Picture value=\{round\.picture\}/);
-  assert.match(component, /meadow-background\.png/);
+  assert.match(component, /meadow-background\.webp/);
   assert.match(component, /blurRadius=\{5\}/);
   assert.match(component, /درست حرف منتخب کریں/);
   assert.doesNotMatch(component, /TrainEngine|games-goggles|<Mascot/);

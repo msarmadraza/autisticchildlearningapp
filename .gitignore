@@ -8,4 +8,21 @@ playwright-report/
 test-results/
 artifacts/*.apk
 artifacts/*.aab
+android/keystore.properties
+android/app/*.jks
+android/app/*.keystore
+release-secrets/
 tmp/
+
+# Generated exports, local tools, and release diagnostics.
+output/
+artifacts/mapping-*.txt
+artifacts/play-console/
+
+# Private signing material (the standard debug keystore is already tracked).
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key

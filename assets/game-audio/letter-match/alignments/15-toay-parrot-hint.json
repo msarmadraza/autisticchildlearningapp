@@ -1,0 +1,82 @@
+{
+  "category": "game-letter-match",
+  "group": "letter-match",
+  "id": "toay-parrot-hint",
+  "romanText": "Toay se Tota.",
+  "synthesisText": "طُوئے سے طُوطا۔",
+  "alignment": {
+    "characters": [
+      "ط",
+      "ُ",
+      "و",
+      "ئ",
+      "ے",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "ط",
+      "ُ",
+      "و",
+      "ط",
+      "ا",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999744,
+      0.25313586956521306,
+      0.28161413043477523,
+      0.29585326086956343,
+      0.3100923913043445,
+      0.4524836956521696,
+      0.49520108695652,
+      0.5379184782608633,
+      0.7372663043478269,
+      0.7799836956521702,
+      0.8227010869565206,
+      0.879657608695652,
+      0.9650923913043457,
+      1.0505271739130393,
+      1.1074836956521779
+    ],
+    "character_end_times_seconds": [
+      0.25313586956521306,
+      0.28161413043477523,
+      0.29585326086956343,
+      0.3100923913043445,
+      0.4524836956521696,
+      0.49520108695652,
+      0.5379184782608633,
+      0.7372663043478269,
+      0.7799836956521702,
+      0.8227010869565206,
+      0.879657608695652,
+      0.9650923913043457,
+      1.0505271739130393,
+      1.1074836956521779,
+      1.4299999999999997
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1610,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 48.88,
+    "masterEnd": 50.49
+  }
+}

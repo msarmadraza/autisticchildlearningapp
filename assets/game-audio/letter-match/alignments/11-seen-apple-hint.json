@@ -1,0 +1,76 @@
+{
+  "category": "game-letter-match",
+  "group": "letter-match",
+  "id": "seen-apple-hint",
+  "romanText": "Seen se Seb.",
+  "synthesisText": "سِین سے سَیب۔",
+  "alignment": {
+    "characters": [
+      "س",
+      "ِ",
+      "ی",
+      "ن",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "س",
+      "َ",
+      "ی",
+      "ب",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999744,
+      0.21607193563653482,
+      0.2709701845717021,
+      0.32586843350686223,
+      0.3807666824420224,
+      0.43566493137718965,
+      0.4905631803123569,
+      0.7101561760530046,
+      0.7650544249881719,
+      0.819952673923332,
+      0.8748509228584922,
+      0.9297491717936524,
+      1.094443918599147
+    ],
+    "character_end_times_seconds": [
+      0.21607193563653482,
+      0.2709701845717021,
+      0.32586843350686223,
+      0.3807666824420224,
+      0.43566493137718965,
+      0.4905631803123569,
+      0.7101561760530046,
+      0.7650544249881719,
+      0.819952673923332,
+      0.8748509228584922,
+      0.9297491717936524,
+      1.094443918599147,
+      1.5700000000000003
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1750,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 38.86,
+    "masterEnd": 40.61
+  }
+}

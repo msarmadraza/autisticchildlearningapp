@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
-  Animated,
   Platform,
+  Pressable,
+  ScrollView,
   StyleSheet,
   View,
   useWindowDimensions,
@@ -11,13 +12,12 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { useFonts } from "expo-font";
 import { AppProvider, useApp } from "./context/AppContext";
 import { RouteName } from "./context/types";
-import { colors } from "./theme";
+import { colors, dashboardTokens } from "./theme";
 import Brand from "./components/Brand";
 import { Icon, Mascot, Tap, TextLabel } from "./components/ui";
 import ParentGate from "./components/ParentGate";
 import SessionReminder from "./components/SessionReminder";
 import HomeScreen from "./screens/HomeScreen";
-import OnboardingScreen from "./screens/OnboardingScreen";
 import LearnScreen from "./screens/LearnScreen";
 import LessonScreen from "./screens/LessonScreen";
 import TraceScreen from "./screens/TraceScreen";
@@ -36,7 +36,17 @@ import CelebrationScreen from "./screens/CelebrationScreen";
 import SleepScreen from "./screens/SleepScreen";
 import { isLandscapeActivity } from "./data/activity-layout";
 import useActivityOrientation from "./components/useActivityOrientation";
+import useImmersiveSystemUI from "./components/useImmersiveSystemUI";
 import ActivityStage from "./components/ActivityStage";
+import { LevelProfileButton } from "./components/LevelAvatar";
+import { DashboardStateCard } from "./components/Dashboard";
+import { getLevelStatus } from "./data/level";
+import ActivityLoadingScreen from "./components/ActivityLoadingScreen";
+import PreAppLoadingScreen from "./components/PreAppLoadingScreen";
+import RouteTransition from "./components/RouteTransition";
+import { isPreloadRoute, preloadActivityRoute } from "./data/activity-preload";
+import { categories } from "./data/learning";
+import useAppAudio from "./components/useAppAudio";
 
 const screens: Record<RouteName, React.ComponentType> = {
   home: HomeScreen,
@@ -63,28 +73,81 @@ const navigation: { route: RouteName; label: string; icon: any }[] = [
   { route: "trace", label: "Magic pencil", icon: "pencil" },
   { route: "games", label: "Play time", icon: "game-controller" },
   { route: "stories", label: "Story meadow", icon: "book" },
-  { route: "speak", label: "Say hello", icon: "mic" },
   { route: "garden", label: "My garden", icon: "flower" },
 ];
 function Shell() {
-  const { route, navigate, back, progress, updateProgress } = useApp();
-  const { width } = useWindowDimensions();
-  const activity = progress.onboarded && isLandscapeActivity(route.name);
+  const { route, routeRevision, navigate, back, progress, updateProgress } = useApp();
+  const { width, height } = useWindowDimensions();
+  const [showLaunchLoader, setShowLaunchLoader] = useState(true);
+  const activity = showLaunchLoader || isLandscapeActivity(route.name);
   useActivityOrientation(activity);
-  const desktop = width >= 900;
+  const landscape = width > height;
+  const tabletSized = Math.min(width, height) >= 600;
+  const desktop = !landscape && (width >= 900 || tabletSized);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const levelStatus = getLevelStatus(progress.completed.length);
   const [unlocked, setUnlocked] = useState(false);
   const [hint, setHint] = useState("");
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const fade = useRef(new Animated.Value(1)).current;
+  const routeKey = `${route.name}:${JSON.stringify(route.params || {})}:${routeRevision}`;
+  const routeNeedsPreload = isPreloadRoute(route);
+  const [preparedRouteKey, setPreparedRouteKey] = useState("");
+  const [assetProgress, setAssetProgress] = useState(0);
+  const loadingName =
+    route.name === "lesson"
+      ? categories.find((category) => category.id === route.params?.category)?.title || "Your lesson"
+      : route.name === "trace"
+        ? "Trace & Write"
+        : route.name === "game"
+          ? route.params?.type === "memory" ? "Peekaboo Pairs" : "Picture Pals"
+          : route.name === "balloonPop"
+            ? "Urdu Balloon Pop"
+            : route.name === "jorTor"
+              ? "Harf Dhundo"
+              : route.name === "letterMatch"
+                ? "Urdu Letter Match"
+                : "Your activity";
+  const routeLoading = routeNeedsPreload && preparedRouteKey !== routeKey;
+  useAppAudio(progress.sound, !showLaunchLoader && !routeLoading && route.name === "home", routeKey);
+
+  useEffect(() => {
+    if (!landscape) setMenuOpen(false);
+  }, [landscape]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!routeNeedsPreload) {
+      setPreparedRouteKey(routeKey);
+      setAssetProgress(1);
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    setPreparedRouteKey("");
+    setAssetProgress(0);
+    let minimumTimer: ReturnType<typeof setTimeout> | undefined;
+    const minimumDisplayTime = new Promise<void>((resolve) => {
+      minimumTimer = setTimeout(resolve, 650);
+    });
+    void Promise.all([
+      preloadActivityRoute(route, (value) => {
+        if (!cancelled) setAssetProgress(value);
+      }),
+      minimumDisplayTime,
+    ]).then(() => {
+      if (!cancelled) setPreparedRouteKey(routeKey);
+    });
+
+    return () => {
+      cancelled = true;
+      if (minimumTimer) clearTimeout(minimumTimer);
+    };
+  }, [routeKey, routeNeedsPreload, route.name, route.params]);
+
   useEffect(() => {
     if (route.name !== "parents") setUnlocked(false);
-    fade.setValue(progress.motion ? 0 : 1);
-    Animated.timing(fade, {
-      toValue: 1,
-      duration: 220,
-      useNativeDriver: true,
-    }).start();
-  }, [route.name]);
+  }, [route.name, routeRevision]);
   useEffect(
     () => () => {
       if (hintTimer.current) clearTimeout(hintTimer.current);
@@ -96,12 +159,51 @@ function Shell() {
     if (hintTimer.current) clearTimeout(hintTimer.current);
     hintTimer.current = setTimeout(() => setHint(""), 2600);
   };
-  if (!progress.onboarded)
+  if (showLaunchLoader)
+    return (
+      <View style={{ flex: 1 }}>
+        {Platform.OS !== "android" && <StatusBar hidden />}
+        <PreAppLoadingScreen
+          motion={progress.motion}
+          onFinish={() => {
+            if (!progress.onboarded) updateProgress({ onboarded: true });
+            setShowLaunchLoader(false);
+          }}
+        />
+      </View>
+    );
+  if (routeLoading) {
+    const loader = (
+      <ActivityLoadingScreen progress={assetProgress} activityName={loadingName} responsive={route.name === "lesson"} />
+    );
+    if (activity)
+      return (
+        <View style={{ flex: 1 }}>
+          {Platform.OS !== "android" && <StatusBar hidden />}
+          <ActivityStage
+            theme={
+              route.name === "trace"
+                ? "trace"
+                : route.name === "balloonPop"
+                  ? "balloon-pop"
+                  : route.name === "jorTor"
+                    ? "jor-tor"
+                    : route.name === "letterMatch"
+                      ? "letter-match"
+                      : route.params?.category || "alphabets"
+            }
+          >
+            {loader}
+          </ActivityStage>
+        </View>
+      );
     return (
       <SafeAreaView style={{ flex: 1 }}>
-        <OnboardingScreen />
+        {Platform.OS !== "android" && <StatusBar hidden />}
+        {loader}
       </SafeAreaView>
     );
+  }
   const gated = route.name === "parents" && !unlocked;
   const Current = gated ? HomeScreen : screens[route.name];
   const selected =
@@ -121,7 +223,7 @@ function Shell() {
   if (activity)
     return (
       <View style={{ flex: 1 }}>
-        <StatusBar hidden />
+        {Platform.OS !== "android" && <StatusBar hidden />}
         <ActivityStage
           theme={
             route.name === "trace"
@@ -143,7 +245,7 @@ function Shell() {
     <SafeAreaView
       style={{ flex: 1, flexDirection: "row", backgroundColor: "#FFFFFF" }}
     >
-      <StatusBar style="dark" hidden={false} />
+      {Platform.OS !== "android" && <StatusBar style="dark" />}
       {desktop && (
         <View style={s.sidebar}>
           <View
@@ -164,6 +266,7 @@ function Shell() {
               <Tap
                 key={n.route}
                 label={n.label}
+                selected={selected === n.route}
                 onPress={() => navigate(n.route)}
                 style={[
                   s.navItem,
@@ -241,38 +344,49 @@ function Shell() {
       )}
       <View style={{ flex: 1, minWidth: 0 }}>
         <View
+          testID="dashboard-topbar"
           style={[
             s.topbar,
-            { paddingHorizontal: desktop ? 34 : 20, height: desktop ? 77 : 68 },
+            {
+              paddingHorizontal: desktop
+                ? 34
+                : width < dashboardTokens.breakpoint.narrow
+                  ? 12
+                  : 20,
+              minHeight: desktop ? 78 : dashboardTokens.size.topbar,
+            },
           ]}
         >
-          {desktop ? (
-            <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 7 }}
-            >
-              <Icon name="leaf" size={16} color={colors.teal} />
-              <TextLabel size={13} color="#8C9E91" weight="semibold">
-                A beautiful day to discover
-              </TextLabel>
+          {landscape ? (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Tap
+                label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+                sound={menuOpen ? "panel-close" : "panel-open"}
+                onPress={() => setMenuOpen(!menuOpen)}
+                style={s.roundIcon}
+              >
+                <Icon name={menuOpen ? "close" : "menu"} size={22} color={colors.purple} />
+              </Tap>
+              <Brand compact mini />
             </View>
-          ) : (
-            <Brand compact />
-          )}
-          <View style={{ flexDirection: "row", gap: 9, alignItems: "center" }}>
+          ) : !desktop ? (
+            <View testID="dashboard-topbar-brand">
+              <Brand compact mini={width < dashboardTokens.breakpoint.narrow} />
+            </View>
+          ) : <View />}
+          <View
+            testID="dashboard-topbar-actions"
+            style={[
+              s.topbarActions,
+              { gap: width < dashboardTokens.breakpoint.narrow ? 6 : 8 },
+            ]}
+          >
             <Tap
-              label={`${progress.stars} stars. Open your garden`}
-              onPress={() => navigate("garden")}
-              style={s.starPill}
+              label="Parent corner"
+              onPress={() => navigate("parents")}
+              style={s.roundIcon}
             >
-              <Icon name="star" size={19} color="#E9B541" />
-              <TextLabel size={14} color="#AA8539" weight="extra">
-                {progress.stars}
-              </TextLabel>
-              {desktop && (
-                <TextLabel size={12} color="#B09966">
-                  happy stars
-                </TextLabel>
-              )}
+              <Icon name="shield-checkmark-outline" size={20} color="#73938B" />
             </Tap>
             <Tap
               label={
@@ -285,7 +399,7 @@ function Shell() {
                 showHint(
                   progress.sound
                     ? "Sound preference off"
-                    : "Sound preference on · voice recordings coming later",
+                    : "Sound on",
                 );
               }}
               style={s.roundIcon}
@@ -298,34 +412,35 @@ function Shell() {
                 color="#73938B"
               />
             </Tap>
-            <Tap
-              label="Parent corner"
-              onPress={() => navigate("parents")}
-              style={s.roundIcon}
-            >
-              <Icon name="shield-checkmark-outline" size={20} color="#73938B" />
-            </Tap>
+            <LevelProfileButton
+              avatar={progress.avatar}
+              progress={levelStatus.progress}
+              level={levelStatus.level}
+              showLabelBeside={desktop}
+              onPress={() => navigate("profile")}
+            />
           </View>
         </View>
-        <Animated.View
-          key={`${route.name}-${route.params?.category || route.params?.id || ""}`}
-          style={{ flex: 1, opacity: fade }}
+        <RouteTransition
+          key={routeKey}
+          motion={progress.motion}
         >
           <Current />
-        </Animated.View>
-        {!desktop && (
+        </RouteTransition>
+        {!tabletSized && (
           <View style={s.bottomNav}>
-            {[navigation[0], navigation[1], navigation[3], navigation[6]].map(
+            {[navigation[0], navigation[1], navigation[3], navigation[5]].map(
               (n) => (
                 <Tap
                   key={n.route}
                   label={n.label}
+                  selected={selected === n.route}
                   onPress={() => navigate(n.route)}
                   style={{
                     flex: 1,
                     alignItems: "center",
                     justifyContent: "center",
-                    minHeight: 66,
+                    minHeight: 62,
                     gap: 3,
                     backgroundColor:
                       selected === n.route ? "#F3EDFF" : "transparent",
@@ -338,9 +453,9 @@ function Shell() {
                     color={selected === n.route ? colors.purple : "#A2B1A5"}
                   />
                   <TextLabel
-                    size={10}
+                    size={11}
                     weight="extra"
-                    color={selected === n.route ? colors.purple : "#8D9C91"}
+                    color={selected === n.route ? colors.purple : "#667A6C"}
                   >
                     {n.label}
                   </TextLabel>
@@ -375,13 +490,100 @@ function Shell() {
           </View>
         </View>
       )}
+      {menuOpen && landscape && (
+        <View style={s.mobileMenuOverlay}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close navigation menu"
+            onPress={() => setMenuOpen(false)}
+            style={s.mobileMenuBackdrop}
+          />
+          <View style={s.mobileMenuCard}>
+            <TextLabel
+              size={10}
+              color="#A4AEA3"
+              weight="extra"
+              style={{ letterSpacing: 1.7, marginLeft: 15, marginBottom: 10 }}
+            >
+              YOUR HAPPY PLACE
+            </TextLabel>
+            <ScrollView contentContainerStyle={{ gap: 8, paddingBottom: 18 }}>
+              {navigation.map((n) => (
+                <Tap
+                  key={n.route}
+                  label={n.label}
+                  selected={selected === n.route}
+                  onPress={() => {
+                    navigate(n.route);
+                    setMenuOpen(false);
+                  }}
+                  style={[
+                    s.navItem,
+                    selected === n.route && { backgroundColor: "#F3EDFF" },
+                  ]}
+                >
+                  <View style={{ width: 36, alignItems: "center" }}>
+                    <Icon
+                      name={n.icon}
+                      size={23}
+                      color={selected === n.route ? colors.purple : "#98A79A"}
+                    />
+                  </View>
+                  <TextLabel
+                    size={14}
+                    color={selected === n.route ? colors.purple : "#718379"}
+                    weight={selected === n.route ? "extra" : "bold"}
+                  >
+                    {n.label}
+                  </TextLabel>
+                </Tap>
+              ))}
+            </ScrollView>
+          </View>
+        </View>
+      )}
       {gated && (
         <ParentGate onClose={back} onUnlock={() => setUnlocked(true)} />
       )}
     </SafeAreaView>
   );
 }
+class AppErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { failed: boolean; message: string }
+> {
+  state = { failed: false, message: "" };
+
+  static getDerivedStateFromError(error: Error) {
+    return {
+      failed: true,
+      message: `${error.name}: ${error.message}`.slice(0, 300),
+    };
+  }
+
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    console.error("App render failed", error, info.componentStack);
+  }
+
+  render() {
+    if (this.state.failed)
+      return (
+        <View style={s.fullScreenState}>
+          <DashboardStateCard
+            variant="error"
+              title="App couldn't open · 1.0.15 (16)"
+            message={this.state.message || "Please send a screenshot of this error."}
+            actionLabel="Try again"
+            onAction={() => this.setState({ failed: false, message: "" })}
+          />
+        </View>
+      );
+    return this.props.children;
+  }
+}
+
 export default function App() {
+  useImmersiveSystemUI();
   const [loaded, error] = useFonts({
     Nunito_400Regular: require("@expo-google-fonts/nunito/400Regular/Nunito_400Regular.ttf"),
     Nunito_600SemiBold: require("@expo-google-fonts/nunito/600SemiBold/Nunito_600SemiBold.ttf"),
@@ -392,25 +594,17 @@ export default function App() {
   });
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
+      {Platform.OS !== "android" && <StatusBar style="dark" />}
       <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
         <AppProvider>
           {loaded || error ? (
-            <>
+            <AppErrorBoundary>
               <Shell />
               <SessionReminder />
-            </>
+            </AppErrorBoundary>
           ) : (
-            <View
-              style={{
-                flex: 1,
-                justifyContent: "center",
-                alignItems: "center",
-                gap: 15,
-              }}
-            >
-              <Mascot mood="thinking" size={180} />
-              <TextLabel>Getting a little magic ready…</TextLabel>
+            <View style={s.fullScreenState}>
+              <DashboardStateCard variant="loading" />
             </View>
           )}
         </AppProvider>
@@ -419,6 +613,13 @@ export default function App() {
   );
 }
 const s = StyleSheet.create({
+  fullScreenState: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+    backgroundColor: "#FFFFFF",
+  },
   sidebar: {
     width: 235,
     backgroundColor: "#fff",
@@ -451,19 +652,11 @@ const s = StyleSheet.create({
     borderBottomColor: "#ECEEE3",
     backgroundColor: "#FFFEFA",
   },
-  starPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    paddingHorizontal: 13,
-    height: 42,
-    borderRadius: 16,
-    backgroundColor: "#FFF6DD",
-  },
+  topbarActions: { flexDirection: "row", alignItems: "center" },
   roundIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 15,
+    width: dashboardTokens.size.touch,
+    height: dashboardTokens.size.touch,
+    borderRadius: dashboardTokens.radius.control,
     backgroundColor: "#fff",
     borderColor: "#EAEDE3",
     borderWidth: 1,
@@ -472,12 +665,31 @@ const s = StyleSheet.create({
   },
   bottomNav: {
     flexDirection: "row",
-    paddingHorizontal: 15,
-    paddingTop: 7,
-    paddingBottom: 7,
+    minHeight: dashboardTokens.size.bottomNav,
+    paddingHorizontal: 8,
+    paddingTop: 6,
+    paddingBottom: 6,
     gap: 5,
     backgroundColor: "#fff",
     borderTopWidth: 1,
     borderColor: "#EAECE3",
+  },
+  mobileMenuOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    zIndex: 20,
+    flexDirection: "row",
+  },
+  mobileMenuBackdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "#17203366",
+  },
+  mobileMenuCard: {
+    width: 260,
+    alignSelf: "stretch",
+    paddingHorizontal: 14,
+    paddingTop: 22,
+    backgroundColor: "#FFFFFF",
+    borderRightWidth: 1,
+    borderRightColor: "#EDEFE5",
   },
 });

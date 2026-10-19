@@ -32,7 +32,8 @@ test("the colour lesson uses separate scene art, mascot art, and object menu car
   );
   assert.match(source, /testID="color-guide-bear"/);
   assert.match(source, /testID={`color-card-\${item\.id}`}/);
-  assert.match(source, /Speech\.speak\(item\.urdu/);
+  assert.match(source, /colorsAudioSources\[selected\]/);
+  assert.match(source, /useRecordedLessonAudio/);
   assert.doesNotMatch(source, /-provided\.png/);
 
   for (const id of littleColors.map((item) => item.id)) {

@@ -1,0 +1,76 @@
+{
+  "category": "game-letter-match",
+  "group": "letter-match",
+  "id": "khay-rabbit-hint",
+  "romanText": "Khay se Khargosh.",
+  "synthesisText": "خے سے خَرگوش۔",
+  "alignment": {
+    "characters": [
+      "خ",
+      "ے",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "خ",
+      "َ",
+      "ر",
+      "گ",
+      "و",
+      "ش",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999744,
+      0.18479999999999563,
+      0.3791999999999973,
+      0.41159999999999997,
+      0.4439999999999955,
+      0.6707999999999998,
+      0.7193999999999932,
+      0.7679999999999936,
+      0.8327999999999918,
+      0.89759999999999,
+      0.9623999999999953,
+      1.1243999999999943,
+      1.2863999999999933
+    ],
+    "character_end_times_seconds": [
+      0.18479999999999563,
+      0.3791999999999973,
+      0.41159999999999997,
+      0.4439999999999955,
+      0.6707999999999998,
+      0.7193999999999932,
+      0.7679999999999936,
+      0.8327999999999918,
+      0.89759999999999,
+      0.9623999999999953,
+      1.1243999999999943,
+      1.2863999999999933,
+      1.7399999999999949
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1920,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 41.34,
+    "masterEnd": 43.26
+  }
+}

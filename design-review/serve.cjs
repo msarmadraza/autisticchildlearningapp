@@ -9,7 +9,7 @@ http.createServer((req,res) => {
   try {requested=decodeURIComponent(new URL(req.url,'http://localhost').pathname);} catch {res.writeHead(400);res.end();return;}
   if(requested==='/' || requested==='/design-review/') requested='/design-review/index.html';
   const file=path.resolve(root,'.'+requested);
-  const allowed=[path.join(root,'design-review')+path.sep,path.join(root,'assets/review-v2')+path.sep];
+  const allowed=[path.join(root,'design-review')+path.sep,path.join(root,'assets')+path.sep];
   if(!allowed.some(p=>file.startsWith(p)) || !fs.existsSync(file) || !fs.statSync(file).isFile()) {res.writeHead(404);res.end('Not found');return;}
   res.writeHead(200,{'Content-Type':types[path.extname(file)]||'application/octet-stream','Cache-Control':'no-cache','X-Content-Type-Options':'nosniff'});
   if(req.method==='HEAD') res.end(); else fs.createReadStream(file).pipe(res);

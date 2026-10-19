@@ -1,4 +1,5 @@
 import type { LearningItem } from "./learning";
+import audioTimingData from "./little-number-audio-timings.json";
 
 export type LittleNumber = LearningItem & {
   id: string;
@@ -11,6 +12,24 @@ export type LittleNumber = LearningItem & {
   objectSingular: string;
   objectPlural: string;
 };
+
+export type LittleNumberAudioTiming = {
+  countStartsMs: number[];
+  durationMs: number;
+};
+
+export const littleNumberAudioTimings =
+  audioTimingData as LittleNumberAudioTiming[];
+
+export function countedNumberAtTime(index: number, elapsedMs: number): number {
+  const timing = littleNumberAudioTimings[index];
+  if (!timing || !Number.isFinite(elapsedMs)) return 0;
+  const time = Math.max(0, elapsedMs);
+  return timing.countStartsMs.reduce(
+    (count, start) => count + (time >= start ? 1 : 0),
+    0,
+  );
+}
 
 const entries = [
   ["۱", "ایک", "Aik", "One", "#F25444", 18, "apple", "apples"],

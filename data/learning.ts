@@ -139,3 +139,11 @@ export const matchRounds = [
     english: "Mango",
   },
 ];
+
+export const memoryFriends = [
+  { id: "rabbit", picture: "🐰", urdu: "خرگوش" },
+  { id: "cat", picture: "🐱", urdu: "بلی" },
+  { id: "bird", picture: "🐦", urdu: "چڑیا" },
+] as const;
+
+export const memoryDeck = [0, 2, 1, 2, 0, 1] as const;

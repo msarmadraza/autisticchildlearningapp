@@ -1,0 +1,85 @@
+{
+  "category": "game-jor-tor",
+  "group": "jor-tor",
+  "id": "qalam-hint",
+  "romanText": "Saheeh harf Qaaf hai.",
+  "synthesisText": "صحیح حرف قاف ہے۔",
+  "alignment": {
+    "characters": [
+      "ص",
+      "ح",
+      "ی",
+      "ح",
+      " ",
+      "ح",
+      "ر",
+      "ف",
+      " ",
+      "ق",
+      "ا",
+      "ف",
+      " ",
+      "ہ",
+      "ے",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999744,
+      0.2044085401038629,
+      0.28961338718984564,
+      0.35331794575879627,
+      0.5125793421811835,
+      0.5523946912867856,
+      0.5922100403923807,
+      0.6320253894979828,
+      0.6718407386035778,
+      0.7673975764570073,
+      0.862954414310444,
+      0.9585112521638735,
+      1.05406809001731,
+      1.085920369301789,
+      1.1496249278707467,
+      1.2133294864396973
+    ],
+    "character_end_times_seconds": [
+      0.2044085401038629,
+      0.28961338718984564,
+      0.35331794575879627,
+      0.5125793421811835,
+      0.5523946912867856,
+      0.5922100403923807,
+      0.6320253894979828,
+      0.6718407386035778,
+      0.7673975764570073,
+      0.862954414310444,
+      0.9585112521638735,
+      1.05406809001731,
+      1.085920369301789,
+      1.1496249278707467,
+      1.2133294864396973,
+      1.5
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1680,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 54.6,
+    "masterEnd": 56.28
+  }
+}

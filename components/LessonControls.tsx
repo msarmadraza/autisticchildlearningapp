@@ -3,6 +3,19 @@ import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useApp } from "../context/AppContext";
 import { Icon, TextLabel } from "./ui";
+import { appAudio, controlSound } from "../audio/app-audio";
+import type { SoundEffectId } from "../data/sound-effect-sources";
+
+/** Optional shared metrics; existing lessons retain their current defaults. */
+export type ToyButtonLayout = {
+  radius: number;
+  gap: number;
+  padding: number;
+  borderWidth: number;
+  iconSize: number;
+  captionSize: number;
+  maxFontSizeMultiplier: number;
+};
 
 export function ToyButton({
   icon,
@@ -17,6 +30,8 @@ export function ToyButton({
   captionUrdu = false,
   iconSize,
   captionSize,
+  layout,
+  sound,
 }: {
   icon: React.ComponentProps<typeof Icon>["name"];
   label: string;
@@ -30,6 +45,8 @@ export function ToyButton({
   captionUrdu?: boolean;
   iconSize?: number;
   captionSize?: number;
+  layout?: ToyButtonLayout;
+  sound?: SoundEffectId | null;
 }) {
   const [hovered, setHovered] = useState(false);
   const palette =
@@ -46,7 +63,12 @@ export function ToyButton({
         accessibilityLabel={label}
         accessibilityState={{ disabled }}
         disabled={disabled}
-        onPress={onPress}
+        onPress={() => {
+          appAudio.unlock();
+          const effect = sound === undefined ? controlSound(icon) : sound;
+          if (effect) appAudio.play(effect);
+          onPress();
+        }}
         onHoverIn={() => setHovered(true)}
         onHoverOut={() => setHovered(false)}
         style={({ pressed }) => [
@@ -54,17 +76,31 @@ export function ToyButton({
           {
             width,
             height,
-            borderRadius: caption ? Math.min(32, height / 2) : height / 2,
+            borderRadius:
+              layout?.radius ??
+              (caption ? Math.min(32, height / 2) : height / 2),
+            ...(layout && { borderWidth: layout.borderWidth }),
             opacity: disabled ? 0.42 : 1,
             transform: [{ scale: pressed ? 0.97 : 1 }],
           },
         ]}
       >
-        <LinearGradient colors={palette} style={s.buttonFace}>
+        <LinearGradient
+          colors={palette}
+          style={[
+            s.buttonFace,
+            layout && {
+              gap: layout.gap,
+              paddingHorizontal: caption ? layout.padding : 0,
+              direction: "ltr",
+            },
+          ]}
+        >
           <Icon
             name={icon}
             size={
               iconSize ??
+              layout?.iconSize ??
               (caption
                 ? height < 70
                   ? 25
@@ -79,12 +115,21 @@ export function ToyButton({
             <TextLabel
               urdu={captionUrdu}
               size={
-                captionSize ?? (height < 70 ? 13 : Math.min(28, height * 0.28))
+                captionSize ??
+                layout?.captionSize ??
+                (height < 70 ? 13 : Math.min(28, height * 0.28))
               }
               weight="extra"
               color={color === "white" ? "#548BB1" : "#FFFFFF"}
+              maxFontSizeMultiplier={layout?.maxFontSizeMultiplier}
+              numberOfLines={layout ? 1 : undefined}
+              adjustsFontSizeToFit={layout ? true : undefined}
               style={
-                captionUrdu ? { lineHeight: height < 70 ? 22 : 30 } : undefined
+                layout
+                  ? { flexShrink: 1 }
+                  : captionUrdu
+                    ? { lineHeight: height < 70 ? 22 : 30 }
+                    : undefined
               }
             >
               {caption}
@@ -108,15 +153,23 @@ export function LessonExitButton({
   inset = 12,
   onBeforeExit,
   testID = "lesson-exit",
+  layout,
 }: {
   size?: number;
   inset?: number;
   onBeforeExit?: () => void;
   testID?: string;
+  layout?: ToyButtonLayout;
 }) {
   const { back } = useApp();
   return (
-    <View style={[s.exit, { top: inset, left: inset }]}>
+    <View
+      style={[
+        s.exit,
+        { top: inset },
+        layout ? { start: inset, direction: "ltr" } : { left: inset },
+      ]}
+    >
       <ToyButton
         icon="arrow-back"
         label="Back to lessons"
@@ -124,6 +177,7 @@ export function LessonExitButton({
         width={size}
         height={size}
         testID={testID}
+        layout={layout}
         onPress={() => {
           onBeforeExit?.();
           back();

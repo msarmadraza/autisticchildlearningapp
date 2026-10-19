@@ -1,3 +1,5 @@
+import type { ImageSourcePropType } from "react-native";
+
 // Main object hues tie each teaching glyph to its illustrated word.
 export const letterArtColors = [
   "#E83C52", // pomegranate
@@ -42,27 +44,73 @@ export const letterArtColors = [
   "#F1748B", // pillows
 ] as const;
 
+// Individual 3D cutouts take precedence over the legacy atlas crops. Shared
+// `letter-art:*` references mean these automatically appear in Little Words as
+// well as Little Letters wherever the vocabulary overlaps.
+export const letterArtOverrides: Record<number, ImageSourcePropType> = {
+  0: require("../assets/learning-objects-3d/pomegranate-v1.webp"),
+  1: require("../assets/learning-objects-3d/mango-v1.webp"),
+  2: require("../assets/learning-objects-3d/cat-v1.webp"),
+  3: require("../assets/learning-objects-3d/kite-v1.webp"),
+  4: require("../assets/learning-objects-3d/butterfly-v1.webp"),
+  5: require("../assets/learning-objects-3d/tomato-v1.webp"),
+  6: require("../assets/learning-objects-3d/fruit-v1.webp"),
+  7: require("../assets/learning-objects-3d/aeroplane-v1.webp"),
+  8: require("../assets/learning-objects-3d/spoon-v1.webp"),
+  9: require("../assets/learning-objects-3d/pool-v1.webp"),
+  10: require("../assets/learning-objects-3d/rabbit-v1.webp"),
+  11: require("../assets/learning-objects-3d/tree-v1.webp"),
+  12: require("../assets/learning-objects-3d/drum-v1.webp"),
+  13: require("../assets/learning-objects-3d/stored-provisions-v1.webp"),
+  14: require("../assets/learning-objects-3d/rope-v1.webp"),
+  15: require("../assets/learning-objects-3d/mountain-v1.webp"),
+  16: require("../assets/learning-objects-3d/giraffe-v1.webp"),
+  17: require("../assets/learning-objects-3d/hail-v1.webp"),
+  18: require("../assets/learning-objects-3d/apple-v1.webp"),
+  19: require("../assets/learning-objects-3d/lion-v1.webp"),
+  20: require("../assets/learning-objects-3d/soap-v1.webp"),
+  21: require("../assets/learning-objects-3d/elderly-v1.webp"),
+  22: require("../assets/learning-objects-3d/parrot-v1.webp"),
+  23: require("../assets/learning-objects-3d/vessel-v1.webp"),
+  24: require("../assets/learning-objects-3d/glasses-v1.webp"),
+  25: require("../assets/learning-objects-3d/balloon-v1.webp"),
+  26: require("../assets/learning-objects-3d/fountain-v1.webp"),
+  27: require("../assets/learning-objects-3d/pen-v1.webp"),
+  28: require("../assets/learning-objects-3d/book-v1.webp"),
+  29: require("../assets/learning-objects-3d/rose-v1.webp"),
+  30: require("../assets/learning-objects-3d/lemon-v1.webp"),
+  31: require("../assets/learning-objects-3d/fish-v1.webp"),
+  32: require("../assets/learning-objects-3d/coconut-v1.webp"),
+  33: require("../assets/learning-objects-3d/mother-v1.webp"),
+  34: require("../assets/learning-objects-3d/van-v1.webp"),
+  35: require("../assets/learning-objects-3d/elephant-v1.webp"),
+  36: require("../assets/learning-objects-3d/flower-v1.webp"),
+  37: require("../assets/learning-objects-3d/mirror-v1.webp"),
+  38: require("../assets/learning-objects-3d/ice-v1.webp"),
+  39: require("../assets/learning-objects-3d/pillows-v1.webp"),
+};
+
 // Runtime atlas crops keep the AI originals untouched and share one decoded image.
 export const letterArtSheets = [
   {
     width: 1448,
     height: 1086,
-    source: require("../assets/little-letters/cartoon-objects-1.png"),
+    source: require("../assets/little-letters/cartoon-objects-1.webp"),
   },
   {
     width: 1448,
     height: 1086,
-    source: require("../assets/little-letters/cartoon-objects-2.png"),
+    source: require("../assets/little-letters/cartoon-objects-2.webp"),
   },
   {
     width: 1448,
     height: 1086,
-    source: require("../assets/little-letters/cartoon-objects-3.png"),
+    source: require("../assets/little-letters/cartoon-objects-3.webp"),
   },
   {
     width: 1254,
     height: 1254,
-    source: require("../assets/little-letters/cartoon-objects-4.png"),
+    source: require("../assets/little-letters/cartoon-objects-4.webp"),
   },
 ];
 

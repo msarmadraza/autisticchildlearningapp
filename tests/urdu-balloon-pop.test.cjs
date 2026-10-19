@@ -72,7 +72,7 @@ test("Urdu Balloon Pop provides a complete, unambiguous letter journey", () => {
   assert.equal(
     URDU_BALLOON_HITS_TO_MASTER,
     3,
-    "each Urdu target is reinforced with three successful pops",
+    "each Urdu target needs three separately popped correct balloons",
   );
   assert.equal(
     new Set(urduBalloonPopRounds.map((round) => round.id)).size,
@@ -308,7 +308,22 @@ test("each target gets a golden intro before balloons rise from below", () => {
   );
 });
 
-test("Urdu Balloon Pop is silent and leaves the mascot out of this game", () => {
+test("a moving balloon keeps its touch box aligned and responds on first touch", () => {
+  const component = fs.readFileSync(
+    path.join(root, "components", "UrduBalloonPopGame.tsx"),
+    "utf8",
+  );
+  const balloon = component.slice(
+    component.indexOf("function FloatingBalloon"),
+    component.indexOf("function GoldenLearningObject"),
+  );
+  assert.match(balloon, /top: Animated\.add\(fieldTop, rise\)/);
+  assert.match(balloon, /onPressIn=\{handlePress\}/);
+  assert.match(balloon, /hitSlop=\{12\}/);
+  assert.doesNotMatch(balloon, /translateY: rise/);
+});
+
+test("Urdu Balloon Pop uses recorded Urdu cues and leaves the mascot out", () => {
   const component = fs.readFileSync(
     path.join(root, "components", "UrduBalloonPopGame.tsx"),
     "utf8",
@@ -318,9 +333,11 @@ test("Urdu Balloon Pop is silent and leaves the mascot out of this game", () => 
     "utf8",
   );
 
+  assert.match(component, /useRecordedGameAudio/);
+  assert.match(component, /gameAudioSources/);
+  assert.match(wrapper, /soundEnabled=\{progress\.sound\}/);
   for (const source of [component, wrapper]) {
-    assert.doesNotMatch(source, /expo-(?:av|audio|speech)/i);
-    assert.doesNotMatch(source, /\b(?:Audio|Speech)\.(?:play|speak|create)/);
+    assert.doesNotMatch(source, /expo-speech|Speech\.speak/i);
     assert.doesNotMatch(source, /\bmascot(?:Source|Wrap|Glow|Size)?\b/i);
     assert.doesNotMatch(source, /assets[\\/][^"']*mascots?[\\/]/i);
     assert.doesNotMatch(source, /\bBhalu\b/i);
@@ -360,15 +377,16 @@ test("the golden learning object rises and receives a centered focus reveal", ()
   assert.match(focusContract, /transform/);
 });
 
-test("balloons use clean rounded ties without white shine strips", () => {
+test("play balloons keep rounded ties while the reference letter uses a clean card", () => {
   const component = fs.readFileSync(
     path.join(root, "components", "UrduBalloonPopGame.tsx"),
     "utf8",
   );
 
   assert.match(component, /styles\.balloonNeck/);
-  assert.match(component, /styles\.introNeck/);
-  assert.match(component, /styles\.targetNeck/);
+  assert.match(component, /styles\.introLetterCard/);
+  assert.match(component, /styles\.targetBadge/);
+  assert.doesNotMatch(component, /styles\.(?:intro|target)(?:Neck|Tie|Spark)/);
   assert.doesNotMatch(
     component,
     /balloonShine|introBalloonShine|targetHighlight/,
@@ -391,7 +409,7 @@ test("Urdu Balloon Pop is the first landscape game and uses its local art", () =
     root,
     "assets",
     "balloon-pop",
-    "sky-playground-background.png",
+    "sky-playground-background.webp",
   );
 
   assert.match(routes, /["']balloonPop["']/);
@@ -405,7 +423,7 @@ test("Urdu Balloon Pop is the first landscape game and uses its local art", () =
   const wrapper = fs.readFileSync(wrapperPath, "utf8");
   assert.match(wrapper, /UrduBalloonPopGame/);
   assert.match(wrapper, /game-balloon-pop/);
-  assert.match(wrapper, /sky-playground-background\.png/);
+  assert.match(wrapper, /sky-playground-background\.webp/);
   assert.doesNotMatch(wrapper, /expo-(?:av|audio|speech)/i);
 
   const balloonCard = games.indexOf('navigate("balloonPop")');

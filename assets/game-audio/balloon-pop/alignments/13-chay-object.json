@@ -1,0 +1,70 @@
+{
+  "category": "game-balloon-pop",
+  "group": "balloon-pop",
+  "id": "chay-object",
+  "romanText": "Chay se Chaand.",
+  "synthesisText": "چے سے چاند۔",
+  "alignment": {
+    "characters": [
+      "چ",
+      "ے",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "چ",
+      "ا",
+      "ن",
+      "د",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999744,
+      0.4038461538461533,
+      0.49846153846153385,
+      0.5221153846153896,
+      0.5457692307692312,
+      0.7349999999999994,
+      0.7823076923076897,
+      0.8296153846153871,
+      0.8928894230769231,
+      0.9555721153846122,
+      1.0188461538461553
+    ],
+    "character_end_times_seconds": [
+      0.4038461538461533,
+      0.49846153846153385,
+      0.5221153846153896,
+      0.5457692307692312,
+      0.7349999999999994,
+      0.7823076923076897,
+      0.8296153846153871,
+      0.8928894230769231,
+      0.9555721153846122,
+      1.0188461538461553,
+      1.3500000000000014
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1530,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 48.46,
+    "masterEnd": 49.99
+  }
+}

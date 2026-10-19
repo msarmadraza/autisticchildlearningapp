@@ -1,0 +1,82 @@
+{
+  "category": "game-letter-match",
+  "group": "letter-match",
+  "id": "alif-pomegranate-hint",
+  "romanText": "Alif se Anaar.",
+  "synthesisText": "اَلِف سے اَنار۔",
+  "alignment": {
+    "characters": [
+      "ا",
+      "َ",
+      "ل",
+      "ِ",
+      "ف",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "ا",
+      "َ",
+      "ن",
+      "ا",
+      "ر",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.120000000000001,
+      0.3469363591514565,
+      0.3696299950666031,
+      0.3923236309817497,
+      0.4150172668968928,
+      0.4377109028120394,
+      0.5057918105574757,
+      0.573872718302912,
+      0.6646472619634949,
+      0.6873408978786415,
+      0.7100345337937846,
+      0.7554218056240778,
+      0.8008090774543675,
+      0.8461963492846607,
+      0.8915836211149504
+    ],
+    "character_end_times_seconds": [
+      0.3469363591514565,
+      0.3696299950666031,
+      0.3923236309817497,
+      0.4150172668968928,
+      0.4377109028120394,
+      0.5057918105574757,
+      0.573872718302912,
+      0.6646472619634949,
+      0.6873408978786415,
+      0.7100345337937846,
+      0.7554218056240778,
+      0.8008090774543675,
+      0.8461963492846607,
+      0.8915836211149504,
+      1.2700000000000031
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1450,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 20.4,
+    "masterEnd": 21.85
+  }
+}

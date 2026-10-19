@@ -1,0 +1,91 @@
+{
+  "category": "game-common",
+  "group": "common",
+  "id": "correct",
+  "romanText": "Shabaash! Bilkul saheeh.",
+  "synthesisText": "شاباش! بالکل صحیح۔",
+  "alignment": {
+    "characters": [
+      "ش",
+      "ا",
+      "ب",
+      "ا",
+      "ش",
+      "!",
+      " ",
+      "ب",
+      "ا",
+      "ل",
+      "ک",
+      "ل",
+      " ",
+      "ص",
+      "ح",
+      "ی",
+      "ح",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999922,
+      0.3772722697533961,
+      0.4344438852541508,
+      0.49161550075490545,
+      0.6059587317564166,
+      0.7203019627579259,
+      0.7774735782586806,
+      0.8203522898842461,
+      0.8632310015098135,
+      0.906109713135379,
+      0.9489884247609446,
+      0.9775742325113228,
+      1.0061600402616993,
+      1.0633316557624557,
+      1.1205032712632104,
+      1.177674886763965,
+      1.2348465022647197,
+      1.263432310015098
+    ],
+    "character_end_times_seconds": [
+      0.3772722697533961,
+      0.4344438852541508,
+      0.49161550075490545,
+      0.6059587317564166,
+      0.7203019627579259,
+      0.7774735782586806,
+      0.8203522898842461,
+      0.8632310015098135,
+      0.906109713135379,
+      0.9489884247609446,
+      0.9775742325113228,
+      1.0061600402616993,
+      1.0633316557624557,
+      1.1205032712632104,
+      1.177674886763965,
+      1.2348465022647197,
+      1.263432310015098,
+      1.5399999999999991
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1720,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 10.090000000000002,
+    "masterEnd": 11.81
+  }
+}

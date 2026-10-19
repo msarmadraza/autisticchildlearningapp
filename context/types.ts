@@ -32,6 +32,7 @@ export type Progress = {
 };
 export type AppContextValue = {
   route: Route;
+  routeRevision: number;
   navigate: (name: RouteName, params?: Record<string, any>) => void;
   back: () => void;
   progress: Progress;

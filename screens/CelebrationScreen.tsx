@@ -13,6 +13,17 @@ import {
 import { colors } from "../theme";
 import { stickerArt } from "./GardenScreen";
 import Picture from "../components/Picture";
+import { gameAudioSources } from "../data/game-audio-sources";
+import { useRecordedLessonAudio } from "../components/useRecordedLessonAudio";
+import { appAudio } from "../audio/app-audio";
+
+const gameCompletionAudio: Record<string, number> = {
+  "game-balloon-pop": gameAudioSources.balloonPop.complete,
+  "game-jor-tor": gameAudioSources.jorTor.complete,
+  "game-letter-match": gameAudioSources.letterMatch.complete,
+  "game-match": gameAudioSources.picturePals.complete,
+  "game-memory": gameAudioSources.peekabooPairs.complete,
+};
 
 export default function CelebrationScreen() {
   const { route, progress, navigate } = useApp();
@@ -20,7 +31,22 @@ export default function CelebrationScreen() {
   const earned = typeof params.stars === "number" ? params.stars : 0;
   const sticker =
     typeof params.sticker === "string" ? stickerArt[params.sticker] : undefined;
+  const activityId = typeof params.id === "string" ? params.id : "";
+  const completionSource = gameCompletionAudio[activityId] ?? null;
+  useRecordedLessonAudio(
+    completionSource,
+    progress.sound,
+    true,
+    activityId,
+    160,
+  );
   const rise = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    appAudio.play(params.levelUp ? "level-up" : "lesson-complete");
+    const timers = Array.from({ length: Math.min(3, Math.max(0, earned)) }, (_, i) =>
+      setTimeout(() => appAudio.play("star-collect"), 1150 + i * 430));
+    return () => timers.forEach(clearTimeout);
+  }, [activityId, earned, params.levelUp]);
   useEffect(() => {
     if (!progress.motion) {
       rise.setValue(1);

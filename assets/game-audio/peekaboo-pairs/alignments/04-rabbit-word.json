@@ -1,0 +1,58 @@
+{
+  "category": "game-peekaboo-pairs",
+  "group": "peekaboo-pairs",
+  "id": "rabbit-word",
+  "romanText": "Khargosh.",
+  "synthesisText": "خَرگوش۔",
+  "alignment": {
+    "characters": [
+      "خ",
+      "َ",
+      "ر",
+      "گ",
+      "و",
+      "ش",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.120000000000001,
+      0.3570725854829071,
+      0.4117816436712687,
+      0.46649070185963026,
+      0.5029634073185392,
+      0.5759088182363534,
+      0.6488542291541712
+    ],
+    "character_end_times_seconds": [
+      0.3570725854829071,
+      0.4117816436712687,
+      0.46649070185963026,
+      0.5029634073185392,
+      0.5759088182363534,
+      0.6488542291541712,
+      0.8800000000000026
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1060,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 19.81,
+    "masterEnd": 20.87
+  }
+}

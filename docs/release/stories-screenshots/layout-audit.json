@@ -1,0 +1,90 @@
+[
+  {
+    "device": {
+      "name": "iphone-15",
+      "width": 393,
+      "height": 852
+    },
+    "viewport": {
+      "width": 393,
+      "height": 852
+    },
+    "document": {
+      "width": 393,
+      "height": 852,
+      "horizontalOverflow": 0
+    },
+    "regions": {
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "width": 393,
+        "height": 76
+      },
+      "library": {
+        "x": 20,
+        "y": 160,
+        "width": 353,
+        "height": 818.140625
+      },
+      "poem": {
+        "x": 20,
+        "y": 202,
+        "width": 146.21875,
+        "height": 182.765625
+      },
+      "firstStory": {
+        "x": 20,
+        "y": 448.765625,
+        "width": 353,
+        "height": 258.6875
+      }
+    },
+    "smallTouchTargets": [],
+    "buttonCount": 10
+  },
+  {
+    "device": {
+      "name": "pixel-8",
+      "width": 412,
+      "height": 915
+    },
+    "viewport": {
+      "width": 412,
+      "height": 915
+    },
+    "document": {
+      "width": 412,
+      "height": 915,
+      "horizontalOverflow": 0
+    },
+    "regions": {
+      "topbar": {
+        "x": 0,
+        "y": 0,
+        "width": 412,
+        "height": 76
+      },
+      "library": {
+        "x": 20,
+        "y": 160,
+        "width": 372,
+        "height": 850.0625
+      },
+      "poem": {
+        "x": 20,
+        "y": 202,
+        "width": 154.65625,
+        "height": 193.3125
+      },
+      "firstStory": {
+        "x": 20,
+        "y": 459.3125,
+        "width": 372,
+        "height": 269.375
+      }
+    },
+    "smallTouchTargets": [],
+    "buttonCount": 10
+  }
+]

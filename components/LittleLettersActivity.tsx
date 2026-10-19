@@ -1,3 +1,4 @@
+import { appAudio } from "../audio/app-audio";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -13,14 +14,18 @@ import {
 } from "react-native";
 import { useApp } from "../context/AppContext";
 import {
-  LetterAudioCue,
   LetterCue,
-  littleLetterLayout,
   littleLetters,
   letterWindow,
-  nextLetterCue,
+  letterLessonGlyphOffset,
 } from "../data/little-letters";
-import { useActivitySize } from "./ActivityStage";
+import { letterCueAtTime } from "../data/learn-audio";
+import { lettersAudioSources } from "../data/learn-audio-sources";
+import ScreenStage from "./ScreenStage";
+import {
+  getFoundationsStageLayout,
+  getLetterLibraryLayout,
+} from "../theme/responsive-foundations";
 import { TextLabel } from "./ui";
 import { fonts } from "../theme";
 import LittleLetterPicture from "./LittleLetterPicture";
@@ -28,6 +33,7 @@ import LittleLetterGlyph from "./LittleLetterGlyph";
 import { letterArtColors } from "../data/little-letter-art";
 import { LessonExitButton, ToyButton } from "./LessonControls";
 import CalmLearningBackground from "./CalmLearningBackground";
+import { useRecordedLessonAudio } from "./useRecordedLessonAudio";
 export { ToyButton } from "./LessonControls";
 
 export default function LittleLettersActivity({
@@ -35,34 +41,69 @@ export default function LittleLettersActivity({
   onSelect,
   onPrevious,
   onNext,
-  onAudioCue,
 }: {
   index: number;
   onSelect: (index: number) => void;
   onPrevious: () => void;
   onNext: () => void;
-  onAudioCue?: (cue: LetterAudioCue) => void;
 }) {
   const { progress } = useApp();
-  const { width, height } = useActivitySize();
-  const layout = littleLetterLayout(width, height);
   const item = littleLetters[index];
   const [library, setLibrary] = useState(false);
   const [cue, setCue] = useState<LetterCue | null>(null);
-  const cueRef = useRef<LetterCue | null>(null);
   const pop = useRef(new Animated.Value(1)).current;
   const [returnFocus, setReturnFocus] = useState(false);
   const pickerRef = useRef<React.ElementRef<typeof View>>(null);
   const libraryRef = useRef<React.ElementRef<typeof View>>(null);
+  const {
+    status: audioStatus,
+    stop,
+    replay,
+  } = useRecordedLessonAudio(lettersAudioSources[item.id], progress.sound);
   const reset = () => {
-    cueRef.current = null;
+    stop();
     setCue(null);
     pop.stopAnimation();
     pop.setValue(1);
   };
   useEffect(() => {
-    reset();
-  }, [item.id, progress.motion]);
+    setCue("letter");
+    pop.stopAnimation();
+    pop.setValue(1);
+  }, [item.id, pop]);
+  useEffect(() => {
+    if (!audioStatus.playing && !audioStatus.didJustFinish) return;
+    const synchronizedCue = letterCueAtTime(
+      item.id,
+      audioStatus.currentTime * 1000,
+    );
+    setCue((previous) =>
+      previous === synchronizedCue ? previous : synchronizedCue,
+    );
+  }, [
+    audioStatus.currentTime,
+    audioStatus.didJustFinish,
+    audioStatus.playing,
+    item.id,
+  ]);
+  useEffect(() => {
+    if (!cue || !progress.motion) return;
+    pop.stopAnimation();
+    pop.setValue(1);
+    Animated.sequence([
+      Animated.timing(pop, {
+        toValue: 1.04,
+        duration: 140,
+        useNativeDriver: true,
+      }),
+      Animated.spring(pop, {
+        toValue: 1,
+        speed: 17,
+        bounciness: 4,
+        useNativeDriver: true,
+      }),
+    ]).start();
+  }, [cue, pop, progress.motion]);
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
       if (state !== "active") reset();
@@ -81,6 +122,7 @@ export default function LittleLettersActivity({
     }
   }, [library, returnFocus]);
   const closeLibrary = () => {
+    appAudio.play("panel-close");
     setLibrary(false);
     setReturnFocus(true);
   };
@@ -93,74 +135,187 @@ export default function LittleLettersActivity({
     return () => listener.remove();
   }, [library]);
   const explore = () => {
-    const next = nextLetterCue(cueRef.current);
-    cueRef.current = next;
-    setCue(next);
-    if (progress.sound) onAudioCue?.({ lessonId: item.id, kind: next });
-    pop.stopAnimation();
-    pop.setValue(1);
-    if (progress.motion)
-      Animated.sequence([
-        Animated.timing(pop, {
-          toValue: 1.04,
-          duration: 140,
-          useNativeDriver: true,
-        }),
-        Animated.spring(pop, {
-          toValue: 1,
-          speed: 17,
-          bounciness: 4,
-          useNativeDriver: true,
-        }),
-      ]).start();
+    appAudio.play("replay");
+    if (audioStatus.playing) stop();
+    else void replay();
   };
-  const toolSize = layout.short ? 46 : 58;
-  const buttonWidth = Math.min(layout.boardWidth * 0.31, 214);
-  const tileSize = layout.short ? 66 : layout.compact ? 78 : 96;
   return (
-    <View testID="little-letters-board" style={s.root}>
-      <CalmLearningBackground tone="alphabets" />
-      <LessonExitButton
-        size={toolSize}
-        onBeforeExit={reset}
-        testID="letters-exit"
-      />
-      {!library ? (
-        <>
-          <View
-            style={[
-              s.scene,
-              {
-                width: layout.contentWidth,
-                height: layout.sceneHeight,
-                gap: layout.gap,
-              },
-            ]}
-          >
+    <ScreenStage
+      testID="little-letters-board"
+      background={<CalmLearningBackground tone="alphabets" />}
+      compose={(metrics) =>
+        getFoundationsStageLayout(metrics, "letters", 0, item.urdu.length)
+      }
+      overlay={(layout, metrics) => {
+        const pickerLayout = getLetterLibraryLayout(metrics);
+        return (
+          <>
+            <LessonExitButton
+              size={layout.exitSize}
+              inset={layout.exitInset}
+              layout={layout.exitButtonLayout}
+              onBeforeExit={reset}
+              testID="letters-exit"
+            />
+            {library ? (
+              <View
+                testID="letter-library"
+                ref={libraryRef}
+                accessibilityViewIsModal
+                {...(Platform.OS === "web"
+                  ? {
+                      tabIndex: -1,
+                      onKeyDown: (event: { nativeEvent: { key: string } }) => {
+                        if (event.nativeEvent.key === "Escape") closeLibrary();
+                      },
+                    }
+                  : {})}
+                style={[
+                  s.library,
+                  {
+                    width: pickerLayout.width,
+                    padding: pickerLayout.padding,
+                    gap: pickerLayout.gap,
+                    borderRadius: pickerLayout.radius,
+                    marginTop: pickerLayout.topSpace,
+                    marginBottom: pickerLayout.edge,
+                  },
+                ]}
+              >
+                <View style={s.libraryHeader}>
+                  <ToyButton
+                    icon="close"
+                    label="Close letter picker"
+                    width={layout.exitSize}
+                    height={layout.exitSize}
+                    layout={layout.exitButtonLayout}
+                    onPress={closeLibrary}
+                  />
+                  <TextLabel
+                    urdu
+                    size={pickerLayout.titleSize}
+                    color="#47758A"
+                    maxFontSizeMultiplier={pickerLayout.maxFontSizeMultiplier}
+                    style={{
+                      lineHeight: pickerLayout.wordLineHeight,
+                      textAlign: "center",
+                      writingDirection: "rtl",
+                    }}
+                  >
+                    حروف
+                  </TextLabel>
+                  <View style={{ width: layout.exitSize }} />
+                </View>
+                <ScrollView
+                  style={s.libraryScroll}
+                  contentContainerStyle={[
+                    s.letterGrid,
+                    {
+                      gap: pickerLayout.gap,
+                      paddingBottom: pickerLayout.padding,
+                    },
+                  ]}
+                >
+                  {littleLetters.map((letter, n) => (
+                    <Pressable
+                      key={letter.id}
+                      testID={"choose-letter-" + letter.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={letter.name + ", " + letter.roman}
+                      accessibilityState={{ selected: index === n }}
+                      onPress={() => {
+                        appAudio.play("card-select");
+                        onSelect(n);
+                        closeLibrary();
+                      }}
+                      style={[
+                        s.libraryTile,
+                        {
+                          width: pickerLayout.tileSize,
+                          aspectRatio: 1,
+                          borderRadius: pickerLayout.tileRadius,
+                          borderWidth: pickerLayout.borderWidth,
+                        },
+                        index === n && s.selectedTile,
+                      ]}
+                    >
+                      <LittleLetterGlyph
+                        id={letter.id}
+                        size={pickerLayout.glyphSize}
+                        color={letterArtColors[letter.art]}
+                      />
+                    </Pressable>
+                  ))}
+                </ScrollView>
+              </View>
+            ) : (
+              <View
+                style={[
+                  s.tools,
+                  { top: layout.exitInset, right: layout.exitInset },
+                ]}
+              >
+                <View
+                  ref={pickerRef}
+                  {...(Platform.OS === "web" ? { tabIndex: -1 } : {})}
+                >
+                  <ToyButton
+                    icon="grid"
+                    label={
+                      "Choose a letter, " +
+                      (index + 1) +
+                      " of " +
+                      littleLetters.length
+                    }
+                    color="white"
+                    testID="letter-picker"
+                    width={layout.exitSize}
+                    height={layout.exitSize}
+                    layout={layout.exitButtonLayout}
+                    onPress={() => {
+                      reset();
+                      setLibrary(true);
+                    }}
+                  />
+                </View>
+              </View>
+            )}
+          </>
+        );
+      }}
+    >
+      {(layout) =>
+        library ? null : (
+          <>
             <View
-              style={{
-                width: layout.guideWidth,
-                height: "100%",
-                justifyContent: "flex-end",
-              }}
+              style={[
+                s.scene,
+                {
+                  flexDirection: layout.stacked ? "column" : "row",
+                  alignItems: layout.stacked ? "center" : "flex-end",
+                  gap: layout.sceneGap,
+                  paddingTop: layout.toolbarHeight,
+                },
+              ]}
             >
-              <Image
-                testID="letter-guide"
-                source={require("../assets/little-letters/guide-bear.png")}
-                accessible={false}
-                resizeMode="contain"
-                style={{
-                  width: "100%",
-                  height: Math.min(
-                    layout.sceneHeight - toolSize - 12,
-                    layout.guideWidth * 1.65,
-                  ),
-                  marginBottom: layout.short ? 5 : 18,
-                }}
-              />
-            </View>
-            <View style={{ width: layout.boardWidth, gap: layout.gap }}>
-              <View>
+              {layout.guideVisible && (
+                <View
+                  pointerEvents="none"
+                  style={{
+                    width: layout.guideWidth,
+                    height: layout.guideHeight,
+                  }}
+                >
+                  <Image
+                    testID="letter-guide"
+                    source={require("../assets/little-letters/guide-bear.webp")}
+                    accessible={false}
+                    resizeMode="contain"
+                    style={{ width: "100%", height: "100%" }}
+                  />
+                </View>
+              )}
+              <View style={{ width: layout.boardWidth, gap: layout.gap }}>
                 <View
                   testID="letter-menu"
                   accessibilityLabel="Choose a letter, from right to left"
@@ -177,28 +332,32 @@ export default function LittleLettersActivity({
                     (letterIndex) => {
                       const letter = littleLetters[letterIndex];
                       const selected = letterIndex === index;
+                      const glyphSize = layout.tabGlyphSize;
                       return (
                         <Pressable
                           key={letter.id}
-                          testID={`letter-card-${letter.id}`}
+                          testID={"letter-card-" + letter.id}
                           accessibilityRole="button"
-                          accessibilityLabel={`${selected ? "Current letter" : "Letter"} ${letter.name}`}
+                          accessibilityLabel={
+                            (selected ? "Current letter" : "Letter") +
+                            " " +
+                            letter.name
+                          }
                           accessibilityState={{ selected }}
                           onPress={() => {
                             reset();
+                            appAudio.play("card-select");
                             onSelect(letterIndex);
                           }}
                           style={({ pressed }) => [
                             s.menuCard,
                             {
                               width: layout.tabWidth,
-                              height: Math.max(
-                                44,
-                                layout.tabsHeight -
-                                  (selected ? 0 : layout.short ? 5 : 10),
-                              ),
-                              borderTopLeftRadius: layout.short ? 16 : 25,
-                              borderTopRightRadius: layout.short ? 16 : 25,
+                              height: layout.tabsHeight,
+                              borderTopLeftRadius: layout.radius.picture,
+                              borderTopRightRadius: layout.radius.picture,
+                              borderWidth: layout.menuBorderWidth,
+                              borderBottomWidth: 0,
                               backgroundColor: selected ? "#FFE07A" : "#FFFAF3",
                               borderColor: selected ? "#FFFFFF" : "#F0DFCE",
                               opacity: pressed ? 0.84 : 1,
@@ -207,9 +366,12 @@ export default function LittleLettersActivity({
                         >
                           <LittleLetterGlyph
                             id={letter.id}
-                            size={Math.min(
-                              layout.tabsHeight * 0.7,
-                              layout.tabWidth * 0.67,
+                            size={glyphSize}
+                            verticalOffset={letterLessonGlyphOffset(
+                              letter.id,
+                              glyphSize,
+                              "tab",
+                              Platform.OS,
                             )}
                             color={
                               selected ? "#6B4B87" : letterArtColors[letter.art]
@@ -223,19 +385,34 @@ export default function LittleLettersActivity({
                 <Pressable
                   testID="little-letter-tap"
                   accessibilityRole="button"
-                  accessibilityLabel={`Explore ${item.name}, ${item.roman}. Next: ${nextLetterCue(cue)}.`}
+                  accessibilityLabel={
+                    "Listen to " + item.name + " and " + item.roman + "."
+                  }
                   onPress={explore}
                   style={[
                     s.board,
+                    layout.shadow,
                     {
                       height: layout.boardHeight,
-                      borderRadius: layout.short ? 26 : 40,
+                      borderRadius: layout.radius.card,
+                      borderWidth: layout.borderWidth,
+                      padding: layout.padding,
                     },
                   ]}
                 >
                   <View
                     pointerEvents="none"
-                    style={[s.stitch, { borderRadius: layout.short ? 20 : 32 }]}
+                    style={[
+                      s.stitch,
+                      {
+                        top: layout.stitchInset,
+                        left: layout.stitchInset,
+                        right: layout.stitchInset,
+                        bottom: layout.stitchInset,
+                        borderRadius: layout.radius.picture,
+                        borderWidth: layout.stitchBorderWidth,
+                      },
+                    ]}
                   />
                   <View pointerEvents="none" style={s.boardContents}>
                     <Animated.View
@@ -243,6 +420,7 @@ export default function LittleLettersActivity({
                       style={[
                         s.letterHalf,
                         {
+                          width: layout.letterWidth,
                           transform: [
                             {
                               scale:
@@ -257,6 +435,12 @@ export default function LittleLettersActivity({
                       <LittleLetterGlyph
                         id={item.id}
                         size={layout.letterSize}
+                        verticalOffset={letterLessonGlyphOffset(
+                          item.id,
+                          layout.letterSize,
+                          "board",
+                          Platform.OS,
+                        )}
                         color={letterArtColors[item.art]}
                       />
                     </Animated.View>
@@ -277,26 +461,23 @@ export default function LittleLettersActivity({
                           label={item.english}
                         />
                       </Animated.View>
-                      <View
-                        testID="focus-word"
-                        style={{
-                          height: layout.wordHeight,
-                          width: "100%",
-                          justifyContent: "center",
-                        }}
-                      >
+                      <View testID="focus-word" style={s.word}>
                         <Text
                           numberOfLines={1}
                           adjustsFontSizeToFit
                           minimumFontScale={0.65}
+                          maxFontSizeMultiplier={layout.maxFontSizeMultiplier}
+                          accessibilityLanguage="ur"
                           style={{
                             fontFamily: fonts.urdu,
                             fontSize: layout.wordSize,
-                            lineHeight: layout.wordHeight,
+                            lineHeight: layout.wordLineHeight,
+                            width: "100%",
                             color: "#414C6B",
                             textAlign: "center",
                             writingDirection: "rtl",
-                            includeFontPadding: false,
+                            includeFontPadding: true,
+                            flexShrink: 1,
                           }}
                         >
                           {item.urdu}
@@ -305,226 +486,138 @@ export default function LittleLettersActivity({
                     </View>
                   </View>
                 </Pressable>
-              </View>
-              <View style={[s.controls, { height: layout.controlHeight }]}>
-                <ToyButton
-                  icon="arrow-back"
-                  label="Previous letter"
-                  color="white"
-                  disabled={index === 0}
-                  width={layout.controlHeight}
-                  height={layout.controlHeight}
-                  onPress={onPrevious}
-                />
-                <ToyButton
-                  icon="volume-high"
-                  label={onAudioCue ? "Listen" : "Explore letter and word"}
-                  caption={onAudioCue ? "Listen" : "Explore"}
-                  testID="letter-listen"
-                  width={buttonWidth}
-                  height={layout.controlHeight}
-                  onPress={explore}
-                />
-                <ToyButton
-                  icon={
-                    index === littleLetters.length - 1
-                      ? "checkmark"
-                      : "arrow-forward"
-                  }
-                  label={
-                    index === littleLetters.length - 1
-                      ? "Play matching game"
-                      : "Next letter"
-                  }
-                  color="green"
-                  caption={index === littleLetters.length - 1 ? "Play" : "Next"}
-                  testID="letter-next"
-                  width={buttonWidth}
-                  height={layout.controlHeight}
-                  onPress={onNext}
-                />
-              </View>
-            </View>
-            <View style={[s.tools, { gap: 8 }]}>
-              <View
-                ref={pickerRef}
-                {...(Platform.OS === "web" ? { tabIndex: -1 } : {})}
-              >
-                <ToyButton
-                  icon="grid"
-                  label={`Choose a letter, ${index + 1} of ${littleLetters.length}`}
-                  color="white"
-                  testID="letter-picker"
-                  width={toolSize}
-                  height={toolSize}
-                  onPress={() => {
-                    reset();
-                    setLibrary(true);
-                  }}
-                />
+                <View style={[s.controls, { gap: layout.gap }]}>
+                  <ToyButton
+                    icon="arrow-back"
+                    label="Previous letter"
+                    color="white"
+                    disabled={index === 0}
+                    width={layout.buttonHeight}
+                    height={layout.buttonHeight}
+                    layout={layout.buttonLayout}
+                    onPress={onPrevious}
+                  />
+                  <ToyButton
+                    icon="volume-high"
+                    label={
+                      audioStatus.playing
+                        ? "Stop narration"
+                        : "Replay letter and word"
+                    }
+                    caption={audioStatus.playing ? "Stop" : "Listen"}
+                    testID="letter-listen"
+                    width={layout.buttonWidth}
+                    height={layout.buttonHeight}
+                    layout={layout.buttonLayout}
+                    onPress={explore}
+                  />
+                  <ToyButton
+                    icon={
+                      index === littleLetters.length - 1
+                        ? "checkmark"
+                        : "arrow-forward"
+                    }
+                    label={
+                      index === littleLetters.length - 1
+                        ? "Play matching game"
+                        : "Next letter"
+                    }
+                    color="green"
+                    caption={
+                      index === littleLetters.length - 1 ? "Play" : "Next"
+                    }
+                    testID="letter-next"
+                    width={layout.buttonWidth}
+                    height={layout.buttonHeight}
+                    layout={layout.buttonLayout}
+                    onPress={onNext}
+                  />
+                </View>
               </View>
             </View>
-          </View>
-          <View
-            testID="letter-cue"
-            accessibilityLiveRegion="polite"
-            accessibilityLabel={cue || "Ready"}
-            style={s.hiddenStatus}
-          />
-        </>
-      ) : (
-        <View
-          testID="letter-library"
-          ref={libraryRef}
-          accessibilityViewIsModal
-          {...(Platform.OS === "web"
-            ? {
-                tabIndex: -1,
-                onKeyDown: (event: { nativeEvent: { key: string } }) => {
-                  if (event.nativeEvent.key === "Escape") closeLibrary();
-                },
-              }
-            : {})}
-          style={[s.library, { padding: layout.edge }]}
-        >
-          <View style={s.libraryHeader}>
-            <ToyButton
-              icon="close"
-              label="Close letter picker"
-              width={toolSize}
-              height={toolSize}
-              onPress={closeLibrary}
+            <View
+              testID="letter-cue"
+              accessibilityLiveRegion="polite"
+              accessibilityLabel={cue || "Ready"}
+              style={[
+                s.hiddenStatus,
+                { width: layout.statusSize, height: layout.statusSize },
+              ]}
             />
-            <TextLabel urdu size={layout.short ? 26 : 34} color="#47758A">
-              حروف
-            </TextLabel>
-            <View style={{ width: toolSize }} />
-          </View>
-          <ScrollView contentContainerStyle={s.letterGrid}>
-            {littleLetters.map((letter, n) => (
-              <Pressable
-                key={letter.id}
-                testID={`choose-letter-${letter.id}`}
-                accessibilityRole="button"
-                accessibilityLabel={`${letter.name}, ${letter.roman}`}
-                accessibilityState={{ selected: index === n }}
-                onPress={() => {
-                  onSelect(n);
-                  closeLibrary();
-                }}
-                style={[
-                  s.libraryTile,
-                  { width: tileSize, height: tileSize },
-                  index === n && s.selectedTile,
-                ]}
-              >
-                <LittleLetterGlyph
-                  id={letter.id}
-                  size={tileSize - 22}
-                  color={letterArtColors[letter.art]}
-                />
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
-      )}
-    </View>
+          </>
+        )
+      }
+    </ScreenStage>
   );
 }
 
 const s = StyleSheet.create({
-  root: {
+  scene: {
     flex: 1,
-    minHeight: 0,
-    alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F8DDB5",
-    ...(Platform.OS === "web" ? {} : { direction: "ltr" as const }),
+    direction: "ltr",
+    backgroundColor: "transparent",
   },
-  scene: { flexDirection: "row", alignItems: "center" },
-  tools: {
-    position: "absolute",
-    right: 0,
-    top: 0,
-    flexDirection: "row",
-    zIndex: 10,
-  },
+  tools: { position: "absolute", zIndex: 10 },
   board: {
     backgroundColor: "#FFFCF7",
-    borderWidth: 3,
     borderColor: "#FFFFFF",
     shadowColor: "#B58050",
-    shadowOffset: { width: 0, height: 5 },
-    shadowOpacity: 0.12,
-    shadowRadius: 16,
-    elevation: 3,
   },
   menu: {
     flexDirection: "row-reverse",
+    direction: "ltr",
     alignItems: "flex-end",
     alignSelf: "center",
   },
-  menuCard: {
-    borderWidth: 2,
-    borderBottomWidth: 0,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingBottom: 4,
-  },
+  menuCard: { alignItems: "center", justifyContent: "center" },
   stitch: {
     position: "absolute",
-    top: 8,
-    left: 8,
-    right: 8,
-    bottom: 8,
-    borderWidth: 2,
     borderColor: "#F7DFC6",
     borderStyle: "dashed",
   },
   boardContents: {
     flex: 1,
     flexDirection: "row",
+    direction: "ltr",
     alignItems: "center",
-    padding: 14,
   },
-  letterHalf: { width: "48%", alignItems: "center", justifyContent: "center" },
-  pictureHalf: { width: "52%", alignItems: "center", justifyContent: "center" },
+  letterHalf: { alignItems: "center", justifyContent: "center" },
+  pictureHalf: {
+    flex: 1,
+    minWidth: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  word: { width: "100%", justifyContent: "center" },
   controls: {
     flexDirection: "row",
+    direction: "ltr",
     alignItems: "center",
-    justifyContent: "space-evenly",
-    gap: 10,
+    justifyContent: "center",
   },
-  hiddenStatus: {
-    position: "absolute",
-    width: 1,
-    height: 1,
-    overflow: "hidden",
-  },
+  hiddenStatus: { position: "absolute", overflow: "hidden" },
   library: {
     flex: 1,
-    width: "100%",
-    maxWidth: 1100,
-    gap: 14,
+    minHeight: 0,
+    alignSelf: "center",
     backgroundColor: "#FFF9EFF5",
-    borderRadius: 28,
-    marginVertical: 12,
+    direction: "ltr",
   },
   libraryHeader: {
     flexDirection: "row",
+    direction: "ltr",
     alignItems: "center",
     justifyContent: "space-between",
   },
+  libraryScroll: { flex: 1, minHeight: 0 },
   letterGrid: {
     flexDirection: "row-reverse",
+    direction: "ltr",
     flexWrap: "wrap",
     justifyContent: "center",
-    gap: 12,
-    paddingBottom: 18,
   },
   libraryTile: {
-    borderRadius: 20,
-    borderWidth: 1.5,
     borderColor: "#EDDCC7",
     backgroundColor: "#FFFEFB",
     alignItems: "center",

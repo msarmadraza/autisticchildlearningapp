@@ -17,6 +17,8 @@ import * as Haptics from "expo-haptics";
 import { colors, fonts, Mood } from "../theme";
 import { useApp } from "../context/AppContext";
 import Mascot from "./Mascot";
+import { appAudio } from "../audio/app-audio";
+import type { SoundEffectId } from "../data/sound-effect-sources";
 export { Mascot };
 export function Icon({
   name,
@@ -27,7 +29,17 @@ export function Icon({
   size?: number;
   color?: string;
 }) {
-  return <Ionicons name={name} size={size} color={color} />;
+  return (
+    <Ionicons
+      name={name}
+      size={size}
+      color={color}
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      aria-hidden={true}
+    />
+  );
 }
 export function TextLabel({
   children,
@@ -36,6 +48,12 @@ export function TextLabel({
   weight = "bold",
   style,
   urdu = false,
+  accessibilityRole,
+  accessibilityLabel,
+  accessibilityLanguage,
+  maxFontSizeMultiplier,
+  numberOfLines,
+  adjustsFontSizeToFit,
 }: {
   children?: React.ReactNode;
   size?: number;
@@ -43,9 +61,21 @@ export function TextLabel({
   weight?: keyof Omit<typeof fonts, "urdu">;
   style?: StyleProp<TextStyle>;
   urdu?: boolean;
+  accessibilityRole?: React.ComponentProps<typeof Text>["accessibilityRole"];
+  accessibilityLabel?: string;
+  accessibilityLanguage?: string;
+  maxFontSizeMultiplier?: number;
+  numberOfLines?: number;
+  adjustsFontSizeToFit?: boolean;
 }) {
   return (
     <Text
+      accessibilityRole={accessibilityRole}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityLanguage={accessibilityLanguage}
+      maxFontSizeMultiplier={maxFontSizeMultiplier}
+      numberOfLines={numberOfLines}
+      adjustsFontSizeToFit={adjustsFontSizeToFit}
       style={[
         {
           fontFamily: urdu ? fonts.urdu : fonts[weight],
@@ -66,14 +96,20 @@ export function Tap({
   style,
   label,
   disabled,
+  selected,
+  accessibilityHint,
   testID,
+  sound = "button-tap",
 }: {
   children: React.ReactNode;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
   label?: string;
   disabled?: boolean;
+  selected?: boolean;
+  accessibilityHint?: string;
   testID?: string;
+  sound?: SoundEffectId | null;
 }) {
   const { progress } = useApp();
   const scale = useRef(new Animated.Value(1)).current;
@@ -122,17 +158,23 @@ export function Tap({
         testID={testID}
         accessibilityRole="button"
         accessibilityLabel={label}
-        accessibilityState={{ disabled: !!disabled }}
+        accessibilityHint={accessibilityHint}
+        accessibilityState={{ disabled: !!disabled, selected }}
         disabled={disabled}
         onPressIn={() => spring(0.96)}
         onPressOut={() => spring(1)}
         onPress={() => {
+          appAudio.unlock();
+          if (sound) appAudio.play(sound);
           if (Platform.OS !== "web") Haptics.selectionAsync().catch(() => {});
           onPress();
         }}
         style={({ hovered, pressed }: any) => [
           inside,
-          { flexGrow: 1 },
+          // Unbounded scroll content must size from the button's own content.
+          // Growing every Pressable made dashboard/game cards fill the viewport
+          // on Android, covering their siblings with a blank color panel.
+          { flexGrow: outside.flex !== undefined ? 1 : 0 },
           disabled && { opacity: 0.45 },
           hovered && { opacity: 0.91 },
           pressed && { opacity: 0.88 },
@@ -187,7 +229,7 @@ export function Button({
       >
         {title}
       </TextLabel>
-        <Icon name={icon} color={secondary ? colors.purple : "#fff"} size={23} />
+      <Icon name={icon} color={secondary ? colors.purple : "#fff"} size={23} />
     </Tap>
   );
 }
@@ -197,25 +239,30 @@ export function Screen({
   scroll = true,
   scrollEnabled = true,
   scrollRef,
+  contentStyle,
 }: {
   children: React.ReactNode;
   background?: string;
   scroll?: boolean;
   scrollEnabled?: boolean;
   scrollRef?: React.Ref<ScrollView>;
+  contentStyle?: StyleProp<ViewStyle>;
 }) {
   const { width } = useWindowDimensions();
   const content = (
     <View
-      style={{
-        width: "100%",
-        maxWidth: 1160,
-        alignSelf: "center",
-        paddingHorizontal: width < 500 ? 20 : 32,
-        paddingTop: 24,
-        paddingBottom: 32,
-        gap: 24,
-      }}
+      style={[
+        {
+          width: "100%",
+          maxWidth: 1160,
+          alignSelf: "center",
+          paddingHorizontal: width < 500 ? 20 : 32,
+          paddingTop: 24,
+          paddingBottom: 32,
+          gap: 24,
+        },
+        contentStyle,
+      ]}
     >
       {children}
     </View>
@@ -239,11 +286,13 @@ export function ScreenHeader({
   subtitle,
   back = true,
   right,
+  titleColor = colors.ink,
 }: {
   title: string;
   subtitle?: string;
   back?: boolean;
   right?: React.ReactNode;
+  titleColor?: string;
 }) {
   const app = useApp();
   return (
@@ -254,7 +303,7 @@ export function ScreenHeader({
         </Tap>
       )}
       <View style={{ flex: 1 }}>
-        <TextLabel size={27} weight="black">
+        <TextLabel size={27} weight="black" color={titleColor}>
           {title}
         </TextLabel>
         {subtitle && (

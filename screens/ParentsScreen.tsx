@@ -123,6 +123,7 @@ export default function ParentsScreen() {
   const [resetOpen, setResetOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
   const share = async () => {
     try {
       const result = await Share.share({
@@ -264,8 +265,7 @@ export default function ParentsScreen() {
             />
           </View>
           <TextLabel size={11} color={colors.muted} style={styles.audioNote}>
-            This version uses animated voice captions. Recorded narration and
-            sound effects can be added with your audio pack.
+            Recorded Urdu narration follows the saved sound preference.
           </TextLabel>
         </View>
         <View style={styles.sessionCard}>
@@ -359,7 +359,7 @@ export default function ParentsScreen() {
               A small, private world
             </TextLabel>
             <TextLabel size={12} color={colors.muted}>
-              No account. No ads. No tracking.
+              Local progress and parent controls
             </TextLabel>
           </View>
           <Icon
@@ -375,12 +375,54 @@ export default function ParentsScreen() {
               color={colors.muted}
               style={{ lineHeight: 23 }}
             >
-              The app stores only the nickname, avatar, settings, activity
-              progress and garden layout on this device. There is no backend,
-              analytics, ad network, microphone recording or child account.
-              Progress is not synced between devices. The share sheet opens only
-              when you tap Share progress; you choose whether and where to send
-              the message. Clearing the app’s storage removes local progress.
+              Privacy Policy (effective 29 September 2026): The app stores the
+              nickname, avatar, age range, settings, activity progress and garden
+              layout in private storage on this device. This release does not
+              send those details to Orbly or create a child account. It does not
+              request location, camera, microphone, contacts or advertising-ID
+              access. Progress is not synced between devices. The system share
+              sheet opens only after a grown-up taps Share progress; the grown-up
+              chooses whether and where to send the prepared text, which excludes
+              the child’s nickname. Clearing app data or using Reset removes the
+              local information. Questions can be sent using the developer
+              contact shown on the Google Play listing.
+            </TextLabel>
+          </View>
+        )}
+        <Tap
+          onPress={() => setTermsOpen((value) => !value)}
+          label="Show terms of use"
+          style={styles.linkRow}
+        >
+          <View style={[styles.settingIcon, { backgroundColor: colors.sky }]}>
+            <Icon name="document-text-outline" color={colors.navy} size={21} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <TextLabel size={16} weight="extra">
+              Terms of use
+            </TextLabel>
+            <TextLabel size={12} color={colors.muted}>
+              Grown-up guidance and acceptable use
+            </TextLabel>
+          </View>
+          <Icon
+            name={termsOpen ? "chevron-up" : "chevron-down"}
+            color={colors.muted}
+            size={19}
+          />
+        </Tap>
+        {termsOpen && (
+          <View style={styles.privacy}>
+            <TextLabel size={14} color={colors.muted} style={{ lineHeight: 23 }}>
+              Terms (effective 29 September 2026): A parent or legal guardian
+              must supervise use and accept these terms. The app is an educational
+              aid, not a substitute for professional teaching, medical advice or
+              emergency services. Use the app lawfully and do not copy, resell,
+              reverse engineer or misuse its artwork, audio or software except
+              where applicable law permits. Features may change in later releases.
+              The app is provided as available, to the extent permitted by law.
+              A grown-up may stop use at any time by uninstalling the app and may
+              erase local progress from Parent Corner.
             </TextLabel>
           </View>
         )}
@@ -429,7 +471,7 @@ export default function ParentsScreen() {
           color={colors.muted}
           style={{ textAlign: "center" }}
         >
-          Urdu learning for kids · A playful local prototype · v1.0
+          Urdu learning for kids · v1.0.2
         </TextLabel>
       </View>
     </Screen>

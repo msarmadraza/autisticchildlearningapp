@@ -2,6 +2,9 @@ require("../scripts/register-typescript.cjs");
 require.extensions[".png"] = (module, filename) => {
   module.exports = filename;
 };
+require.extensions[".webp"] = (module, filename) => {
+  module.exports = filename;
+};
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -10,9 +13,11 @@ const {
   littleLetterLayout,
   nextLetterCue,
   letterWindow,
+  letterLessonGlyphOffset,
 } = require("../data/little-letters.ts");
 const {
   letterArtBounds,
+  letterArtOverrides,
   letterArtSheets,
 } = require("../data/little-letter-art.ts");
 const glyphs = require("../assets/little-letters/glyphs.json");
@@ -68,6 +73,16 @@ test("every artwork crop is complete, valid and within a bundled atlas", () => {
   });
 });
 
+test("every letter uses its own bundled 3D learning object", () => {
+  assert.deepEqual(
+    Object.keys(letterArtOverrides).map(Number),
+    Array.from({ length: 40 }, (_, index) => index),
+  );
+  Object.values(letterArtOverrides).forEach((source) =>
+    assert.ok(fs.existsSync(source)),
+  );
+});
+
 test("board, picture, Urdu word and touch controls fit phone and tablet sizes", () => {
   for (const [w, h] of [
     [320, 240],
@@ -114,6 +129,18 @@ test("letter menu keeps all forty selections visible in a full, bounded window",
       });
     }
   }
+});
+
+test("low-sitting letter shapes are lifted into both the board and menu tab", () => {
+  for (const id of ["tay", "ttay", "say", "seen", "choti-ye", "bari-ye"]) {
+    assert.ok(letterLessonGlyphOffset(id, 320, "board") < -35, `${id} board`);
+    assert.ok(letterLessonGlyphOffset(id, 55, "tab") < -10, `${id} tab`);
+  }
+  assert.equal(letterLessonGlyphOffset("alif", 320, "board"), 0);
+  assert.equal(letterLessonGlyphOffset("bari-ye", 320, "board", "web"), 0);
+  const source = fs.readFileSync(require("node:path").join(__dirname, "..", "components", "LittleLettersActivity.tsx"), "utf8");
+  assert.match(source, /letterLessonGlyphOffset\(\s*letter\.id/);
+  assert.match(source, /letterLessonGlyphOffset\(\s*item\.id/);
 });
 
 test("future recordings retain the three-tap letter, word, spelling sequence", () => {

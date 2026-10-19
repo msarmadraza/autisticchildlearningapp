@@ -1,0 +1,73 @@
+{
+  "category": "game-balloon-pop",
+  "group": "balloon-pop",
+  "id": "bay-object",
+  "romanText": "Bay se Billi.",
+  "synthesisText": "بے سے بِلّی۔",
+  "alignment": {
+    "characters": [
+      "ب",
+      "ے",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "ب",
+      "ِ",
+      "ل",
+      "ّ",
+      "ی",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.120000000000001,
+      0.3745633941785904,
+      0.47638875185002405,
+      0.5018450912678851,
+      0.5273014306857426,
+      0.7309521460286135,
+      0.7818648248643321,
+      0.8327775037000507,
+      0.9091465219536268,
+      0.9855155402072029,
+      1.0364282190429215,
+      1.0873408978786365
+    ],
+    "character_end_times_seconds": [
+      0.3745633941785904,
+      0.47638875185002405,
+      0.5018450912678851,
+      0.5273014306857426,
+      0.7309521460286135,
+      0.7818648248643321,
+      0.8327775037000507,
+      0.9091465219536268,
+      0.9855155402072029,
+      1.0364282190429215,
+      1.0873408978786365,
+      1.4100000000000001
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1590,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 26.34,
+    "masterEnd": 27.93
+  }
+}

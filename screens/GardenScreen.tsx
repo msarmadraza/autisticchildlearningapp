@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { View, StyleSheet, useWindowDimensions } from "react-native";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useApp } from "../context/AppContext";
 import {
   Screen,
@@ -16,6 +15,8 @@ import {
 import { colors } from "../theme";
 import { stickerOrder } from "../data/progress";
 import Picture from "../components/Picture";
+import useStoredRecord from "../context/useStoredRecord";
+import StorageRecovery from "../components/StorageRecovery";
 
 export const stickerArt: Record<
   string,
@@ -33,43 +34,37 @@ export const stickerArt: Record<
   bear: { emoji: "🧸", name: "Bear hug", color: "#FBEBD6" },
 };
 const storageKey = "urdu-kids-garden-v1";
+function decodeSavedGarden(
+  raw: string,
+  ownedStickers: string[],
+): (string | null)[] {
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed)) throw new Error("Saved garden is unavailable");
+  return Array.from({ length: 12 }, (_, i) =>
+    typeof parsed[i] === "string" && ownedStickers.includes(parsed[i])
+      ? parsed[i]
+      : null,
+  );
+}
 
 export default function GardenScreen() {
   const { progress, navigate } = useApp();
   const { width } = useWindowDimensions();
   const [selected, setSelected] = useState<string | null>(null);
-  const [placements, setPlacements] = useState<(string | null)[]>(
+  const saved = useStoredRecord<(string | null)[]>(
+    storageKey,
     Array(12).fill(null),
+    (raw) => decodeSavedGarden(raw, progress.stickers),
   );
-  const [hydrated, setHydrated] = useState(false);
+  const placements = saved.value;
+  const setPlacements = saved.setValue;
   const [hint, setHint] = useState("A little learning makes your garden grow!");
   useEffect(() => {
-    AsyncStorage.getItem(storageKey)
-      .then((value) => {
-        if (!value) return;
-        try {
-          const saved: unknown = JSON.parse(value);
-          if (Array.isArray(saved))
-            setPlacements(
-              Array.from({ length: 12 }, (_, i) =>
-                typeof saved[i] === "string" &&
-                progress.stickers.includes(saved[i])
-                  ? saved[i]
-                  : null,
-              ),
-            );
-        } catch {}
-      })
-      .catch(() => setHint("Your garden is ready to play."))
-      .finally(() => setHydrated(true));
-  }, []);
-  useEffect(() => {
-    if (hydrated)
-      AsyncStorage.setItem(storageKey, JSON.stringify(placements)).catch(() =>
-        setHint("Your garden is here for this visit. Saving is unavailable."),
-      );
-  }, [placements, hydrated]);
+    if (saved.saveError)
+      setHint("Your garden is here for this visit. Saving is unavailable.");
+  }, [saved.saveError]);
   const pick = (id: string) => {
+    if (saved.status !== "ready") return;
     if (!progress.stickers.includes(id)) {
       setHint("Finish a new little adventure to find another garden friend!");
       setSelected(null);
@@ -79,6 +74,7 @@ export default function GardenScreen() {
     setHint(`${stickerArt[id].name}! Tap a little circle to choose its home.`);
   };
   const place = (index: number) => {
+    if (saved.status !== "ready") return;
     if (!selected) {
       if (placements[index]) pick(placements[index]!);
       else setHint("Pick a garden friend below, then tap a little circle!");
@@ -109,154 +105,176 @@ export default function GardenScreen() {
             </Tap>
           }
         />
-        <SpeechBubble
-          text={hint}
-          mood={selected ? "curious" : "happy"}
-          compact
-        />
-        <View style={styles.garden}>
-          <View style={styles.cloud} />
-          <View
-            style={[
-              styles.cloud,
-              { top: 47, right: 25, left: undefined, width: 69 },
-            ]}
-          />
-          <View style={styles.sun}>
-            <Picture value="☀️" size={42} />
-          </View>
-          <View style={styles.gardenLabel}>
-            <Icon name="leaf" color={colors.tealDark} size={13} />
-            <TextLabel size={12} weight="extra" color={colors.tealDark}>
-              {progress.name}’s garden
-            </TextLabel>
-          </View>
-          <View style={styles.hill} />
-          <View style={styles.grass} />
-          <View style={styles.plots}>
-            {placements.map((id, index) => (
-              <View key={index} style={styles.plotWrap}>
-                <Tap
-                  onPress={() => place(index)}
-                  label={
-                    id
-                      ? `${stickerArt[id]?.name || "Sticker"}. Tap to move.`
-                      : `Garden spot ${index + 1}`
-                  }
-                  style={[
-                    styles.plot,
-                    selected && styles.plotReady,
-                    id && styles.plotFilled,
-                  ]}
-                >
-                  {id ? (
-                    <Picture value={stickerArt[id]?.emoji || "🌻"} size={48} />
-                  ) : (
-                    <TextLabel size={36}>{selected ? "+" : "·"}</TextLabel>
-                  )}
-                </Tap>
-              </View>
-            ))}
-          </View>
-          <View style={styles.bear}>
-            <Mascot mood="happy" size={99} />
-          </View>
-          <View style={styles.flower}>
-            <Picture value="🌻" size={34} />
-          </View>
-          <View style={styles.flower2}>
-            <Icon name="leaf" color="#7A9F65" size={26} />
-          </View>
-        </View>
-        <View style={styles.earned}>
-          <View style={styles.star}>
-            <Icon name="star" color="#D99A26" size={22} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <TextLabel size={17} weight="extra">
-              {progress.stickers.length
-                ? `${progress.stickers.length} little garden friends`
-                : "Your first friend is waiting"}
-            </TextLabel>
-            <TextLabel size={12} color={colors.muted}>
-              {progress.stickers.length
-                ? "Tap a friend, then give it a home above."
-                : "Complete an adventure to earn a sunny flower."}
-            </TextLabel>
-          </View>
-        </View>
-        <SectionTitle title="Your sticker basket" />
-        <View style={styles.stickers}>
-          {stickerOrder.map((id) => {
-            const owned = progress.stickers.includes(id);
-            const art = stickerArt[id];
-            return (
-              <View key={id} style={styles.stickerWrap}>
-                <Tap
-                  onPress={() => pick(id)}
-                  label={
-                    owned
-                      ? `Choose ${art.name}`
-                      : `${art.name}, finish a new adventure to unlock`
-                  }
-                  style={[
-                    styles.sticker,
-                    {
-                      width: stickerSize,
-                      height: stickerSize,
-                      backgroundColor: owned ? art.color : "#F2F2EA",
-                      borderColor:
-                        selected === id ? colors.teal : "transparent",
-                      opacity: owned ? 1 : 0.55,
-                    },
-                  ]}
-                >
-                  <Picture value={art.emoji} size={stickerSize - 12} />
-                  {!owned && (
-                    <View style={styles.lock}>
-                      <Icon name="lock-closed" size={10} color={colors.muted} />
-                    </View>
-                  )}
-                  {owned && placements.includes(id) && (
-                    <View
-                      style={[styles.lock, { backgroundColor: colors.teal }]}
-                    >
-                      <Icon name="checkmark" size={11} color="white" />
-                    </View>
-                  )}
-                </Tap>
-              </View>
-            );
-          })}
-        </View>
-        {!progress.stickers.length && (
-          <Button
-            title="Let’s grow something!"
-            icon="leaf"
-            onPress={() => navigate("learn")}
-          />
-        )}
-        {selected && (
-          <Button
-            title="Put it back in my basket"
-            secondary
-            icon="basket-outline"
-            onPress={() => {
-              setPlacements((old) =>
-                old.map((item) => (item === selected ? null : item)),
-              );
-              setSelected(null);
-              setHint("Back in the basket! Pick another friend.");
+        {saved.status !== "ready" ? (
+          <StorageRecovery
+            garden
+            loading={saved.status === "loading"}
+            onRetry={() => {
+              void saved.retry();
             }}
           />
+        ) : (
+          <>
+            <SpeechBubble
+              text={hint}
+              mood={selected ? "curious" : "happy"}
+              compact
+            />
+            <View style={styles.garden}>
+              <View style={styles.cloud} />
+              <View
+                style={[
+                  styles.cloud,
+                  { top: 47, right: 25, left: undefined, width: 69 },
+                ]}
+              />
+              <View style={styles.sun}>
+                <Picture value="☀️" size={42} />
+              </View>
+              <View style={styles.gardenLabel}>
+                <Icon name="leaf" color={colors.tealDark} size={13} />
+                <TextLabel size={12} weight="extra" color={colors.tealDark}>
+                  {progress.name}’s garden
+                </TextLabel>
+              </View>
+              <View style={styles.hill} />
+              <View style={styles.grass} />
+              <View style={styles.plots}>
+                {placements.map((id, index) => (
+                  <View key={index} style={styles.plotWrap}>
+                    <Tap
+                      onPress={() => place(index)}
+                      label={
+                        id
+                          ? `${stickerArt[id]?.name || "Sticker"}. Tap to move.`
+                          : `Garden spot ${index + 1}`
+                      }
+                      style={[
+                        styles.plot,
+                        selected && styles.plotReady,
+                        id && styles.plotFilled,
+                      ]}
+                    >
+                      {id ? (
+                        <Picture
+                          value={stickerArt[id]?.emoji || "🌻"}
+                          size={48}
+                        />
+                      ) : (
+                        <TextLabel size={36}>{selected ? "+" : "·"}</TextLabel>
+                      )}
+                    </Tap>
+                  </View>
+                ))}
+              </View>
+              <View style={styles.bear}>
+                <Mascot mood="happy" size={99} />
+              </View>
+              <View style={styles.flower}>
+                <Picture value="🌻" size={34} />
+              </View>
+              <View style={styles.flower2}>
+                <Icon name="leaf" color="#7A9F65" size={26} />
+              </View>
+            </View>
+            <View style={styles.earned}>
+              <View style={styles.star}>
+                <Icon name="star" color="#D99A26" size={22} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <TextLabel size={17} weight="extra">
+                  {progress.stickers.length
+                    ? `${progress.stickers.length} little garden friends`
+                    : "Your first friend is waiting"}
+                </TextLabel>
+                <TextLabel size={12} color={colors.muted}>
+                  {progress.stickers.length
+                    ? "Tap a friend, then give it a home above."
+                    : "Complete an adventure to earn a sunny flower."}
+                </TextLabel>
+              </View>
+            </View>
+            <SectionTitle title="Your sticker basket" />
+            <View style={styles.stickers}>
+              {stickerOrder.map((id) => {
+                const owned = progress.stickers.includes(id);
+                const art = stickerArt[id];
+                return (
+                  <View key={id} style={styles.stickerWrap}>
+                    <Tap
+                      onPress={() => pick(id)}
+                      label={
+                        owned
+                          ? `Choose ${art.name}`
+                          : `${art.name}, finish a new adventure to unlock`
+                      }
+                      style={[
+                        styles.sticker,
+                        {
+                          width: stickerSize,
+                          height: stickerSize,
+                          backgroundColor: owned ? art.color : "#F2F2EA",
+                          borderColor:
+                            selected === id ? colors.teal : "transparent",
+                          opacity: owned ? 1 : 0.55,
+                        },
+                      ]}
+                    >
+                      <Picture value={art.emoji} size={stickerSize - 12} />
+                      {!owned && (
+                        <View style={styles.lock}>
+                          <Icon
+                            name="lock-closed"
+                            size={10}
+                            color={colors.muted}
+                          />
+                        </View>
+                      )}
+                      {owned && placements.includes(id) && (
+                        <View
+                          style={[
+                            styles.lock,
+                            { backgroundColor: colors.teal },
+                          ]}
+                        >
+                          <Icon name="checkmark" size={11} color="white" />
+                        </View>
+                      )}
+                    </Tap>
+                  </View>
+                );
+              })}
+            </View>
+            {!progress.stickers.length && (
+              <Button
+                title="Let’s grow something!"
+                icon="leaf"
+                onPress={() => navigate("learn")}
+              />
+            )}
+            {selected && (
+              <Button
+                title="Put it back in my basket"
+                secondary
+                icon="basket-outline"
+                onPress={() => {
+                  setPlacements((old) =>
+                    old.map((item) => (item === selected ? null : item)),
+                  );
+                  setSelected(null);
+                  setHint("Back in the basket! Pick another friend.");
+                }}
+              />
+            )}
+            <View style={styles.note}>
+              <Icon name="heart" size={16} color={colors.coral} />
+              <TextLabel size={12} color={colors.muted} style={{ flex: 1 }}>
+                Every little adventure earns something lovely. No rush, no lost
+                rewards.
+              </TextLabel>
+            </View>
+          </>
         )}
-        <View style={styles.note}>
-          <Icon name="heart" size={16} color={colors.coral} />
-          <TextLabel size={12} color={colors.muted} style={{ flex: 1 }}>
-            Every little adventure earns something lovely. No rush, no lost
-            rewards.
-          </TextLabel>
-        </View>
       </View>
     </Screen>
   );

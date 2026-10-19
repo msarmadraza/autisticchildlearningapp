@@ -1,135 +1,90 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { appAudio } from "../audio/app-audio";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
-  AppState,
   Easing,
   Image,
-  Platform,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from "react-native";
-import * as Speech from "expo-speech";
 import { useApp } from "../context/AppContext";
-import {
-  dayCardFrame,
-  littleDays,
-  daysActivityLayout,
-} from "../data/little-days";
+import { littleDays } from "../data/little-days";
 import { finishActivity } from "../data/progress";
+import { daysAudioSources } from "../data/learn-audio-sources";
 import { fonts } from "../theme";
-import { useActivitySize } from "./ActivityStage";
+import {
+  CalendarStageLayout,
+  getCalendarRows,
+  getCalendarStageLayout,
+} from "../theme/responsive-calendar";
 import CalmLearningBackground from "./CalmLearningBackground";
 import { LessonExitButton } from "./LessonControls";
 import Mascot from "./Mascot";
+import ScreenStage from "./ScreenStage";
 import { Icon } from "./ui";
+import { useRecordedLessonAudio } from "./useRecordedLessonAudio";
+import LessonCompletionCue, {
+  useLessonCompletionCue,
+} from "./LessonCompletionCue";
 
 const images: Record<string, number> = {
-  monday: require("../assets/little-days/monday.png"),
-  tuesday: require("../assets/little-days/tuesday.png"),
-  wednesday: require("../assets/little-days/wednesday.png"),
-  thursday: require("../assets/little-days/thursday.png"),
-  friday: require("../assets/little-days/friday.png"),
-  saturday: require("../assets/little-days/saturday.png"),
-  sunday: require("../assets/little-days/sunday.png"),
+  monday: require("../assets/little-days/monday.webp"),
+  tuesday: require("../assets/little-days/tuesday.webp"),
+  wednesday: require("../assets/little-days/wednesday.webp"),
+  thursday: require("../assets/little-days/thursday.webp"),
+  friday: require("../assets/little-days/friday.webp"),
+  saturday: require("../assets/little-days/saturday.webp"),
+  sunday: require("../assets/little-days/sunday.webp"),
 };
 
 export default function LittleDaysActivity() {
   const { progress, updateProgress } = useApp();
-  const { width, height } = useActivitySize();
-  const l = daysActivityLayout(width, height);
   const [selected, setSelected] = useState(0);
-  const [speaking, setSpeaking] = useState<number | null>(null);
   const [audioMessage, setAudioMessage] = useState("");
-  const audioRun = useRef(0);
-  const visited = useRef(new Set<number>());
+  const visited = useRef(new Set<number>([0]));
   const saved = useRef(false);
-  const cardMotion = useRef(
-    littleDays.map((_, index) => {
-      const frame = dayCardFrame(l, index, 0);
-      return {
-        left: new Animated.Value(frame.left),
-        top: new Animated.Value(frame.top),
-        width: new Animated.Value(frame.width),
-        height: new Animated.Value(frame.height),
-        focus: new Animated.Value(index === 0 ? 1 : 0),
-      };
-    }),
+  const completion = useLessonCompletionCue();
+  const cardFocus = useRef(
+    littleDays.map((_, index) => new Animated.Value(index === 0 ? 1 : 0)),
   ).current;
-  const stop = useCallback(() => {
-    audioRun.current += 1;
-    setSpeaking(null);
-    void Speech.stop().catch(() => {});
-  }, []);
-
+  const {
+    status: audioStatus,
+    stop,
+    replay,
+  } = useRecordedLessonAudio(
+    daysAudioSources[littleDays[selected].id],
+    progress.sound,
+  );
+  const speaking = audioStatus.playing ? selected : null;
   useEffect(() => {
-    stop();
     setAudioMessage("");
-    const listener = AppState.addEventListener("change", (state) => {
-      if (state !== "active") stop();
-    });
-    return () => {
-      audioRun.current += 1;
-      void Speech.stop().catch(() => {});
-      listener.remove();
-    };
-  }, [progress.sound, stop]);
+  }, [progress.sound]);
   useEffect(() => {
-    if (height > width) stop();
-  }, [height, width, stop]);
-
-  useEffect(() => {
-    const animations: Animated.CompositeAnimation[] = [];
-    littleDays.forEach((_, index) => {
-      const frame = dayCardFrame(l, index, selected);
-      const motion = cardMotion[index];
-      if (!progress.motion) {
-        motion.left.setValue(frame.left);
-        motion.top.setValue(frame.top);
-        motion.width.setValue(frame.width);
-        motion.height.setValue(frame.height);
-        motion.focus.setValue(index === selected ? 1 : 0);
-        return;
-      }
-      const spring = (value: Animated.Value, toValue: number) =>
-        Animated.spring(value, {
-          toValue,
-          damping: 20,
-          stiffness: 175,
-          mass: 0.8,
-          useNativeDriver: false,
-        });
-      animations.push(
-        spring(motion.left, frame.left),
-        spring(motion.top, frame.top),
-        spring(motion.width, frame.width),
-        spring(motion.height, frame.height),
-        Animated.timing(motion.focus, {
+    if (!progress.motion) {
+      cardFocus.forEach((focus, index) =>
+        focus.setValue(index === selected ? 1 : 0),
+      );
+      return;
+    }
+    const animation = Animated.parallel(
+      cardFocus.map((focus, index) =>
+        Animated.timing(focus, {
           toValue: index === selected ? 1 : 0,
           duration: 260,
           easing: Easing.out(Easing.cubic),
           useNativeDriver: false,
         }),
-      );
-    });
-    const group = Animated.parallel(animations);
-    group.start();
-    return () => group.stop();
-  }, [
-    cardMotion,
-    l.boardHeight,
-    l.boardWidth,
-    l.compactCardHeight,
-    l.compactCardWidth,
-    l.gap,
-    l.heroHeight,
-    l.heroWidth,
-    progress.motion,
-    selected,
-  ]);
+      ),
+    );
+    animation.start();
+    return () => animation.stop();
+  }, [cardFocus, progress.motion, selected]);
 
-  const select = async (index: number) => {
+  const select = (index: number) => {
+    appAudio.play("card-select");
+    completion.dismiss();
     const wasSpeaking = speaking === index;
     stop();
     setSelected(index);
@@ -138,301 +93,264 @@ export default function LittleDaysActivity() {
     if (visited.current.size === littleDays.length && !saved.current) {
       saved.current = true;
       updateProgress(finishActivity(progress, "lesson-days", 3));
+      completion.show(progress.completed.includes("lesson-days") ? 0 : 3);
     }
     if (wasSpeaking) return;
     if (!progress.sound) {
       setAudioMessage("آواز بند ہے");
       return;
     }
-    const run = audioRun.current;
-    try {
-      await Speech.stop();
-      if (run !== audioRun.current) return;
-      const voices = await Speech.getAvailableVoicesAsync();
-      if (run !== audioRun.current) return;
-      const voice = voices.find((v) => /^ur([-_]|$)/i.test(v.language));
-      if (!voice) {
-        setAudioMessage("اردو آواز دستیاب نہیں");
-        return;
-      }
-      setSpeaking(index);
-      const done = () => {
-        if (run === audioRun.current) setSpeaking(null);
-      };
-      Speech.speak(littleDays[index].urdu, {
-        language: voice.language,
-        voice: voice.identifier,
-        rate: 0.72,
-        pitch: 1,
-        onDone: done,
-        onStopped: done,
-        onError: () => {
-          if (run === audioRun.current) {
-            setSpeaking(null);
-            setAudioMessage("دوبارہ کوشش کریں");
-          }
-        },
-      });
-    } catch {
-      if (run === audioRun.current) {
-        setSpeaking(null);
-        setAudioMessage("اردو آواز دستیاب نہیں");
-      }
-    }
+    if (selected === index) void replay();
   };
 
-  return (
-    <View testID="little-days-board" style={s.root}>
-      <CalmLearningBackground tone="days" />
-      <LessonExitButton
-        size={l.homeSize}
-        inset={l.edge}
-        onBeforeExit={stop}
-        testID="days-exit"
-      />
-      <View
+  const renderCard = (
+    index: number,
+    layout: CalendarStageLayout,
+    hero = false,
+  ) => {
+    const part = littleDays[index];
+    const fontSize = cardFocus[index].interpolate({
+      inputRange: [0, 1],
+      outputRange: [layout.compactFontSize, layout.heroFontSize],
+    });
+    const lineHeight = cardFocus[index].interpolate({
+      inputRange: [0, 1],
+      outputRange: [
+        layout.compactFontSize * layout.urduLineHeight,
+        layout.heroFontSize * layout.urduLineHeight,
+      ],
+    });
+    return (
+      <Animated.View
+        key={part.id}
         style={[
-          s.composition,
-          { width: l.contentWidth, height: l.compositionHeight },
+          s.cardSlot,
+          layout.shadow,
+          {
+            width: hero ? layout.heroWidth : layout.tileWidth,
+            height: hero ? layout.heroHeight : layout.tileHeight,
+            borderWidth: layout.borderWidth,
+            borderRadius: layout.radius.card,
+            borderColor: cardFocus[index].interpolate({
+              inputRange: [0, 1],
+              outputRange: ["#FFFFFF", "#7FC8F4"],
+            }),
+            shadowOpacity: cardFocus[index].interpolate({
+              inputRange: [0, 1],
+              outputRange: [0.14, 0.24],
+            }),
+          },
         ]}
       >
-        <View
-          testID="days-bhalu"
-          pointerEvents="none"
-          style={[
-            s.guide,
+        <Pressable
+          testID={`day-card-${part.id}`}
+          accessibilityRole="button"
+          accessibilityLabel={`${part.urdu} کا نام سنیں`}
+          accessibilityState={{ selected: selected === index }}
+          onPress={() => void select(index)}
+          style={({ pressed }) => [
+            s.card,
             {
-              width: l.guideSize,
-              height: l.guideSize,
-              left: Math.max(
-                -l.guideSize * 0.04,
-                (l.mascotZoneWidth - l.guideSize) / 2,
-              ),
-              bottom: 0,
+              padding: layout.padding,
+              borderRadius: layout.radius.picture,
+              opacity: pressed ? 0.86 : 1,
+              transform: [{ scale: pressed && progress.motion ? 0.96 : 1 }],
             },
           ]}
         >
-          <Mascot mood="curious" size={l.guideSize} />
-        </View>
-        <View
-          testID="days-menu"
-          style={[
-            s.board,
-            {
-              width: l.boardWidth,
-              height: l.boardHeight,
-              left: l.boardLeft,
-              top: l.boardTop,
-            },
-          ]}
-        >
-          {littleDays.map((part, index) => (
-            <Animated.View
-              key={part.id}
+          <View
+            style={[
+              s.art,
+              {
+                backgroundColor: part.tint,
+                borderRadius: layout.radius.picture,
+              },
+            ]}
+          >
+            <Image
+              source={images[part.id]}
+              accessible={false}
+              resizeMode="contain"
+              style={{ width: "82%", height: "82%" }}
+            />
+            <View
+              accessible={false}
+              pointerEvents="none"
               style={[
-                s.cardSlot,
+                s.speaker,
                 {
-                  left: cardMotion[index].left,
-                  top: cardMotion[index].top,
-                  width: cardMotion[index].width,
-                  height: cardMotion[index].height,
-                  zIndex: selected === index ? 3 : 1,
-                  borderColor: cardMotion[index].focus.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: ["#FFFFFF", "#7FC8F4"],
-                  }),
-                  shadowOpacity: cardMotion[index].focus.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [0.14, 0.24],
-                  }),
+                  width: layout.speakerSize,
+                  height: layout.speakerSize,
+                  borderRadius: layout.radius.button,
+                  backgroundColor: speaking === index ? "#368DCF" : "#EAF6FF",
                 },
               ]}
             >
-              <Pressable
-                testID={`day-card-${part.id}`}
-                accessibilityRole="button"
-                accessibilityLabel={`${part.urdu} کا نام سنیں`}
-                accessibilityState={{ selected: selected === index }}
-                onPress={() => void select(index)}
-                style={({ pressed }) => [
-                  s.card,
+              <Icon
+                name={speaking === index ? "stop" : "volume-high"}
+                size={layout.speakerIconSize}
+                color={speaking === index ? "#FFFFFF" : "#347FB8"}
+              />
+            </View>
+            {selected === index && !!audioMessage && (
+              <Text
+                testID="day-audio-status"
+                accessibilityLiveRegion="polite"
+                maxFontSizeMultiplier={layout.maxFontSizeMultiplier}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={[
+                  s.status,
                   {
-                    padding: l.compact ? 5 : 8,
-                    opacity: pressed ? 0.86 : 1,
-                    transform: [
-                      { scale: pressed && progress.motion ? 0.96 : 1 },
-                    ],
+                    fontSize: layout.statusFontSize,
+                    lineHeight: layout.statusFontSize * layout.urduLineHeight,
                   },
                 ]}
               >
-                <View
-                  style={[
-                    s.art,
-                    {
-                      backgroundColor: part.tint,
-                      borderRadius: l.compact ? 12 : 18,
-                    },
-                  ]}
-                >
-                  <Image
-                    source={images[part.id]}
-                    accessible={false}
-                    resizeMode="contain"
-                    style={{ width: "82%", height: "82%", borderRadius: 12 }}
-                  />
-                  {selected === index && !!audioMessage && (
-                    <Text
-                      testID="day-audio-status"
-                      accessibilityLiveRegion="polite"
-                      style={[s.status, { fontSize: l.compact ? 11 : 14 }]}
-                    >
-                      {audioMessage}
-                    </Text>
-                  )}
-                </View>
-                <Animated.View
-                  style={[
-                    s.caption,
-                    {
-                      height: cardMotion[index].focus.interpolate({
-                        inputRange: [0, 1],
-                        outputRange: [
-                          l.compactCaptionHeight,
-                          l.heroCaptionHeight,
-                        ],
-                      }),
-                    },
-                  ]}
-                >
-                  <Animated.Text
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    minimumFontScale={0.7}
-                    style={[
-                      s.word,
-                      {
-                        fontSize: cardMotion[index].focus.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [
-                            part.id === "thursday"
-                              ? l.compactFontSize * 0.84
-                              : l.compactFontSize,
-                            part.id === "thursday"
-                              ? l.heroFontSize * 0.88
-                              : l.heroFontSize,
-                          ],
-                        }),
-                        lineHeight: cardMotion[index].focus.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [
-                            l.compactCaptionHeight * 0.92,
-                            l.heroCaptionHeight * 0.9,
-                          ],
-                        }),
-                      },
-                    ]}
-                  >
-                    {part.urdu}
-                  </Animated.Text>
-                  <Animated.View
-                    accessible={false}
-                    style={[
-                      s.speaker,
-                      {
-                        width: cardMotion[index].focus.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [
-                            l.compact ? 24 : 30,
-                            l.compact ? 38 : 48,
-                          ],
-                        }),
-                        height: cardMotion[index].focus.interpolate({
-                          inputRange: [0, 1],
-                          outputRange: [
-                            l.compact ? 24 : 30,
-                            l.compact ? 38 : 48,
-                          ],
-                        }),
-                        backgroundColor:
-                          speaking === index ? "#368DCF" : "#EAF6FF",
-                      },
-                    ]}
-                  >
-                    <Icon
-                      name={speaking === index ? "stop" : "volume-high"}
-                      size={selected === index ? (l.compact ? 21 : 27) : 17}
-                      color={speaking === index ? "#FFFFFF" : "#347FB8"}
-                    />
-                  </Animated.View>
-                </Animated.View>
-              </Pressable>
-            </Animated.View>
-          ))}
+                {audioMessage}
+              </Text>
+            )}
+          </View>
+          <Animated.Text
+            testID={`day-label-${part.id}`}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            maxFontSizeMultiplier={layout.maxFontSizeMultiplier}
+            accessibilityLanguage="ur"
+            style={[s.word, { fontSize, lineHeight }]}
+          >
+            {part.urdu}
+          </Animated.Text>
+        </Pressable>
+      </Animated.View>
+    );
+  };
+
+  return (
+    <ScreenStage
+      testID="little-days-board"
+      background={<CalmLearningBackground tone="days" />}
+      compose={(metrics) => getCalendarStageLayout(metrics, "days")}
+      overlay={(layout, metrics) => (
+        <>
+          <LessonExitButton
+            size={layout.exitSize}
+            inset={layout.exitInset}
+            layout={layout.exitButtonLayout}
+            onBeforeExit={stop}
+            testID="days-exit"
+          />
+          <LessonCompletionCue
+            label="Days"
+            starsAwarded={completion.starsAwarded}
+            safeWidth={metrics.safeWidth}
+            inset={layout.exitInset}
+            exitSize={layout.exitSize}
+          />
+        </>
+      )}
+    >
+      {(layout) => (
+        <View
+          style={[
+            s.composition,
+            {
+              flexDirection: layout.stacked ? "column" : "row",
+              gap: layout.sceneGap,
+            },
+          ]}
+        >
+          {layout.guideVisible && (
+            <View
+              testID="days-bhalu"
+              pointerEvents="none"
+              style={[
+                s.guide,
+                { width: layout.guideWidth, height: layout.guideHeight },
+              ]}
+            >
+              <Mascot mood="curious" size={layout.guideSize} />
+            </View>
+          )}
+          <View
+            testID="days-menu"
+            style={[
+              s.board,
+              {
+                width: layout.boardWidth,
+                flexDirection: layout.stacked ? "column" : "row",
+                gap: layout.gap,
+              },
+            ]}
+          >
+            {renderCard(selected, layout, true)}
+            <View
+              accessibilityLabel="Other days in week order, from right to left"
+              style={{ gap: layout.gap }}
+            >
+              {getCalendarRows(littleDays.length, layout.columns, selected).map(
+                (row, rowIndex) => (
+                  <View key={rowIndex} style={[s.row, { gap: layout.gap }]}>
+                    {row.map((index) => renderCard(index, layout))}
+                  </View>
+                ),
+              )}
+            </View>
+          </View>
         </View>
-      </View>
-    </View>
+      )}
+    </ScreenStage>
   );
 }
 
 const s = StyleSheet.create({
-  root: {
+  composition: {
     flex: 1,
-    minHeight: 0,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F9E5C4",
-    ...(Platform.OS !== "web" ? { direction: "ltr" as const } : {}),
+    direction: "ltr",
+    backgroundColor: "transparent",
   },
-  composition: { position: "relative" },
-  board: { position: "absolute" },
-  guide: { position: "absolute", zIndex: 8 },
-  cardSlot: {
-    position: "absolute",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 3,
-    borderRadius: 26,
-    shadowColor: "#80613E",
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 7 },
-    elevation: 6,
+  board: { alignItems: "center", justifyContent: "center", direction: "ltr" },
+  guide: { alignItems: "center", justifyContent: "flex-end" },
+  row: {
+    flexDirection: "row-reverse",
+    direction: "ltr",
+    justifyContent: "center",
   },
-  card: {
-    flex: 1,
-    minHeight: 0,
-    borderRadius: 23,
-    overflow: "hidden",
-  },
+  cardSlot: { backgroundColor: "#FFFFFF" },
+  card: { flex: 1, minHeight: 0 },
   art: {
     flex: 1,
     minHeight: 0,
     alignItems: "center",
     justifyContent: "center",
-    overflow: "hidden",
-  },
-  caption: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 4,
   },
   word: {
-    flex: 1,
     fontFamily: fonts.urdu,
+    includeFontPadding: true,
     writingDirection: "rtl",
     textAlign: "center",
     color: "#163D67",
+    flexShrink: 1,
   },
-  speaker: { alignItems: "center", justifyContent: "center", borderRadius: 20 },
+  speaker: {
+    position: "absolute",
+    end: 0,
+    top: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   status: {
     position: "absolute",
     bottom: 0,
-    left: 0,
-    right: 0,
+    start: 0,
+    end: 0,
     backgroundColor: "#FFFFFFF2",
     fontFamily: fonts.urdu,
     writingDirection: "rtl",
     color: "#32563D",
     textAlign: "center",
-    padding: 2,
+    includeFontPadding: true,
   },
 });

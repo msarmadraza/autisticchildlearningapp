@@ -1,11 +1,40 @@
 import React, { createContext, useContext, useState } from "react";
-import { Platform, StyleSheet, View, ViewStyle } from "react-native";
+import { Image, Platform, StyleSheet, View, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  ResponsivePresentationContext,
+  ResponsiveViewportContext,
+} from "../theme/useResponsive";
 import { useApp } from "../context/AppContext";
 import { Icon, Tap, TextLabel } from "./ui";
+import { controlSound } from "../audio/app-audio";
+import CalmLearningBackground, {
+  FullBleedLearningBackgroundContext,
+  LearningBackgroundTone,
+} from "./CalmLearningBackground";
+
+const learningThemes = new Set([
+  "alphabets",
+  "numbers",
+  "words",
+  "colors",
+  "animals",
+  "body",
+  "days",
+  "months",
+]);
+const activityBackgrounds: Record<string, number> = {
+  trace: require("../assets/tracing/trace-garden-background.webp"),
+  "balloon-pop": require("../assets/balloon-pop/sky-playground-background.webp"),
+  "jor-tor": require("../assets/jor-tor/meadow-background.webp"),
+  "letter-match": require("../assets/letter-match/quiet-hills-background.webp"),
+};
 
 const StageSize = createContext({ width: 844, height: 390 });
 export const useActivitySize = () => useContext(StageSize);
+const FullBleedActivityBackground = createContext(false);
+export const useFullBleedActivityBackground = () =>
+  useContext(FullBleedActivityBackground);
 
 export function ActivityButton({
   icon,
@@ -33,6 +62,7 @@ export function ActivityButton({
       <Tap
         label={label}
         testID={testID}
+        sound={controlSound(icon)}
         onPress={onPress}
         disabled={disabled}
         style={[
@@ -64,6 +94,14 @@ export default function ActivityStage({
   const insets = useSafeAreaInsets();
   const [size, setSize] = useState({ width: 844, height: 390 });
   const [portrait, setPortrait] = useState(false);
+  const [responsivePresentation, setResponsivePresentation] = useState(false);
+  const isLearningTheme = learningThemes.has(theme);
+  // Every Learn page now reflows in portrait. Use the route theme as well as
+  // the opt-in registration so overlapping route transitions cannot let the
+  // departing stage's cleanup hide the newly mounted learning stage.
+  // Native orientation locking remains owned by useActivityOrientation.
+  const requiresRotation =
+    portrait && !isLearningTheme && !responsivePresentation;
   return (
     <View
       testID="activity-stage"
@@ -76,6 +114,21 @@ export default function ActivityStage({
         setPortrait(height > width);
       }}
     >
+      {isLearningTheme ? (
+        <CalmLearningBackground
+          tone={theme as LearningBackgroundTone}
+          fullBleed
+        />
+      ) : activityBackgrounds[theme] ? (
+        <Image
+          testID={`activity-background-${theme}`}
+          source={activityBackgrounds[theme]}
+          resizeMode={theme === "trace" ? "stretch" : "cover"}
+          blurRadius={theme === "jor-tor" ? 5 : 0}
+          accessible={false}
+          style={styles.background}
+        />
+      ) : null}
       <View
         style={{
           flex: 1,
@@ -93,32 +146,48 @@ export default function ActivityStage({
           }}
         >
           <StageSize.Provider value={size}>
-            <View
-              style={[
-                styles.stage,
-                // A fixed web lesson must not scroll its clipped content when
-                // the browser keeps a menu button focused during rotation.
-                (theme === "animals" ||
-                  theme === "colors" ||
-                  theme === "body" ||
-                  theme === "days" ||
-                  theme === "months") &&
-                  Platform.OS === "web" &&
-                  ({ overflow: "clip" } as unknown as ViewStyle),
-                portrait && { display: "none" },
-              ]}
-              pointerEvents={portrait ? "none" : "auto"}
-              accessibilityElementsHidden={portrait}
-              importantForAccessibility={
-                portrait ? "no-hide-descendants" : "auto"
-              }
+            <ResponsivePresentationContext.Provider
+              value={setResponsivePresentation}
             >
-              {children}
-            </View>
+              <ResponsiveViewportContext.Provider
+                value={{ ...size, safeAreaApplied: true }}
+              >
+                <FullBleedLearningBackgroundContext.Provider
+                  value={isLearningTheme}
+                >
+                  <FullBleedActivityBackground.Provider
+                    value={isLearningTheme || !!activityBackgrounds[theme]}
+                  >
+                    <View
+                      style={[
+                        styles.stage,
+                        // A fixed web lesson must not scroll its clipped content when
+                        // the browser keeps a menu button focused during rotation.
+                        (theme === "animals" ||
+                          theme === "colors" ||
+                          theme === "body" ||
+                          theme === "days" ||
+                          theme === "months") &&
+                          Platform.OS === "web" &&
+                          ({ overflow: "clip" } as unknown as ViewStyle),
+                        requiresRotation && { display: "none" },
+                      ]}
+                      pointerEvents={requiresRotation ? "none" : "auto"}
+                      accessibilityElementsHidden={requiresRotation}
+                      importantForAccessibility={
+                        requiresRotation ? "no-hide-descendants" : "auto"
+                      }
+                    >
+                      {children}
+                    </View>
+                  </FullBleedActivityBackground.Provider>
+                </FullBleedLearningBackgroundContext.Provider>
+              </ResponsiveViewportContext.Provider>
+            </ResponsivePresentationContext.Provider>
           </StageSize.Provider>
         </View>
       </View>
-      {portrait && (
+      {requiresRotation && (
         <View testID="rotate-prompt" style={styles.rotate}>
           <Icon name="phone-landscape-outline" size={84} color="#276E69" />
           <TextLabel size={22} color="#276E69">
@@ -134,6 +203,12 @@ export default function ActivityStage({
 }
 
 const styles = StyleSheet.create({
+  background: {
+    ...StyleSheet.absoluteFillObject,
+    // Override the bundled image's intrinsic native dimensions.
+    width: "100%",
+    height: "100%",
+  },
   stage: {
     flex: 1,
     minWidth: 0,

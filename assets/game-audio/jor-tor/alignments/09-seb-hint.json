@@ -1,0 +1,100 @@
+{
+  "category": "game-jor-tor",
+  "group": "jor-tor",
+  "id": "seb-hint",
+  "romanText": "Saheeh harf Choti Yay hai.",
+  "synthesisText": "صحیح حرف چھوٹی یے ہے۔",
+  "alignment": {
+    "characters": [
+      "ص",
+      "ح",
+      "ی",
+      "ح",
+      " ",
+      "ح",
+      "ر",
+      "ف",
+      " ",
+      "چ",
+      "ھ",
+      "و",
+      "ٹ",
+      "ی",
+      " ",
+      "ی",
+      "ے",
+      " ",
+      "ہ",
+      "ے",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999744,
+      0.2239074166251811,
+      0.3269835739173743,
+      0.3934843205574907,
+      0.5264858138377306,
+      0.5597361871577888,
+      0.592986560477847,
+      0.6262369337979123,
+      0.6594873071179705,
+      0.725988053758087,
+      0.7924888003982105,
+      0.8257391737182687,
+      0.8589895470383269,
+      0.9919910403185668,
+      1.0584917869586903,
+      1.158242906918865,
+      1.2579940268790395,
+      1.3577451468392283,
+      1.3909955201592865,
+      1.4799402687904433,
+      1.5239970134395193
+    ],
+    "character_end_times_seconds": [
+      0.2239074166251811,
+      0.3269835739173743,
+      0.3934843205574907,
+      0.5264858138377306,
+      0.5597361871577888,
+      0.592986560477847,
+      0.6262369337979123,
+      0.6594873071179705,
+      0.725988053758087,
+      0.7924888003982105,
+      0.8257391737182687,
+      0.8589895470383269,
+      0.9919910403185668,
+      1.0584917869586903,
+      1.158242906918865,
+      1.2579940268790395,
+      1.3577451468392283,
+      1.3909955201592865,
+      1.4799402687904433,
+      1.5239970134395193,
+      1.7899999999999991
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1970,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 36.67,
+    "masterEnd": 38.64
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "category": "game-balloon-pop",
+  "group": "balloon-pop",
+  "id": "alif-object",
+  "romanText": "Alif se Anaar.",
+  "synthesisText": "اَلِف سے اَنار۔",
+  "alignment": {
+    "characters": [
+      "ا",
+      "َ",
+      "ل",
+      "ِ",
+      "ف",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "ا",
+      "َ",
+      "ن",
+      "ا",
+      "ر",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.120000000000001,
+      0.5633333333333361,
+      0.5974358974359006,
+      0.6144871794871811,
+      0.6315384615384616,
+      0.6656410256410261,
+      0.7338461538461551,
+      0.7679487179487197,
+      0.8361538461538487,
+      0.9043589743589777,
+      0.9725641025641032,
+      1.0748717948717967,
+      1.1089743589743613,
+      1.1942307692307708,
+      1.2794871794871803
+    ],
+    "character_end_times_seconds": [
+      0.5633333333333361,
+      0.5974358974359006,
+      0.6144871794871811,
+      0.6315384615384616,
+      0.6656410256410261,
+      0.7338461538461551,
+      0.7679487179487197,
+      0.8361538461538487,
+      0.9043589743589777,
+      0.9725641025641032,
+      1.0748717948717967,
+      1.1089743589743613,
+      1.1942307692307708,
+      1.2794871794871803,
+      1.4500000000000028
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1630,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 20.919999999999998,
+    "masterEnd": 22.55
+  }
+}

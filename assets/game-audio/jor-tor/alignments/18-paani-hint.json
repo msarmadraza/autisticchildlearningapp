@@ -1,0 +1,88 @@
+{
+  "category": "game-jor-tor",
+  "group": "jor-tor",
+  "id": "paani-hint",
+  "romanText": "Saheeh harf Noon hai.",
+  "synthesisText": "صحیح حرف نُون ہے۔",
+  "alignment": {
+    "characters": [
+      "ص",
+      "ح",
+      "ی",
+      "ح",
+      " ",
+      "ح",
+      "ر",
+      "ف",
+      " ",
+      "ن",
+      "ُ",
+      "و",
+      "ن",
+      " ",
+      "ہ",
+      "ے",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.11999999999999744,
+      0.21976865240022647,
+      0.3187391555812624,
+      0.382591093117405,
+      0.5422209369577828,
+      0.5821283979178773,
+      0.6220358588779646,
+      0.6619433198380591,
+      0.7018507807981536,
+      0.7976286871023746,
+      0.8934065934065956,
+      0.9572585309427524,
+      1.021110468478895,
+      1.0849624060150376,
+      1.116888374783116,
+      1.1807403123192728,
+      1.2445922498554154
+    ],
+    "character_end_times_seconds": [
+      0.21976865240022647,
+      0.3187391555812624,
+      0.382591093117405,
+      0.5422209369577828,
+      0.5821283979178773,
+      0.6220358588779646,
+      0.6619433198380591,
+      0.7018507807981536,
+      0.7976286871023746,
+      0.8934065934065956,
+      0.9572585309427524,
+      1.021110468478895,
+      1.0849624060150376,
+      1.116888374783116,
+      1.1807403123192728,
+      1.2445922498554154,
+      1.5
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1677,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 63.400000000000006,
+    "masterEnd": 65.07666666666667
+  }
+}

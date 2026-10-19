@@ -1,24 +1,25 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AppState, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { appAudio, playAudioSafely } from "../audio/app-audio";
 import {
-  Image,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+  setAudioModeAsync,
+  useAudioPlayer,
+  useAudioPlayerStatus,
+} from "expo-audio";
 import { useApp } from "../context/AppContext";
 import {
+  countedNumberAtTime,
   littleNumbers,
-  numberActivityLayout,
   numberWindow,
 } from "../data/little-numbers";
-import { useActivitySize } from "./ActivityStage";
 import { LessonExitButton, ToyButton } from "./LessonControls";
 import { fonts } from "../theme";
 import LittleNumberGlyph from "./LittleNumberGlyph";
 import CountingObjects from "./CountingObjects";
 import CalmLearningBackground from "./CalmLearningBackground";
+import ScreenStage from "./ScreenStage";
+import { getFoundationsStageLayout } from "../theme/responsive-foundations";
+import { numberAudioSources } from "../data/little-number-audio-sources";
 
 export default function LittleNumbersActivity({
   index,
@@ -29,229 +30,341 @@ export default function LittleNumbersActivity({
   onSelect: (index: number) => void;
   onNext: () => void;
 }) {
-  const { width, height } = useActivitySize();
-  const layout = numberActivityLayout(width, height);
+  const { progress } = useApp();
   const item = littleNumbers[index];
   const objectLabel =
     item.value === 1 ? item.objectSingular : item.objectPlural;
   const [counted, setCounted] = useState(0);
-  useEffect(() => setCounted(0), [index]);
-  const toolSize = layout.short ? 50 : layout.compact ? 64 : 86;
-  const numeralSize = Math.min(
-    layout.numeralWidth * 0.82,
-    layout.numeralHeight * 0.82,
-  );
-  const buttonWidth = Math.min(layout.boardWidth * 0.31, 360);
-  const buttonCaptionSize = layout.short ? 13 : layout.compact ? 19 : 30;
-  const buttonIconSize = layout.short ? 25 : layout.compact ? 31 : 43;
+  const player = useAudioPlayer(null, { updateInterval: 40 });
+  const audioStatus = useAudioPlayerStatus(player);
+  const active = useRef(true);
+  const request = useRef(0);
+  const voiceOwner = useRef(Symbol("counting-voice"));
+  useLayoutEffect(() => {
+    active.current = true;
+    return () => { active.current = false; request.current++; };
+  }, []);
+  useEffect(() => {
+    appAudio.narration(voiceOwner.current, audioStatus.playing);
+    return () => appAudio.narration(voiceOwner.current, false);
+  }, [audioStatus.playing]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", state => {
+      if (active.current && state !== "active") { request.current++; player.pause(); }
+    });
+    return () => subscription.remove();
+  }, [player]);
+  useEffect(() => {
+    void setAudioModeAsync({
+      playsInSilentMode: true,
+      interruptionMode: "duckOthers",
+      allowsRecording: false,
+      shouldPlayInBackground: false,
+      shouldRouteThroughEarpiece: false,
+    }).catch(() => {});
+  }, []);
+  useEffect(() => {
+    request.current++;
+    player.pause();
+    setCounted(0);
+    player.replace(numberAudioSources[index]);
+    if (progress.sound) playAudioSafely(player);
+  }, [index, player, progress.sound]);
+  const lastCount = useRef(0);
+  useEffect(() => {
+    if (counted > lastCount.current) appAudio.play("count-tick");
+    lastCount.current = counted;
+  }, [counted]);
+  useEffect(() => {
+    if (!audioStatus.playing && !audioStatus.didJustFinish) return;
+    const synchronizedCount = countedNumberAtTime(
+      index,
+      audioStatus.currentTime * 1000,
+    );
+    setCounted((previous) =>
+      previous === synchronizedCount ? previous : synchronizedCount,
+    );
+  }, [
+    audioStatus.currentTime,
+    audioStatus.didJustFinish,
+    audioStatus.playing,
+    index,
+  ]);
   const countNext = () =>
     setCounted((previous) => (previous >= item.value ? 1 : previous + 1));
+  const playNarration = async () => {
+    appAudio.play("replay");
+    if (!progress.sound) {
+      countNext();
+      return;
+    }
+    setCounted(0);
+    const currentRequest = ++request.current;
+    try {
+      player.pause();
+      await player.seekTo(0);
+      if (active.current && currentRequest === request.current && progress.sound) playAudioSafely(player);
+    } catch {}
+  };
   return (
-    <View testID="little-numbers-board" style={s.root}>
-      <CalmLearningBackground tone="numbers" />
-      <LessonExitButton
-        size={toolSize}
-        inset={layout.short ? 10 : layout.compact ? 16 : 28}
-        testID="numbers-exit"
-      />
-      <Image
-        source={require("../assets/little-letters/guide-bear.png")}
-        accessible={false}
-        resizeMode="contain"
-        style={[
-          s.guide,
-          {
-            left: layout.edge,
-            bottom: layout.edge + layout.controlHeight * 0.42,
-            width: layout.guideWidth,
-            height: layout.guideWidth * 1.5,
-          },
-        ]}
-      />
-      <View
-        style={[
-          s.scene,
-          {
-            width: layout.contentWidth,
-            height: layout.sceneHeight,
-          },
-        ]}
-      >
-        <View style={[s.lessonColumn, { width: layout.boardWidth }]}>
-          <View
-            testID="number-menu"
-            accessibilityLabel="Choose a number"
-            style={[
-              s.menu,
-              {
-                width: layout.tabsWidth,
-                height: layout.tabsHeight,
-                gap: layout.tabGap,
-                marginBottom: layout.tabsBoardGap,
-              },
-            ]}
-          >
-            {numberWindow(index, layout.visibleCount).map((numberIndex) => {
-              const number = littleNumbers[numberIndex];
-              const selected = numberIndex === index;
-              return (
-                <Pressable
-                  key={number.id}
-                  testID={`number-card-${number.value}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${selected ? "Current number" : "Number"} ${number.value}, ${number.roman}`}
-                  accessibilityState={{ selected }}
-                  onPress={() => onSelect(numberIndex)}
-                  style={({ pressed }) => [
-                    s.menuCard,
-                    {
-                      width: layout.tabWidth,
-                      height: Math.max(
-                        44,
-                        layout.tabsHeight - (selected ? 0 : 6),
-                      ),
-                      backgroundColor: numberTabPalette[numberIndex].background,
-                      borderColor: selected ? "#FFD65B" : "#FFFFFFCC",
-                      borderRadius: layout.short ? 15 : 24,
-                      opacity: pressed ? 0.84 : 1,
-                      transform: [{ scale: selected ? 1.035 : 1 }],
-                    },
-                    selected && s.selectedMenuCard,
-                  ]}
-                >
-                  <LittleNumberGlyph
-                    value={number.value}
-                    size={Math.min(
-                      layout.tabsHeight * 0.7,
-                      layout.tabWidth * 0.67,
-                    )}
-                    color={numberTabPalette[numberIndex].foreground}
-                  />
-                </Pressable>
-              );
-            })}
-          </View>
-          <View
-            testID="number-learning-card"
-            style={[
-              s.board,
-              {
-                width: layout.boardWidth,
-                height: layout.boardHeight,
-                borderRadius: layout.short ? 25 : 40,
-              },
-            ]}
-          >
-            <View style={[s.boardContents, { padding: layout.boardPadding }]}>
-              <Pressable
-                testID="focus-number"
-                accessibilityRole="button"
-                accessibilityLabel={`${item.value}, ${item.roman}. Count the ${objectLabel}`}
-                onPress={countNext}
-                style={{
-                  width: layout.numeralWidth,
-                  height: layout.numeralHeight,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <LittleNumberGlyph
-                  value={item.value}
-                  size={numeralSize}
-                  color={item.accent}
-                />
-              </Pressable>
-              <View
-                pointerEvents="none"
-                style={[
-                  s.divider,
-                  { height: Math.max(0, layout.boardHeight * 0.68) },
-                ]}
+    <ScreenStage
+      testID="little-numbers-board"
+      background={<CalmLearningBackground tone="numbers" />}
+      compose={(metrics) =>
+        getFoundationsStageLayout(
+          metrics,
+          "numbers",
+          item.value,
+          item.urdu.length,
+        )
+      }
+      overlay={(layout) => (
+        <LessonExitButton
+          size={layout.exitSize}
+          inset={layout.exitInset}
+          layout={layout.exitButtonLayout}
+          testID="numbers-exit"
+          onBeforeExit={() => player.pause()}
+        />
+      )}
+    >
+      {(layout) => (
+        <View
+          style={[
+            s.scene,
+            {
+              flexDirection: layout.stacked ? "column" : "row",
+              alignItems: layout.stacked ? "center" : "flex-end",
+              gap: layout.sceneGap,
+            },
+          ]}
+        >
+          {layout.guideVisible && (
+            <View
+              pointerEvents="none"
+              style={{ width: layout.guideWidth, height: layout.guideHeight }}
+            >
+              <Image
+                source={require("../assets/little-letters/guide-bear.webp")}
+                accessible={false}
+                resizeMode="contain"
+                style={{ width: "100%", height: "100%" }}
               />
+            </View>
+          )}
+          <View style={{ width: layout.boardWidth, gap: layout.gap }}>
+            <View
+              testID="number-menu"
+              accessibilityLabel="Choose a number, from right to left"
+              style={[
+                s.menu,
+                {
+                  width: layout.tabsWidth,
+                  height: layout.tabsHeight,
+                  gap: layout.tabGap,
+                },
+              ]}
+            >
+              {numberWindow(index, layout.visibleCount).map((numberIndex) => {
+                const number = littleNumbers[numberIndex];
+                const selected = numberIndex === index;
+                return (
+                  <Pressable
+                    key={number.id}
+                    testID={`number-card-${number.value}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${selected ? "Current number" : "Number"} ${number.value}, ${number.roman}`}
+                    accessibilityState={{ selected }}
+                    onPress={() => { appAudio.play("card-select"); onSelect(numberIndex); }}
+                    style={({ pressed }) => [
+                      s.menuCard,
+                      {
+                        width: layout.tabWidth,
+                        height: layout.tabsHeight,
+                        backgroundColor:
+                          numberTabPalette[numberIndex].background,
+                        borderColor: selected ? "#FFD65B" : "#FFFFFFCC",
+                        borderRadius: layout.radius.picture,
+                        borderWidth: selected
+                          ? layout.selectedMenuBorderWidth
+                          : layout.menuBorderWidth,
+                        opacity: pressed ? 0.84 : 1,
+                      },
+                      selected && s.selectedMenuCard,
+                    ]}
+                  >
+                    <LittleNumberGlyph
+                      value={number.value}
+                      size={layout.tabGlyphSize}
+                      color={numberTabPalette[numberIndex].foreground}
+                    />
+                  </Pressable>
+                );
+              })}
+            </View>
+            <View
+              testID="number-learning-card"
+              style={[
+                s.board,
+                layout.shadow,
+                {
+                  height: layout.boardHeight,
+                  borderRadius: layout.radius.card,
+                  borderWidth: layout.borderWidth,
+                  padding: layout.padding,
+                },
+              ]}
+            >
               <View
-                style={{
-                  width: layout.countWidth,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
+                style={[
+                  s.boardContents,
+                  {
+                    flexDirection: layout.numberStacked ? "column" : "row",
+                    gap: layout.numberStacked ? layout.gap : 0,
+                  },
+                ]}
               >
-                <CountingObjects
-                  value={item.value}
-                  width={layout.countWidth}
-                  height={layout.countHeight}
-                  counted={counted}
-                  onCount={setCounted}
-                />
-                <View
-                  testID="number-word"
+                <Pressable
+                  testID="focus-number"
+                  accessibilityRole="button"
+                  accessibilityLabel={`${item.value}, ${item.roman}. Listen and count the ${objectLabel}`}
+                  onPress={() => void playNarration()}
                   style={{
-                    height: layout.wordHeight,
-                    width: "100%",
+                    width: layout.numberStacked
+                      ? layout.innerWidth
+                      : layout.numeralWidth,
+                    height: layout.numeralHeight,
+                    alignItems: "center",
                     justifyContent: "center",
+                    flexDirection: "row",
+                    gap: layout.gap,
+                    flexShrink: 0,
                   }}
                 >
-                  <Text
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
+                  <LittleNumberGlyph
+                    value={item.value}
+                    size={layout.numeralSize}
+                    color={item.accent}
+                  />
+                  {layout.numberStacked && (
+                    <Text
+                      testID="number-word"
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      accessibilityLanguage="ur"
+                      maxFontSizeMultiplier={layout.maxFontSizeMultiplier}
+                      style={{
+                        fontFamily: fonts.urdu,
+                        fontSize: layout.wordSize,
+                        lineHeight: layout.wordLineHeight,
+                        flexShrink: 1,
+                        textAlign: "center",
+                        writingDirection: "rtl",
+                        color: "#4D5472",
+                        includeFontPadding: true,
+                      }}
+                    >
+                      {item.urdu}
+                    </Text>
+                  )}
+                </Pressable>
+                {!layout.numberStacked && (
+                  <View
+                    pointerEvents="none"
                     style={{
-                      fontFamily: fonts.urdu,
-                      fontSize: layout.wordSize,
-                      lineHeight: layout.wordHeight,
-                      textAlign: "center",
-                      writingDirection: "rtl",
-                      color: "#4D5472",
-                      includeFontPadding: false,
+                      width: layout.dividerWidth,
+                      height: "68%",
+                      backgroundColor: "#EDE3D7",
                     }}
-                  >
-                    {item.urdu}
-                  </Text>
+                  />
+                )}
+                <View
+                  style={{
+                    width: layout.countWidth,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: layout.gap,
+                  }}
+                >
+                  <CountingObjects
+                    value={item.value}
+                    width={layout.countWidth}
+                    height={layout.countHeight}
+                    counted={counted}
+                    onCount={setCounted}
+                    animate={progress.motion}
+                    layout={layout.countLayout}
+                    decoration={layout.countDecoration}
+                  />
+                  {!layout.numberStacked && (
+                    <Text
+                      testID="number-word"
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      accessibilityLanguage="ur"
+                      maxFontSizeMultiplier={layout.maxFontSizeMultiplier}
+                      style={{
+                        fontFamily: fonts.urdu,
+                        fontSize: layout.wordSize,
+                        lineHeight: layout.wordLineHeight,
+                        width: "100%",
+                        textAlign: "center",
+                        writingDirection: "rtl",
+                        color: "#4D5472",
+                        includeFontPadding: true,
+                      }}
+                    >
+                      {item.urdu}
+                    </Text>
+                  )}
                 </View>
               </View>
             </View>
+            <View style={[s.controls, { gap: layout.gap }]}>
+              <ToyButton
+                icon="hand-left"
+                label={`Listen and count the ${objectLabel} one by one`}
+                caption="Count"
+                testID="number-count"
+                width={layout.buttonWidth}
+                height={layout.buttonHeight}
+                layout={layout.buttonLayout}
+                onPress={() => void playNarration()}
+              />
+              <ToyButton
+                icon={index === 9 ? "checkmark" : "arrow-forward"}
+                label={
+                  index === 9 ? "Play number matching game" : "Next number"
+                }
+                caption={index === 9 ? "Play" : "Next"}
+                color="green"
+                testID="number-next"
+                width={layout.buttonWidth}
+                height={layout.buttonHeight}
+                layout={layout.buttonLayout}
+                onPress={onNext}
+              />
+            </View>
           </View>
           <View
-            style={[
-              s.controls,
-              { height: layout.controlHeight, marginTop: layout.gap },
-            ]}
-          >
-            <ToyButton
-              icon="hand-left"
-              label={`Count the ${objectLabel} one by one`}
-              caption="Count"
-              testID="number-count"
-              width={buttonWidth}
-              height={layout.controlHeight}
-              iconSize={buttonIconSize}
-              captionSize={buttonCaptionSize}
-              onPress={countNext}
-            />
-            <ToyButton
-              icon={index === 9 ? "checkmark" : "arrow-forward"}
-              label={index === 9 ? "Play number matching game" : "Next number"}
-              caption={index === 9 ? "Play" : "Next"}
-              color="green"
-              testID="number-next"
-              width={buttonWidth}
-              height={layout.controlHeight}
-              iconSize={buttonIconSize}
-              captionSize={buttonCaptionSize}
-              onPress={onNext}
-            />
-          </View>
+            testID="number-count-status"
+            accessibilityLiveRegion="polite"
+            accessibilityLabel={
+              counted
+                ? `Counted ${counted} of ${item.value} ${objectLabel}`
+                : `${item.value} ${objectLabel}. Ready to count`
+            }
+            style={{
+              position: "absolute",
+              bottom: 0,
+              width: layout.statusSize,
+              height: layout.statusSize,
+              overflow: "hidden",
+            }}
+          />
         </View>
-      </View>
-      <View
-        testID="number-count-status"
-        accessibilityLiveRegion="polite"
-        accessibilityLabel={
-          counted
-            ? `Counted ${counted} of ${item.value} ${objectLabel}`
-            : `${item.value} ${objectLabel}. Ready to count`
-        }
-        style={s.hiddenStatus}
-      />
-    </View>
+      )}
+    </ScreenStage>
   );
 }
 
@@ -267,73 +380,42 @@ const numberTabPalette = [
   { background: "#D2B5F5", foreground: "#6747B8" },
   { background: "#B6E9A4", foreground: "#218E48" },
 ] as const;
-
 const s = StyleSheet.create({
-  root: {
+  scene: {
     flex: 1,
     minHeight: 0,
-    alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#EDF3E9",
-    ...(Platform.OS === "web" ? {} : { direction: "ltr" as const }),
+    direction: "ltr",
+    backgroundColor: "transparent",
   },
-  scene: { alignItems: "center", justifyContent: "center" },
-  lessonColumn: { alignItems: "center" },
-  guide: { position: "absolute", zIndex: 3 },
   menu: {
-    flexDirection: "row",
+    flexDirection: "row-reverse",
+    direction: "ltr",
     alignItems: "center",
-    alignSelf: "center",
-    zIndex: 1,
   },
   menuCard: {
-    borderWidth: 3,
     alignItems: "center",
     justifyContent: "center",
     shadowColor: "#477C98",
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 8,
     shadowOpacity: 0.14,
-    elevation: 3,
   },
-  selectedMenuCard: {
-    borderWidth: 4,
-    shadowColor: "#D8A832",
-    shadowOpacity: 0.22,
-    elevation: 5,
-  },
+  selectedMenuCard: { shadowColor: "#D8A832", shadowOpacity: 0.22 },
   board: {
     backgroundColor: "#FFFCF6",
-    borderWidth: 5,
     borderColor: "#FFD76B",
-    zIndex: 2,
     shadowColor: "#547A66",
-    shadowOffset: { width: 0, height: 8 },
-    shadowRadius: 18,
-    shadowOpacity: 0.17,
-    elevation: 5,
   },
   boardContents: {
     flex: 1,
     flexDirection: "row",
+    direction: "ltr",
     alignItems: "center",
     justifyContent: "center",
   },
-  divider: {
-    width: 1.5,
-    marginHorizontal: 0,
-    backgroundColor: "#EDE3D7",
-  },
   controls: {
     flexDirection: "row",
+    direction: "ltr",
     alignItems: "center",
     justifyContent: "space-evenly",
-    gap: 10,
-  },
-  hiddenStatus: {
-    position: "absolute",
-    height: 1,
-    width: 1,
-    overflow: "hidden",
   },
 });

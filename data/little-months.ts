@@ -113,7 +113,7 @@ export function monthsActivityLayout(width: number, height: number) {
   // Fractional-pixel tolerance prevents an unintended fourth row on web.
   const tileWidth = (menuWidth - gap * 3) / 4 - 0.1;
   const tileHeight = Math.min((contentHeight - gap * 2) / 3, tileWidth * 1.18);
-  const fontSize = Math.max(18, Math.min(30, tileWidth * 0.17));
+  const fontSize = Math.max(22, Math.min(36, tileWidth * 0.24));
   return {
     compact,
     edge,
@@ -127,7 +127,7 @@ export function monthsActivityLayout(width: number, height: number) {
     menuHeight: tileHeight * 3 + gap * 2,
     mascotSize: Math.min(contentHeight, mascotWidth / 0.64),
     fontSize,
-    captionHeight: fontSize * 1.45,
+    captionHeight: Math.ceil(fontSize * 1.75),
     cardPadding: compact ? 4 : 8,
     speakerSize: compact ? 22 : 30,
     homeSize: compact ? 44 : 58,

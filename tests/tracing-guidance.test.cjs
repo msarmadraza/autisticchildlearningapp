@@ -75,7 +75,7 @@ test("trace scene keeps scenery and Bhalu separate and exposes eight colors", ()
     path.join(root, "screens", "TraceScreen.tsx"),
     "utf8",
   );
-  for (const file of ["trace-garden-background.png", "trace-coach-bhalu.png"]) {
+  for (const file of ["trace-garden-background.webp", "trace-coach-bhalu.webp"]) {
     assert.ok(fs.existsSync(path.join(root, "assets", "tracing", file)));
     assert.match(source, new RegExp(file.replace(".", "\\.")));
   }
@@ -86,6 +86,37 @@ test("trace scene keeps scenery and Bhalu separate and exposes eight colors", ()
   assert.match(source, /stroke="#263238"[\s\S]*strokeWidth=\{4\}/);
   assert.match(source, /stroke="#FFFFFF"[\s\S]*strokeWidth=\{2\.4\}/);
   assert.match(source, /fill=\{done \? ink : "#FFFFFF"\}/);
-  assert.match(source, /Math\.min\(470, Math\.max\(180, height \* 0\.82\)\)/);
-  assert.match(source, /bottom: 44/);
+  assert.match(source, /tracingLayout\(width, height\)/);
+  assert.match(source, /bottom: sizes.coachBottom/);
+});
+
+test("trace scene uses one interruptible Urdu teacher for guidance and celebration", () => {
+  const root = path.join(__dirname, "..");
+  const source = fs.readFileSync(
+    path.join(root, "screens", "TraceScreen.tsx"),
+    "utf8",
+  );
+  assert.match(source, /tracingLetterAudioSources/);
+  assert.match(source, /tracingCoachAudioSources/);
+  assert.match(source, /useRecordedLessonAudio/);
+  assert.match(source, /"try-again"/);
+  assert.match(source, /"step-done"/);
+  assert.match(source, /"complete-new"/);
+  assert.match(source, /"complete-again"/);
+  assert.match(source, /stopAudio\(\);\s*back\(\)/);
+});
+
+test("trace scene restores the frontier star and preview cues after leaving the path", () => {
+  const source = fs.readFileSync(
+    path.join(__dirname, "..", "screens", "TraceScreen.tsx"),
+    "utf8",
+  );
+  assert.match(
+    source,
+    /demo \|\| \(trace\.engaged && trace\.feedback === "tracing"\)/,
+  );
+  assert.match(
+    source,
+    /!trace\.engaged \|\| trace\.feedback === "resume"/,
+  );
 });

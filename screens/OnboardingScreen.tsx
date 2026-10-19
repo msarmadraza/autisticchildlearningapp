@@ -92,7 +92,7 @@ export default function OnboardingScreen() {
             }}
           >
             <ImageBackground
-              source={require("../assets/art/meadow.png")}
+              source={require("../assets/art/meadow.webp")}
               style={{
                 flex: 1,
                 alignItems: "center",
@@ -342,7 +342,7 @@ export default function OnboardingScreen() {
             >
               <Icon name="heart-outline" color="#8BA798" size={15} />
               <TextLabel size={11} weight="semibold" color="#8BA798">
-                No ads. No pressure. Just a little joy.
+                Gentle learning. No pressure. Just a little joy.
               </TextLabel>
             </View>
           </View>

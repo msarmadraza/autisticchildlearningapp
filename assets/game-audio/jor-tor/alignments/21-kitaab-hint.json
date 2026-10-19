@@ -1,0 +1,82 @@
+{
+  "category": "game-jor-tor",
+  "group": "jor-tor",
+  "id": "kitaab-hint",
+  "romanText": "Saheeh harf Tay hai.",
+  "synthesisText": "صحیح حرف تے ہے۔",
+  "alignment": {
+    "characters": [
+      "ص",
+      "ح",
+      "ی",
+      "ح",
+      " ",
+      "ح",
+      "ر",
+      "ف",
+      " ",
+      "ت",
+      "ے",
+      " ",
+      "ہ",
+      "ے",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.12000000000000455,
+      0.3340902179422187,
+      0.5481804358844471,
+      0.5749417131272168,
+      0.6017029903700006,
+      0.6552255448555542,
+      0.7087480993411077,
+      0.7622706538266613,
+      0.8157932083122148,
+      0.9228383172833219,
+      1.029883426254429,
+      1.0834059807399825,
+      1.136928535225536,
+      1.2172123669538735,
+      1.270734921439427
+    ],
+    "character_end_times_seconds": [
+      0.3340902179422187,
+      0.5481804358844471,
+      0.5749417131272168,
+      0.6017029903700006,
+      0.6552255448555542,
+      0.7087480993411077,
+      0.7622706538266613,
+      0.8157932083122148,
+      0.9228383172833219,
+      1.029883426254429,
+      1.0834059807399825,
+      1.136928535225536,
+      1.2172123669538735,
+      1.270734921439427,
+      1.4399999999999977
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1620,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 72.17,
+    "masterEnd": 73.79
+  }
+}

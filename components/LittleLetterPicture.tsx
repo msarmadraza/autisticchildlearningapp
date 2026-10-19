@@ -1,6 +1,10 @@
 import React from "react";
 import { Image, View } from "react-native";
-import { letterArtBounds, letterArtSheets } from "../data/little-letter-art";
+import {
+  letterArtBounds,
+  letterArtOverrides,
+  letterArtSheets,
+} from "../data/little-letter-art";
 
 export default function LittleLetterPicture({
   index,
@@ -11,6 +15,30 @@ export default function LittleLetterPicture({
   size: number;
   label: string;
 }) {
+  const override = letterArtOverrides[index];
+  if (override) {
+    return (
+      <View
+        testID="letter-object"
+        accessible
+        accessibilityRole="image"
+        accessibilityLabel={label}
+        style={{
+          width: size,
+          height: size,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Image
+          source={override}
+          accessible={false}
+          resizeMode="contain"
+          style={{ width: size, height: size }}
+        />
+      </View>
+    );
+  }
   const box = letterArtBounds[index];
   const sheet = letterArtSheets[box.sheet];
   const scale = (size * 0.96) / Math.max(box.width, box.height);

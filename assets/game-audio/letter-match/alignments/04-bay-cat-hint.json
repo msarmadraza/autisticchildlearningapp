@@ -1,0 +1,73 @@
+{
+  "category": "game-letter-match",
+  "group": "letter-match",
+  "id": "bay-cat-hint",
+  "romanText": "Bay se Billi.",
+  "synthesisText": "بے سے بِلّی۔",
+  "alignment": {
+    "characters": [
+      "ب",
+      "ے",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "ب",
+      "ِ",
+      "ل",
+      "ّ",
+      "ی",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.120000000000001,
+      0.3994506792675736,
+      0.48781453041937795,
+      0.6203603071470738,
+      0.7529060838747803,
+      0.7970880094506789,
+      0.8412699350265811,
+      0.9738157117542805,
+      1.1063614884819835,
+      1.1947253396337878,
+      1.2830891907855886,
+      1.548180744240991
+    ],
+    "character_end_times_seconds": [
+      0.3994506792675736,
+      0.48781453041937795,
+      0.6203603071470738,
+      0.7529060838747803,
+      0.7970880094506789,
+      0.8412699350265811,
+      0.9738157117542805,
+      1.1063614884819835,
+      1.1947253396337878,
+      1.2830891907855886,
+      1.548180744240991,
+      1.9899999999999984
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 2170,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 22.3,
+    "masterEnd": 24.47
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "category": "game-jor-tor",
+  "group": "jor-tor",
+  "id": "aam-success",
+  "romanText": "Shabaash! Aam mukammal ho gaya.",
+  "synthesisText": "شاباش! آم مکمل ہوگیا۔",
+  "alignment": {
+    "characters": [
+      "ش",
+      "ا",
+      "ب",
+      "ا",
+      "ش",
+      "!",
+      " ",
+      "آ",
+      "م",
+      " ",
+      "م",
+      "ک",
+      "م",
+      "ل",
+      " ",
+      "ہ",
+      "و",
+      "گ",
+      "ی",
+      "ا",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.120000000000001,
+      0.25279358510087846,
+      0.37260734609415636,
+      0.49242110708742715,
+      0.6122348680807015,
+      0.7320486290739794,
+      0.9317382307294366,
+      0.9986342472840128,
+      1.064531815830314,
+      1.1314278323848939,
+      1.2113036730470768,
+      1.2911795137092597,
+      1.3710553543714425,
+      1.490869115364717,
+      1.6106828763579912,
+      1.6506207966890827,
+      1.7304966373512691,
+      1.770434557682357,
+      1.8103724780134485,
+      1.8503103983445435,
+      1.9301862390067264
+    ],
+    "character_end_times_seconds": [
+      0.25279358510087846,
+      0.37260734609415636,
+      0.49242110708742715,
+      0.6122348680807015,
+      0.7320486290739794,
+      0.9317382307294366,
+      0.9986342472840128,
+      1.064531815830314,
+      1.1314278323848939,
+      1.2113036730470768,
+      1.2911795137092597,
+      1.3710553543714425,
+      1.490869115364717,
+      1.6106828763579912,
+      1.6506207966890827,
+      1.7304966373512691,
+      1.770434557682357,
+      1.8103724780134485,
+      1.8503103983445435,
+      1.9301862390067264,
+      2.0500000000000007
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 2230,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 29.93,
+    "masterEnd": 32.160000000000004
+  }
+}

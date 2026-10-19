@@ -2,6 +2,12 @@
 
 A complete, locally powered React Native + Expo frontend for ages 2–6. Bhalu, a golden bear in a turquoise hoodie, guides a warm, illustrated world of Urdu discoveries.
 
+## Repository contents
+
+The repository includes the complete app source, Android project, local fonts and illustrations, recorded lessons, poems, music, sound effects, original asset files, tests, and development scripts. The audio and images needed to run the app are checked in under `assets/`; no separate media download is required.
+
+Install dependencies after cloning with `npm ci`. Generated exports in `output/`, installed dependencies, build caches, old release mappings, local account screenshots, and private credentials or release signing keys are excluded. For a signed Android release, supply your own private `android/keystore.properties` using `android/keystore.properties.example` as a guide.
+
 ## Run on your phone
 
 Requires Node.js 22.18+ (Node 24 recommended, including for the test suite).
@@ -34,7 +40,7 @@ Tracing and all eight lessons use a full-screen landscape layout. Tracing has a 
 - Urdu Balloon Pop leads the games section with 12 progressive target letters and three successful pops to reinforce each target. Every round introduces the target Urdu letter inside one large golden balloon, then docks it in the corner before four playable balloons rise fully from below in irregular, randomized waves. A custom all-gold learning object also floats through each round—such as **س → سیب**—and tapping it expands the object into a centered, dimmed-focus reveal with its Urdu word. The balloon art uses clean rounded ties with no white shine strips. Correct pops send the letter into its collection trail. The mascot is intentionally absent so the moving letters stay in focus, and the game is silent for now.
 - Urdu Letter Match presents three calm stages of three pairs: **ا–انار, ب–بلی, پ–پتنگ**, then **ت–تتلی, ج–جہاز, چ–چاند**, then **د–درخت, ر–ریل, س–سیب**. Each letter sits on the left with its own arrow handle; children drag a live line to a picture on the right. Correct pairs receive a green double blink and saved connector; wrong drops never connect and receive a red double blink plus a gentle beat or device haptic. Empty-space drops quietly retract. The mascot, copy and large white panel are intentionally absent over a generated low-distraction pastel background. Stages advance automatically after all three pairs, with no timer, lives or failure screen. See [the complete game rules](docs/urdu-letter-match.md).
 - Harf Dhundo picture-led missing-letter play, Picture Pals matching and Peekaboo Pairs memory, including a helpful peek.
-- Three original bilingual storybooks/rhymes, each with four interactive pages.
+- Five playable recorded Urdu poems, plus two illustrated story previews marked as coming soon.
 - Caption-led “Say hello” practice, a placeable sticker garden, progress celebrations and a cosy rest screen.
 - Parent corner behind a simple grown-up arithmetic gate: settings, local progress, screenshot-ready milestone card, explicit text sharing and confirmed reset.
 - Gentle, optional playtime reminders after 3, 5 or 10 active minutes. Reminders wait for a browsing screen and never interrupt a tracing stroke or game round.
@@ -42,9 +48,9 @@ Tracing and all eight lessons use a full-screen landscape layout. Tracing has a 
 
 ## Real versus mocked
 
-**Real:** all frontend navigation and touch actions, drawing, game logic, captions, mascot animations, haptics on supported phones, local progress/settings/garden persistence through AsyncStorage, parent gate, and the phone's text share sheet.
+**Real:** all frontend navigation and touch actions, drawing, game logic, recorded Urdu narration and sound effects, captions, mascot animations, haptics on supported phones, local progress/settings/garden persistence through AsyncStorage, parent gate, and the phone's text share sheet.
 
-**Mocked / intentionally absent:** recorded speech, sound effects, microphone recording, pronunciation recognition, accounts, cloud syncing, purchases, analytics, ads, push notifications and all backend APIs. The sound switch saves a preference for the future audio pack. Speaking practice never pretends to listen or score. Age is a saved profile preference; these starter activities currently share the same curriculum. Sharing opens a text message; the illustrated milestone card can be screenshotted.
+**Intentionally absent:** microphone recording, pronunciation recognition, accounts, cloud syncing, purchases, analytics, push notifications and remote backend APIs. The app's data layer is local-first: progress, settings and rewards are persisted through AsyncStorage without an account. Speaking practice never pretends to listen or score. Age is a saved profile preference; these starter activities currently share the same curriculum. Sharing opens a text message; the illustrated milestone card can be screenshotted.
 
 Fonts and illustrations are packaged locally; the running app makes no third-party data calls. The development server is required when using Expo Go. Standalone builds package the local content.
 

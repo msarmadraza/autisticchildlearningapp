@@ -29,11 +29,11 @@ const jeemHint =
 const seenHint =
   "Start at the right. Follow each little tooth, then curve down, left and up.";
 const suadHint =
-  "Start at the loop’s top. Curve right, sweep left, rise up, then trace the big bowl.";
+  "Start where the loop meets the body. Curve up to the top, circle right and back, then trace the big bowl.";
+const faHint =
+  "Start at the lower-right of the loop. Sweep left and around the loop, then continue through the big bowl.";
 const ainHint =
   "Start at the upper right. Curl left and down, cross right, then sweep left into the bowl.";
-const faHint =
-  "Start at the loop’s upper right. Circle down and left, around the top, then sweep down, left and up.";
 const make = (
   id: string,
   letter: string,
@@ -270,13 +270,8 @@ export const tracingLetters: TraceLetter[] = [
     [52, 53],
     [
       stroke(
-        "M 236 96 C 257 96 274 117 273 132 C 267 161 211 165 182 151 C 159 148 156 126 146 99 C 159 147 173 192 142 220 C 108 248 42 235 50 187 L 63 124",
+        "M 180 148 C 196 116 216 95 236 96 C 257 96 274 117 273 132 C 267 161 211 165 182 151 C 159 148 156 126 146 99 C 159 147 173 192 142 220 C 108 248 42 235 50 187 L 63 124",
         suadHint,
-      ),
-      stroke(
-        "M 180 148 C 196 116 216 95 236 96",
-        "From the middle, curve up and right to close the loop.",
-        "Close the upper loop",
       ),
     ],
   ),
@@ -288,13 +283,8 @@ export const tracingLetters: TraceLetter[] = [
     [54],
     [
       stroke(
-        "M 236 115 C 257 115 274 136 273 151 C 267 180 211 184 182 170 C 159 167 156 145 146 118 C 159 166 173 211 142 239 C 108 267 42 254 50 206 L 63 143",
+        "M 180 167 C 196 135 216 114 236 115 C 257 115 274 136 273 151 C 267 180 211 184 182 170 C 159 167 156 145 146 118 C 159 166 173 211 142 239 C 108 267 42 254 50 206 L 63 143",
         suadHint,
-      ),
-      stroke(
-        "M 180 167 C 196 135 216 114 236 115",
-        "From the middle, curve up and right to close the loop.",
-        "Close the upper loop",
       ),
       dot(223.5, 78, "the dot above"),
     ],
@@ -373,7 +363,7 @@ export const tracingLetters: TraceLetter[] = [
     [67, 68, 69],
     [
       stroke(
-        "M 250 139 C 260 156 264 177 243 187 C 218 201 176 191 179 151 C 178 110 227 101 250 139 C 284 204 250 245 201 249 C 159 257 72 259 61 218 C 55 204 57 187 62 175",
+        "M 243 187 C 218 201 176 191 179 151 C 178 110 227 101 250 139 C 284 204 250 245 201 249 C 159 257 72 259 61 218 C 55 204 57 187 62 175",
         faHint,
       ),
       dot(221, 69, "the dot above"),
@@ -387,7 +377,7 @@ export const tracingLetters: TraceLetter[] = [
     [70, 71, 72],
     [
       stroke(
-        "M 230 131 C 242 147 245 177 225 190 C 201 207 156 194 157 151 C 155 109 202 89 230 131 C 258 194 235 266 174 265 C 108 272 54 224 94 158",
+        "M 225 190 C 201 207 156 194 157 151 C 155 109 202 89 230 131 C 258 194 235 266 174 265 C 108 272 54 224 94 158",
         faHint,
       ),
       dot(220, 59, "the right dot above"),
@@ -442,8 +432,8 @@ export const tracingLetters: TraceLetter[] = [
     [82, 83, 84],
     [
       stroke(
-        "M 162 62 C 191 76 208 119 207 151 C 197 179 150 176 133 158 C 106 141 116 75 162 62 C 234 82 243 182 186 235 C 157 258 134 260 102 252",
-        "Start at the top. Circle right, down and left, then sweep down to the left.",
+        "M 133 158 C 106 141 116 75 162 62 C 234 82 243 182 186 235 C 157 258 134 260 102 252",
+        "Start inside where the loop meets the tail. Curve up and around, then sweep down to the left.",
       ),
     ],
   ),

@@ -3,6 +3,20 @@ apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
 def projectRoot = rootDir.getAbsoluteFile().getParentFile().getAbsolutePath()
+def uploadKeystoreProperties = new Properties()
+def uploadKeystorePropertiesFile = rootProject.file("keystore.properties")
+if (uploadKeystorePropertiesFile.exists()) {
+    uploadKeystoreProperties.load(new FileInputStream(uploadKeystorePropertiesFile))
+}
+def uploadStoreFile = uploadKeystoreProperties.getProperty("storeFile") ?: System.getenv("ANDROID_UPLOAD_STORE_FILE")
+def uploadStorePassword = uploadKeystoreProperties.getProperty("storePassword") ?: System.getenv("ANDROID_UPLOAD_STORE_PASSWORD")
+def uploadKeyAlias = uploadKeystoreProperties.getProperty("keyAlias") ?: System.getenv("ANDROID_UPLOAD_KEY_ALIAS")
+def uploadKeyPassword = uploadKeystoreProperties.getProperty("keyPassword") ?: System.getenv("ANDROID_UPLOAD_KEY_PASSWORD")
+def hasUploadSigning = [uploadStoreFile, uploadStorePassword, uploadKeyAlias, uploadKeyPassword].every { it }
+def releaseRequested = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
+if (releaseRequested && !hasUploadSigning) {
+    throw new GradleException("Release signing is not configured. Copy android/keystore.properties.example to android/keystore.properties and provide the upload-key values.")
+}
 
 /**
  * This is the configuration block to customize your React Native Android app.
@@ -92,8 +106,8 @@ android {
         applicationId 'com.orbly.urduforkids'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2
-        versionName "1.0.1"
+        versionCode 21
+        versionName "1.0.20"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
@@ -104,15 +118,21 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        if (hasUploadSigning) {
+            release {
+                storeFile file(uploadStoreFile)
+                storePassword uploadStorePassword
+                keyAlias uploadKeyAlias
+                keyPassword uploadKeyPassword
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
         }
         release {
-            // Caution! In production, you need to generate your own keystore file.
-            // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            if (hasUploadSigning) signingConfig signingConfigs.release
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'
             shrinkResources enableShrinkResources.toBoolean()
             minifyEnabled enableMinifyInReleaseBuilds

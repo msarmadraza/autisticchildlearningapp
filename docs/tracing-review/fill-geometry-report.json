@@ -352,13 +352,7 @@
     "selectedRegions": [
       {
         "2": {
-          "votes": 544,
-          "area": 120179
-        }
-      },
-      {
-        "2": {
-          "votes": 82,
+          "votes": 624,
           "area": 120179
         }
       }
@@ -370,13 +364,7 @@
     "selectedRegions": [
       {
         "3": {
-          "votes": 544,
-          "area": 120285
-        }
-      },
-      {
-        "3": {
-          "votes": 82,
+          "votes": 624,
           "area": 120285
         }
       },
@@ -466,7 +454,7 @@
     "selectedRegions": [
       {
         "3": {
-          "votes": 592,
+          "votes": 538,
           "area": 169784
         }
       },
@@ -484,7 +472,7 @@
     "selectedRegions": [
       {
         "4": {
-          "votes": 620,
+          "votes": 554,
           "area": 186312
         }
       },
@@ -550,7 +538,7 @@
     "selectedRegions": [
       {
         "2": {
-          "votes": 608,
+          "votes": 419,
           "area": 194518
         }
       }

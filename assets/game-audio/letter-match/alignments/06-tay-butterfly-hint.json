@@ -1,0 +1,73 @@
+{
+  "category": "game-letter-match",
+  "group": "letter-match",
+  "id": "tay-butterfly-hint",
+  "romanText": "Tay se Titli.",
+  "synthesisText": "تے سے تِتلی۔",
+  "alignment": {
+    "characters": [
+      "ت",
+      "ے",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "ت",
+      "ِ",
+      "ت",
+      "ل",
+      "ی",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.120000000000001,
+      0.23641478212907074,
+      0.37099834528406106,
+      0.41137341423055673,
+      0.45174848317705596,
+      0.5863320463320498,
+      0.6267071152785455,
+      0.6670821842250412,
+      0.7209156094870401,
+      0.8285824600110345,
+      0.9093325979040294,
+      0.9900827357970208
+    ],
+    "character_end_times_seconds": [
+      0.23641478212907074,
+      0.37099834528406106,
+      0.41137341423055673,
+      0.45174848317705596,
+      0.5863320463320498,
+      0.6267071152785455,
+      0.6670821842250412,
+      0.7209156094870401,
+      0.8285824600110345,
+      0.9093325979040294,
+      0.9900827357970208,
+      1.3399999999999999
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1520,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 27.27,
+    "masterEnd": 28.79
+  }
+}

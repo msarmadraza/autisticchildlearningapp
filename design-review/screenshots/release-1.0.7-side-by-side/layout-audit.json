@@ -1,0 +1,106 @@
+[
+  {
+    "device": {
+      "name": "small-phone",
+      "width": 320,
+      "height": 568
+    },
+    "innerWidth": 320,
+    "innerHeight": 568,
+    "scrollWidth": 320,
+    "horizontalOverflow": 0,
+    "overlaps": [],
+    "outOfBounds": []
+  },
+  {
+    "device": {
+      "name": "android-compact",
+      "width": 360,
+      "height": 800
+    },
+    "innerWidth": 360,
+    "innerHeight": 800,
+    "scrollWidth": 360,
+    "horizontalOverflow": 0,
+    "overlaps": [],
+    "outOfBounds": []
+  },
+  {
+    "device": {
+      "name": "iphone-15",
+      "width": 393,
+      "height": 852
+    },
+    "innerWidth": 393,
+    "innerHeight": 852,
+    "scrollWidth": 393,
+    "horizontalOverflow": 0,
+    "overlaps": [],
+    "outOfBounds": []
+  },
+  {
+    "device": {
+      "name": "pixel-8",
+      "width": 412,
+      "height": 915
+    },
+    "innerWidth": 412,
+    "innerHeight": 915,
+    "scrollWidth": 412,
+    "horizontalOverflow": 0,
+    "overlaps": [],
+    "outOfBounds": []
+  },
+  {
+    "device": {
+      "name": "tablet-portrait",
+      "width": 768,
+      "height": 1024
+    },
+    "innerWidth": 768,
+    "innerHeight": 1024,
+    "scrollWidth": 768,
+    "horizontalOverflow": 0,
+    "overlaps": [],
+    "outOfBounds": []
+  },
+  {
+    "device": {
+      "name": "tablet-large",
+      "width": 820,
+      "height": 1180
+    },
+    "innerWidth": 820,
+    "innerHeight": 1180,
+    "scrollWidth": 820,
+    "horizontalOverflow": 0,
+    "overlaps": [],
+    "outOfBounds": []
+  },
+  {
+    "device": {
+      "name": "phone-landscape",
+      "width": 800,
+      "height": 360
+    },
+    "innerWidth": 800,
+    "innerHeight": 360,
+    "scrollWidth": 800,
+    "horizontalOverflow": 0,
+    "overlaps": [],
+    "outOfBounds": []
+  },
+  {
+    "device": {
+      "name": "tablet-landscape",
+      "width": 1024,
+      "height": 768
+    },
+    "innerWidth": 1024,
+    "innerHeight": 768,
+    "scrollWidth": 1024,
+    "horizontalOverflow": 0,
+    "overlaps": [],
+    "outOfBounds": []
+  }
+]

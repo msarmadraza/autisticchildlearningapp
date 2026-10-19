@@ -1,0 +1,76 @@
+{
+  "category": "game-letter-match",
+  "group": "letter-match",
+  "id": "pay-kite-hint",
+  "romanText": "Pay se Patang.",
+  "synthesisText": "پے سے پَتَنگ۔",
+  "alignment": {
+    "characters": [
+      "پ",
+      "ے",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "پ",
+      "َ",
+      "ت",
+      "َ",
+      "ن",
+      "گ",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.120000000000001,
+      0.2360417947142004,
+      0.35208358942839624,
+      0.3810940381069443,
+      0.41010448678549594,
+      0.584167178856795,
+      0.6131776275353431,
+      0.6421880762138912,
+      0.7002089735709909,
+      0.7582298709280906,
+      0.8162507682851867,
+      0.9032821143208345,
+      0.9903134603564858
+    ],
+    "character_end_times_seconds": [
+      0.2360417947142004,
+      0.35208358942839624,
+      0.3810940381069443,
+      0.41010448678549594,
+      0.584167178856795,
+      0.6131776275353431,
+      0.6421880762138912,
+      0.7002089735709909,
+      0.7582298709280906,
+      0.8162507682851867,
+      0.9032821143208345,
+      0.9903134603564858,
+      1.3000000000000007
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1480,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 25.11,
+    "masterEnd": 26.59
+  }
+}

@@ -1,38 +1,44 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import { appAudio } from "../audio/app-audio";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
-  AppState,
   Image,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import * as Haptics from "expo-haptics";
-import * as Speech from "expo-speech";
 import { useApp } from "../context/AppContext";
-import {
-  colorActivityLayout,
-  littleColors,
-  LittleColor,
-} from "../data/little-colors";
+import { littleColors, LittleColor } from "../data/little-colors";
 import { finishActivity } from "../data/progress";
+import { colorsAudioSources } from "../data/learn-audio-sources";
 import { fonts } from "../theme";
-import { useActivitySize } from "./ActivityStage";
+import {
+  getVocabularyGridLayout,
+  VocabularyGridLayout,
+} from "../theme/responsive-vocabulary";
+import { responsiveConfig } from "../theme/responsive";
+import ScreenStage from "./ScreenStage";
 import CalmLearningBackground from "./CalmLearningBackground";
 import { LessonExitButton } from "./LessonControls";
 import { Icon } from "./ui";
+import { useRecordedLessonAudio } from "./useRecordedLessonAudio";
+import LessonCompletionCue, {
+  useLessonCompletionCue,
+} from "./LessonCompletionCue";
 
 const objectImages: Record<LittleColor["id"], number> = {
-  red: require("../assets/little-colors/object-red-v2.png"),
-  yellow: require("../assets/little-colors/object-yellow-v2.png"),
-  purple: require("../assets/little-colors/object-purple-v2.png"),
-  pink: require("../assets/little-colors/object-pink-v2.png"),
-  orange: require("../assets/little-colors/object-orange-v2.png"),
-  green: require("../assets/little-colors/object-green-v2.png"),
-  blue: require("../assets/little-colors/object-blue-v2.png"),
-  brown: require("../assets/little-colors/object-brown-v2.png"),
+  red: require("../assets/little-colors/object-red-v2.webp"),
+  yellow: require("../assets/little-colors/object-yellow-v2.webp"),
+  purple: require("../assets/little-colors/object-purple-v2.webp"),
+  pink: require("../assets/little-colors/object-pink-v2.webp"),
+  orange: require("../assets/little-colors/object-orange-v2.webp"),
+  green: require("../assets/little-colors/object-green-v2.webp"),
+  blue: require("../assets/little-colors/object-blue-v2.webp"),
+  brown: require("../assets/little-colors/object-brown-v2.webp"),
 };
 
 const artTints: Record<LittleColor["id"], string> = {
@@ -48,14 +54,7 @@ const artTints: Record<LittleColor["id"], string> = {
 
 function ColourCard({
   item,
-  width,
-  height,
-  compact,
-  radius,
-  artRadius,
-  padding,
-  fontSize,
-  speakerSize,
+  layout,
   selected,
   speaking,
   audioMessage,
@@ -63,14 +62,7 @@ function ColourCard({
   onSelect,
 }: {
   item: LittleColor;
-  width: number;
-  height: number;
-  compact: boolean;
-  radius: number;
-  artRadius: number;
-  padding: number;
-  fontSize: number;
-  speakerSize: number;
+  layout: VocabularyGridLayout;
   selected: boolean;
   speaking: boolean;
   audioMessage: string;
@@ -78,6 +70,7 @@ function ColourCard({
   onSelect: () => void;
 }) {
   const response = useRef(new Animated.Value(1)).current;
+  const { tileWidth: width, tileHeight: height } = layout;
 
   useEffect(() => () => response.stopAnimation(), [response]);
 
@@ -123,11 +116,11 @@ function ColourCard({
           {
             width,
             height,
-            padding,
-            borderRadius: radius,
+            padding: layout.padding,
+            borderRadius: layout.cardRadius,
             backgroundColor: item.accent,
             borderColor: item.accent,
-            borderWidth: selected ? 4 : 3,
+            borderWidth: layout.borderWidth + (selected ? 1 : 0),
             opacity: pressed ? 0.86 : 1,
             transform: [{ translateY: selected ? -2 : 0 }],
           },
@@ -137,7 +130,7 @@ function ColourCard({
           style={[
             s.art,
             {
-              borderRadius: artRadius,
+              borderRadius: layout.artRadius,
               backgroundColor: artTints[item.id],
             },
           ]}
@@ -152,17 +145,33 @@ function ColourCard({
             <Text
               testID="color-audio-status"
               accessibilityLiveRegion="polite"
-              style={[s.status, { fontSize: compact ? 11 : 15 }]}
+              accessibilityLanguage="ur"
+              maxFontSizeMultiplier={layout.maxFontSizeMultiplier}
+              style={[
+                s.status,
+                {
+                  fontSize: layout.statusFontSize,
+                  lineHeight: layout.statusLineHeight,
+                },
+              ]}
             >
               {audioMessage}
             </Text>
           )}
         </View>
-        <View style={[s.caption, { height: fontSize * 1.62 }]}>
+        <View style={[s.caption, { gap: layout.gap / 2 }]}>
           <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            accessibilityLanguage="ur"
+            maxFontSizeMultiplier={layout.maxFontSizeMultiplier}
             style={[
               s.word,
-              { fontSize, lineHeight: fontSize * 1.62, color: "#FFFFFF" },
+              {
+                fontSize: layout.fontSize,
+                lineHeight: layout.lineHeight,
+                color: "#FFFFFF",
+              },
             ]}
           >
             {item.urdu}
@@ -172,15 +181,16 @@ function ColourCard({
             style={[
               s.speaker,
               {
-                width: speakerSize,
-                height: speakerSize,
+                width: layout.speakerSize,
+                height: layout.speakerSize,
+                borderRadius: layout.speakerSize / 2,
                 backgroundColor: speaking ? "#FFFFFF52" : "#FFFFFF2E",
               },
             ]}
           >
             <Icon
               name={speaking ? "stop" : "volume-high"}
-              size={speakerSize * 0.6}
+              size={layout.iconSize}
               color="#FFFFFF"
             />
           </View>
@@ -192,40 +202,28 @@ function ColourCard({
 
 export default function LittleColorsActivity() {
   const { progress, updateProgress } = useApp();
-  const { width, height } = useActivitySize();
-  const layout = colorActivityLayout(width, height);
   const [selected, setSelected] = useState<LittleColor["id"] | null>(null);
-  const [speaking, setSpeaking] = useState<LittleColor["id"] | null>(null);
   const [audioMessage, setAudioMessage] = useState("");
-  const audioRun = useRef(0);
   const visited = useRef(new Set<LittleColor["id"]>());
   const saved = useRef(false);
+  const completion = useLessonCompletionCue();
   const selectedItem = littleColors.find((item) => item.id === selected);
-
-  const stop = useCallback(() => {
-    audioRun.current += 1;
-    setSpeaking(null);
-    void Speech.stop().catch(() => {});
-  }, []);
-
+  const {
+    status: audioStatus,
+    stop,
+    replay,
+  } = useRecordedLessonAudio(
+    selected === null ? null : colorsAudioSources[selected],
+    progress.sound,
+  );
+  const speaking = audioStatus.playing ? selected : null;
   useEffect(() => {
-    stop();
     setAudioMessage("");
-    const listener = AppState.addEventListener("change", (state) => {
-      if (state !== "active") stop();
-    });
-    return () => {
-      audioRun.current += 1;
-      void Speech.stop().catch(() => {});
-      listener.remove();
-    };
-  }, [progress.sound, stop]);
+  }, [progress.sound]);
 
-  useEffect(() => {
-    if (height > width) stop();
-  }, [height, width, stop]);
-
-  const select = async (item: LittleColor) => {
+  const select = (item: LittleColor) => {
+    appAudio.play("card-select");
+    completion.dismiss();
     const wasSpeaking = speaking === item.id;
     stop();
     setSelected(item.id);
@@ -234,170 +232,148 @@ export default function LittleColorsActivity() {
     if (visited.current.size === littleColors.length && !saved.current) {
       saved.current = true;
       updateProgress(finishActivity(progress, "lesson-colors", 3));
+      completion.show(progress.completed.includes("lesson-colors") ? 0 : 3);
     }
     if (wasSpeaking) return;
     if (!progress.sound) {
       setAudioMessage("آواز بند ہے");
       return;
     }
-
-    const run = audioRun.current;
-    try {
-      await Speech.stop();
-      if (run !== audioRun.current) return;
-      const voices = await Speech.getAvailableVoicesAsync();
-      if (run !== audioRun.current) return;
-      const voice = voices.find((candidate) =>
-        /^ur([-_]|$)/i.test(candidate.language),
-      );
-      if (!voice) {
-        setAudioMessage("اردو آواز دستیاب نہیں");
-        return;
-      }
-      setSpeaking(item.id);
-      const done = () => {
-        if (run === audioRun.current) setSpeaking(null);
-      };
-      Speech.speak(item.urdu, {
-        language: voice.language,
-        voice: voice.identifier,
-        rate: 0.72,
-        pitch: 1,
-        onDone: done,
-        onStopped: done,
-        onError: () => {
-          if (run === audioRun.current) {
-            setSpeaking(null);
-            setAudioMessage("دوبارہ کوشش کریں");
-          }
-        },
-      });
-    } catch {
-      if (run === audioRun.current) {
-        setSpeaking(null);
-        setAudioMessage("اردو آواز دستیاب نہیں");
-      }
-    }
+    if (selected === item.id) void replay();
   };
 
   return (
-    <View testID="little-colors-board" style={s.root}>
-      <CalmLearningBackground tone="colors" />
-      <LessonExitButton
-        size={layout.homeSize}
-        inset={layout.edge}
-        onBeforeExit={stop}
-        testID="colors-exit"
-      />
-      <View
-        style={[
-          s.scene,
-          {
-            width: layout.sceneWidth,
-            height: layout.sceneHeight,
-            gap: layout.gap,
-            transform: [
-              { translateX: -layout.sceneShift },
-              { translateY: -layout.sceneLift },
-            ],
-          },
-        ]}
-      >
-        <View
-          testID="color-guide"
-          style={[
-            s.guide,
-            { width: layout.guideWidth, height: layout.sceneHeight },
-          ]}
-        >
+    <ScreenStage
+      testID="little-colors-board"
+      background={<CalmLearningBackground tone="colors" />}
+      compose={(metrics) =>
+        getVocabularyGridLayout(metrics, littleColors.length)
+      }
+      overlay={(layout, metrics) => (
+        <>
+          <LessonExitButton
+            size={layout.exitSize}
+            inset={layout.exitInset}
+            layout={layout.exitButtonLayout}
+            onBeforeExit={stop}
+            testID="colors-exit"
+          />
+          <LessonCompletionCue
+            label="Colours"
+            starsAwarded={completion.starsAwarded}
+            safeWidth={metrics.safeWidth}
+            inset={layout.exitInset}
+            exitSize={layout.exitSize}
+          />
+        </>
+      )}
+    >
+      {(layout) => (
+        <>
           <View
-            pointerEvents="none"
             style={[
-              s.mascotShadow,
+              s.scene,
               {
-                width: layout.guideWidth * 0.58,
-                height: layout.short ? 9 : 15,
-                bottom: layout.short ? 2 : 5,
+                flexDirection: layout.stacked ? "column" : "row",
+                gap: layout.sceneGap,
               },
             ]}
-          />
-          <Image
-            testID="color-guide-bear"
-            source={require("../assets/little-colors/guide-bear-artist-v2.png")}
-            accessible
-            accessibilityLabel="Bhalu the little artist is presenting the colours"
-            resizeMode="contain"
-            style={{
-              width: layout.guideWidth * 1.175,
-              height: layout.mascotHeight,
-              zIndex: 1,
-              transform: [
-                { translateX: -layout.mascotShift },
-                { translateY: -layout.mascotLift },
-              ],
-            }}
-          />
-        </View>
-        <View
-          testID="color-card-grid"
-          accessibilityLabel="Eight colour cards in four columns and two rows"
-          style={{
-            width: layout.gridWidth,
-            height: layout.gridHeight,
-            gap: layout.gap,
-          }}
-        >
-          {[littleColors.slice(0, 4), littleColors.slice(4, 8)].map(
-            (row, rowIndex) => (
-              <View key={rowIndex} style={[s.row, { gap: layout.gap }]}>
-                {row.map((item) => (
-                  <ColourCard
-                    key={item.id}
-                    item={item}
-                    width={layout.tileWidth}
-                    height={layout.tileHeight}
-                    compact={layout.short}
-                    radius={layout.cardRadius}
-                    artRadius={layout.artRadius}
-                    padding={layout.cardPadding}
-                    fontSize={layout.fontSize}
-                    speakerSize={layout.speakerSize}
-                    selected={selected === item.id}
-                    speaking={speaking === item.id}
-                    audioMessage={selected === item.id ? audioMessage : ""}
-                    motion={progress.motion}
-                    onSelect={() => void select(item)}
-                  />
-                ))}
+          >
+            {layout.guideVisible && (
+              <View
+                testID="color-guide"
+                style={[
+                  s.guide,
+                  { width: layout.guideWidth, height: layout.guideHeight },
+                ]}
+              >
+                <View
+                  pointerEvents="none"
+                  style={[
+                    s.mascotShadow,
+                    {
+                      width: "58%",
+                      height: responsiveConfig.shadow.mascotHeight,
+                    },
+                  ]}
+                />
+                <Image
+                  testID="color-guide-bear"
+                  source={require("../assets/little-colors/guide-bear-artist-v2.webp")}
+                  accessible
+                  accessibilityLabel="Bhalu the little artist is presenting the colours"
+                  resizeMode="contain"
+                  style={{ width: "100%", height: "100%" }}
+                />
               </View>
-            ),
-          )}
-        </View>
-      </View>
-      <View
-        testID="color-response"
-        accessibilityLiveRegion="polite"
-        accessibilityLabel={
-          audioMessage ||
-          (selectedItem
-            ? `${selectedItem.urdu}, ${selectedItem.roman}, ${selectedItem.english}`
-            : "Choose a colour")
-        }
-        style={s.hiddenStatus}
-      />
-    </View>
+            )}
+            <ScrollView
+              testID="color-card-grid"
+              accessibilityLabel={`Eight colour cards in ${layout.columns} columns and ${layout.rows} rows`}
+              style={{
+                width: layout.gridWidth,
+                height: layout.gridHeight,
+                flexShrink: 0,
+              }}
+              contentContainerStyle={{
+                gap: layout.gap,
+                paddingBottom: layout.gap,
+              }}
+              showsVerticalScrollIndicator={false}
+              bounces={false}
+            >
+              {Array.from({ length: layout.rows }, (_, rowIndex) => (
+                <View key={rowIndex} style={[s.row, { gap: layout.gap }]}>
+                  {littleColors
+                    .slice(
+                      rowIndex * layout.columns,
+                      (rowIndex + 1) * layout.columns,
+                    )
+                    .map((item) => (
+                      <ColourCard
+                        key={item.id}
+                        item={item}
+                        layout={layout}
+                        selected={selected === item.id}
+                        speaking={speaking === item.id}
+                        audioMessage={selected === item.id ? audioMessage : ""}
+                        motion={progress.motion}
+                        onSelect={() => void select(item)}
+                      />
+                    ))}
+                </View>
+              ))}
+            </ScrollView>
+          </View>
+          <View
+            testID="color-response"
+            accessibilityLiveRegion="polite"
+            accessibilityLabel={
+              audioMessage ||
+              (selectedItem
+                ? `${selectedItem.urdu}, ${selectedItem.roman}, ${selectedItem.english}`
+                : "Choose a colour")
+            }
+            style={[
+              s.hiddenStatus,
+              { width: layout.statusSize, height: layout.statusSize },
+            ]}
+          />
+        </>
+      )}
+    </ScreenStage>
   );
 }
 
 const s = StyleSheet.create({
-  root: {
+  scene: {
     flex: 1,
     minHeight: 0,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F7E3C8",
+    backgroundColor: "transparent",
+    direction: "ltr",
   },
-  scene: { flexDirection: "row", alignItems: "center" },
   guide: {
     alignItems: "center",
     justifyContent: "flex-end",
@@ -405,17 +381,17 @@ const s = StyleSheet.create({
   },
   mascotShadow: {
     position: "absolute",
-    borderRadius: 999,
+    bottom: 0,
+    borderRadius: responsiveConfig.radii.button,
     backgroundColor: "#79593A30",
-    transform: [{ scaleX: 1.18 }],
   },
-  row: { flexDirection: "row", alignItems: "center" },
+  row: { flexDirection: "row", alignItems: "center", direction: "ltr" },
   card: {
     shadowColor: "#80613E",
     shadowOpacity: 0.18,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 5 },
-    elevation: 4,
+    shadowRadius: responsiveConfig.shadow.cardRadius,
+    shadowOffset: { width: 0, height: responsiveConfig.shadow.cardOffset },
+    elevation: responsiveConfig.shadow.elevation,
   },
   art: {
     flex: 1,
@@ -427,9 +403,9 @@ const s = StyleSheet.create({
   objectImage: { width: "88%", height: "88%" },
   caption: {
     flexDirection: "row",
+    direction: "ltr",
     alignItems: "center",
-    gap: 3,
-    marginTop: 3,
+    marginTop: responsiveConfig.spacing.xs,
   },
   word: {
     flex: 1,
@@ -440,7 +416,7 @@ const s = StyleSheet.create({
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
-  speaker: { alignItems: "center", justifyContent: "center", borderRadius: 20 },
+  speaker: { alignItems: "center", justifyContent: "center" },
   status: {
     position: "absolute",
     bottom: 0,
@@ -451,12 +427,10 @@ const s = StyleSheet.create({
     writingDirection: "rtl",
     color: "#32563D",
     textAlign: "center",
-    padding: 2,
+    padding: responsiveConfig.spacing.xs,
   },
   hiddenStatus: {
     position: "absolute",
-    width: 1,
-    height: 1,
     overflow: "hidden",
   },
 });

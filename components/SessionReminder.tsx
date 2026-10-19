@@ -54,6 +54,8 @@ export default function SessionReminder() {
     <Modal
       visible={visible}
       transparent
+      statusBarTranslucent
+      navigationBarTranslucent
       animationType={progress.motion ? "fade" : "none"}
       onRequestClose={close}
     >

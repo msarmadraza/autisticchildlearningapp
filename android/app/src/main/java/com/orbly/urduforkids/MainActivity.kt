@@ -1,7 +1,12 @@
 package com.orbly.urduforkids
 
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
@@ -16,7 +21,34 @@ class MainActivity : ReactActivity() {
     // coloring the background, status bar, and navigation bar.
     // This is required for expo-splash-screen.
     setTheme(R.style.AppTheme);
+    enterImmersiveMode()
     super.onCreate(null)
+    enterImmersiveMode()
+  }
+
+  /** Shared by native lifecycle fallbacks and the app-root JavaScript request. */
+  fun enterImmersiveMode() {
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    WindowCompat.getInsetsController(window, window.decorView).apply {
+      // Edge swipes can temporarily reveal Android's Back/Home/Recent controls.
+      systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+      hide(WindowInsetsCompat.Type.systemBars())
+    }
+  }
+
+  override fun onResume() {
+    super.onResume()
+    window.decorView.post { enterImmersiveMode() }
+  }
+
+  override fun onWindowFocusChanged(hasFocus: Boolean) {
+    super.onWindowFocusChanged(hasFocus)
+    if (hasFocus) enterImmersiveMode()
+  }
+
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    window.decorView.post { enterImmersiveMode() }
   }
 
   /**

@@ -6,9 +6,12 @@ const {
   nextWordCue,
   spellingFocusSequence,
   wordAudioCue,
-  wordActivityLayout,
 } = require("../data/little-words.ts");
 const { categories } = require("../data/learning.ts");
+const {
+  getLayoutMetrics,
+  getWordStageLayout,
+} = require("../theme/responsive.ts");
 const glyphs = require("../assets/little-letters/glyphs.json");
 
 test("word boxes reconstruct each complete Urdu word and use available teaching glyphs", () => {
@@ -21,6 +24,14 @@ test("word boxes reconstruct each complete Urdu word and use available teaching 
     littleWords.length,
   );
   assert.equal(littleWords.length, 12);
+  assert.equal(
+    littleWords.every(
+      (word) =>
+        word.picture.startsWith("letter-art:") ||
+        word.picture.startsWith("learning-3d:"),
+    ),
+    true,
+  );
   for (const word of littleWords) {
     assert.equal(
       word.letters.map((letter) => letter.letter).join(""),
@@ -31,14 +42,17 @@ test("word boxes reconstruct each complete Urdu word and use available teaching 
   }
   assert.deepEqual(
     littleWords[0].letters.map((letter) => letter.letter),
-    ["ا", "ن", "ڈ", "ا"],
+    ["ا", "ن", "گ", "و", "ر"],
   );
   assert.deepEqual(wordAudioCue(littleWords[0], "spelling").letterIds, [
     "alif",
     "noon",
-    "ddaal",
-    "alif",
+    "gaaf",
+    "wao",
+    "ray",
   ]);
+  assert.equal(littleWords[0].id, "angoor");
+  assert.equal(littleWords[1].id, "anda");
 });
 
 test("spelling focus advances through every letter once in spoken order", () => {
@@ -60,63 +74,45 @@ test("word cues start with the whole word and alternate with spelling", () => {
     "spelling",
   ]);
   assert.deepEqual(wordAudioCue(littleWords[0], "word"), {
-    lessonId: "anda",
+    lessonId: "angoor",
     kind: "word",
-    letterIds: ["alif", "noon", "ddaal", "alif"],
+    letterIds: ["alif", "noon", "gaaf", "wao", "ray"],
   });
 });
 
-test("word header, separate letter panel and navigation fit landscape screens", () => {
+test("all curriculum words use the shared stage and preserve generous Urdu line boxes", () => {
   for (const [width, height] of [
-    [320, 240],
-    [480, 280],
-    [568, 320],
+    [360, 640],
     [640, 360],
     [844, 390],
-    [932, 430],
-    [1024, 600],
     [1024, 768],
-    [1180, 820],
     [1600, 900],
-    [1920, 1080],
   ]) {
     for (const word of littleWords) {
-      const layout = wordActivityLayout(width, height, word.letters.length);
-      const label = `${word.id} ${width}x${height}`;
-      assert.ok(layout.contentWidth + layout.edge * 2 <= width, label);
-      assert.ok(layout.sceneHeight + layout.edge * 2 <= height + 0.001, label);
-      assert.ok(layout.pictureSize > 0 && layout.wordSize > 0, label);
-      assert.ok(layout.pictureSize <= layout.topHeight, label);
-      assert.ok(layout.wordHeight <= layout.topHeight + 0.001, label);
-      assert.ok(
-        layout.boardHeight +
-          layout.letterPanelHeight +
-          layout.controlHeight +
-          layout.gap * 2 <=
-          layout.sceneHeight + 0.001,
+      const layout = getWordStageLayout(
+        getLayoutMetrics(width, height),
+        word.letters.length,
+      );
+      const label = word.id + " " + width + "x" + height;
+      assert.ok(layout.wordSize > 0, label);
+      assert.ok(layout.wordLineHeight >= layout.wordSize * 1.703, label);
+      assert.ok(layout.pictureSize <= layout.pictureWidth, label);
+      assert.equal(
+        layout.tile.rowCounts.reduce((sum, count) => sum + count, 0),
+        word.letters.length,
         label,
       );
       assert.ok(
-        layout.tileSize + layout.letterPadding * 2 <=
-          layout.letterPanelHeight + 0.001,
+        layout.tile.rowWidth <=
+          layout.boardWidth -
+            layout.letterPadding * 2 -
+            layout.borderWidth * 2 +
+            0.001,
         label,
       );
+      assert.ok(layout.buttonHeight * layout.stage.scale >= 48 - 0.001, label);
       assert.ok(
-        word.letters.length * layout.tileSize +
-          (word.letters.length - 1) * layout.tileGap <=
-          layout.letterInnerWidth + 0.001,
-        label,
-      );
-      assert.ok(layout.controlHeight >= 48, label);
-      assert.ok(
-        layout.controlHeight +
-          layout.navigationButtonWidth * 2 +
-          layout.gap * 2 <=
-          layout.boardWidth,
-        label,
-      );
-      assert.ok(
-        layout.boardLeft + layout.boardWidth <= layout.contentWidth + 0.001,
+        layout.compositionHeight <= layout.stage.reference.height + 0.001,
         label,
       );
     }

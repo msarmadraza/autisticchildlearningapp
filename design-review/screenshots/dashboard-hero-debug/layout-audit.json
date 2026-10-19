@@ -1,0 +1,368 @@
+[
+  {
+    "device": {
+      "name": "iphone-15",
+      "width": 393,
+      "height": 852
+    },
+    "innerWidth": 393,
+    "innerHeight": 852,
+    "scrollWidth": 393,
+    "horizontalOverflow": 0,
+    "images": [
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fgraphics/urdu-wordmark.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 20,
+          "top": 18.5,
+          "width": 94,
+          "height": 38
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fmascots/hello-backpack.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 327.109375,
+          "top": 15.296875,
+          "width": 37.796875,
+          "height": 37.796875
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Fdashboard/adventure-garden-background.jpg",
+        "naturalWidth": 1774,
+        "naturalHeight": 887,
+        "rect": {
+          "left": 20,
+          "top": 92,
+          "width": 353,
+          "height": 887
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fmascots/hello-backpack.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 227.8125,
+          "top": 152.8125,
+          "width": 141.1875,
+          "height": 141.1875
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fgraphics/learn-tile.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 35,
+          "top": 421,
+          "width": 48,
+          "height": 48
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fmascots/learn-reading.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 225,
+          "top": 406,
+          "width": 94,
+          "height": 94
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fgraphics/trace-pencil.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 35,
+          "top": 553,
+          "width": 48,
+          "height": 48
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fmascots/trace-pencil.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 225,
+          "top": 538,
+          "width": 94,
+          "height": 94
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fgraphics/games-controller.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 35,
+          "top": 685,
+          "width": 48,
+          "height": 48
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fmascots/games-goggles.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 225,
+          "top": 670,
+          "width": 94,
+          "height": 94
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fgraphics/stories-book.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 35,
+          "top": 817,
+          "width": 48,
+          "height": 48
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fmascots/stories-book.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 225,
+          "top": 802,
+          "width": 94,
+          "height": 94
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      }
+    ],
+    "overlaps": [],
+    "outOfBounds": []
+  },
+  {
+    "device": {
+      "name": "pixel-8",
+      "width": 412,
+      "height": 915
+    },
+    "innerWidth": 412,
+    "innerHeight": 915,
+    "scrollWidth": 412,
+    "horizontalOverflow": 0,
+    "images": [
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fgraphics/urdu-wordmark.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 20,
+          "top": 18.5,
+          "width": 94,
+          "height": 38
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fmascots/hello-backpack.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 346.109375,
+          "top": 15.296875,
+          "width": 37.796875,
+          "height": 37.796875
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Fdashboard/adventure-garden-background.jpg",
+        "naturalWidth": 1774,
+        "naturalHeight": 887,
+        "rect": {
+          "left": 20,
+          "top": 92,
+          "width": 372,
+          "height": 887
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fmascots/hello-backpack.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 239.203125,
+          "top": 159.203125,
+          "width": 148.796875,
+          "height": 148.796875
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fgraphics/learn-tile.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 35,
+          "top": 436.5,
+          "width": 48,
+          "height": 48
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fmascots/learn-reading.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 231,
+          "top": 411,
+          "width": 106,
+          "height": 106
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fgraphics/trace-pencil.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 35,
+          "top": 571.5,
+          "width": 48,
+          "height": 48
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fmascots/trace-pencil.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 231,
+          "top": 546,
+          "width": 106,
+          "height": 106
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fgraphics/games-controller.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 35,
+          "top": 706.5,
+          "width": 48,
+          "height": 48
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fmascots/games-goggles.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 231,
+          "top": 681,
+          "width": 106,
+          "height": 106
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fgraphics/stories-book.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 35,
+          "top": 841.5,
+          "width": 48,
+          "height": 48
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      },
+      {
+        "alt": "",
+        "src": "http://127.0.0.1:8081/assets/?unstable_path=.%2Fassets%2Freview-v2%2Fmascots/stories-book.png",
+        "naturalWidth": 1254,
+        "naturalHeight": 1254,
+        "rect": {
+          "left": 231,
+          "top": 816,
+          "width": 106,
+          "height": 106
+        },
+        "objectFit": "fill",
+        "objectPosition": "50% 50%"
+      }
+    ],
+    "overlaps": [],
+    "outOfBounds": []
+  }
+]

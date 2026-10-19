@@ -1,0 +1,76 @@
+{
+  "category": "game-balloon-pop",
+  "group": "balloon-pop",
+  "id": "sheen-object",
+  "romanText": "Sheen se Sher.",
+  "synthesisText": "شِین سے شَیر۔",
+  "alignment": {
+    "characters": [
+      "ش",
+      "ِ",
+      "ی",
+      "ن",
+      " ",
+      "س",
+      "ے",
+      " ",
+      "ش",
+      "َ",
+      "ی",
+      "ر",
+      "۔"
+    ],
+    "character_start_times_seconds": [
+      0.12000000000000455,
+      0.2771428571428629,
+      0.30857142857142605,
+      0.5600000000000023,
+      0.7485714285714238,
+      0.8428571428571416,
+      0.9371428571428595,
+      1,
+      1.0628571428571547,
+      1.1257142857142952,
+      1.220000000000013,
+      1.3142857142857167,
+      1.565714285714293
+    ],
+    "character_end_times_seconds": [
+      0.2771428571428629,
+      0.30857142857142605,
+      0.5600000000000023,
+      0.7485714285714238,
+      0.8428571428571416,
+      0.9371428571428595,
+      1,
+      1.0628571428571547,
+      1.1257142857142952,
+      1.220000000000013,
+      1.3142857142857167,
+      1.565714285714293,
+      1.6599999999999966
+    ]
+  },
+  "alignmentNote": "Approximate character timing scaled between measured paragraph speech boundaries. Audio is unchanged; cutting uses quiet gaps.",
+  "durationMs": 1840,
+  "generation": {
+    "method": "introduction-first continuous recording, split at quiet gaps",
+    "voice": {
+      "id": "MF4J4IDTRo0AxOO4dpFR",
+      "name": "Devi - Encouraging and Motivating",
+      "gender": "female"
+    },
+    "settings": {
+      "model_id": "eleven_v3",
+      "language_code": "ur",
+      "seed": 9272026,
+      "voice_settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "speed": 0.9
+      }
+    },
+    "masterStart": 72.16,
+    "masterEnd": 74
+  }
+}

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Guided Learning Hub reference</title>
+    <style>
+      @font-face {
+        font-family: NunitoLocal;
+        src: url("/assets/review-v2/references/Nunito-ExtraBold.ttf");
+        font-weight: 800;
+      }
+      :root {
+        color-scheme: light;
+        --ink: #121b46;
+        --muted: #48557f;
+        --purple: #7026e9;
+        --line: #e1d9f4;
+        font-family: NunitoLocal, system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #f5f2fb; color: var(--ink); }
+      .phone {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        margin: 0 auto;
+        overflow: hidden;
+        background: linear-gradient(160deg, #fbf8ff 0%, #f2faff 56%, #fff9ec 100%);
+      }
+      .topbar {
+        height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 20px;
+        background: #fffdf9;
+        border-bottom: 1px solid #ebe6f3;
+      }
+      .wordmark { width: 54px; height: 35px; object-fit: contain; }
+      .top-actions { display: flex; align-items: center; gap: 9px; }
+      .top-action {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border: 1px solid #e4e6e1;
+        border-radius: 15px;
+        background: white;
+        color: #668176;
+        font-size: 20px;
+      }
+      .avatar {
+        width: 48px;
+        height: 48px;
+        border: 4px solid var(--purple);
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #fff4c7;
+        font-size: 23px;
+        position: relative;
+      }
+      .level {
+        position: absolute;
+        top: 47px;
+        white-space: nowrap;
+        color: var(--purple);
+        font-size: 9px;
+        letter-spacing: .8px;
+      }
+      .content {
+        height: calc(100% - 144px);
+        overflow: hidden;
+        padding: 18px 20px 28px;
+      }
+      .heading { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+      .eyebrow { color: var(--purple); font-size: 11px; letter-spacing: 1.2px; }
+      h1 { margin: 2px 0 0; color: var(--purple); font-size: 30px; line-height: 36px; }
+      .hello { margin-top: 1px; color: var(--muted); font-size: 13px; }
+      .bear { font-size: 48px; transform: rotate(4deg); }
+      .section-heading { display: flex; align-items: end; justify-content: space-between; margin-top: 16px; }
+      .section-heading h2 { margin: 0; font-size: 20px; }
+      .section-heading span { color: var(--muted); font-size: 11px; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+      .lesson {
+        position: relative;
+        min-height: 178px;
+        overflow: hidden;
+        border: 1px solid rgba(60, 57, 105, .12);
+        border-radius: 21px;
+        padding: 10px 10px 12px;
+        text-align: center;
+        box-shadow: 0 5px 13px rgba(54, 50, 94, .09);
+      }
+      .lesson.purple { background: #eee8ff; }
+      .lesson.blue { background: #dff3ff; }
+      .lesson.green { background: #eaf3d9; }
+      .lesson.gold { background: #fff0d1; }
+      .lesson img { width: 100%; height: 103px; object-fit: contain; }
+      .lesson-title { margin-top: -2px; font-size: 14px; line-height: 18px; }
+      .lesson-urdu { color: #5d37a5; font-size: 18px; line-height: 27px; }
+      .bottomnav {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 68px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        padding: 5px 8px;
+        gap: 5px;
+        background: white;
+        border-top: 1px solid #e9e8e3;
+      }
+      .navitem { display: grid; place-items: center; align-content: center; gap: 2px; color: #667a6c; font-size: 10px; border-radius: 17px; }
+      .navitem b { font-size: 20px; line-height: 23px; }
+      .navitem.active { color: var(--purple); background: #f3edff; }
+    </style>
+  </head>
+  <body>
+    <main class="phone" aria-label="Guided Learning Hub reference mockup">
+      <header class="topbar">
+        <img class="wordmark" src="/assets/review-v2/graphics/urdu-wordmark.png" alt="Urdu" />
+        <div class="top-actions">
+          <div class="top-action" aria-label="Parent corner">♢</div>
+          <div class="top-action" aria-label="Sound">♫</div>
+          <div class="avatar" aria-label="Level 1">🐻<span class="level">LEVEL 1</span></div>
+        </div>
+      </header>
+      <section class="content">
+        <div class="heading">
+          <div>
+            <div class="eyebrow">LEARNING HUB</div>
+            <h1>Discover</h1>
+            <div class="hello">Let’s learn, Little Explorer!</div>
+          </div>
+          <div class="bear" aria-hidden="true">🐻</div>
+        </div>
+        <div class="section-heading">
+          <h2>Choose a lesson</h2>
+          <span>8 friendly worlds</span>
+        </div>
+        <div class="grid">
+          <article class="lesson purple">
+            <img src="/assets/review-v2/categories/alphabets-easel.png" alt="" />
+            <div class="lesson-title">Little letters</div>
+            <div class="lesson-urdu" lang="ur" dir="rtl">حروف</div>
+          </article>
+          <article class="lesson blue">
+            <img src="/assets/review-v2/categories/numbers-board.png" alt="" />
+            <div class="lesson-title">Count with me</div>
+            <div class="lesson-urdu" lang="ur" dir="rtl">گنتی</div>
+          </article>
+          <article class="lesson green">
+            <img src="/assets/review-v2/categories/words-apple.png" alt="" />
+            <div class="lesson-title">Little words</div>
+            <div class="lesson-urdu" lang="ur" dir="rtl">الفاظ</div>
+          </article>
+          <article class="lesson gold">
+            <img src="/assets/review-v2/categories/colors-palette.png" alt="" />
+            <div class="lesson-title">Rainbow room</div>
+            <div class="lesson-urdu" lang="ur" dir="rtl">رنگ</div>
+          </article>
+        </div>
+      </section>
+      <nav class="bottomnav" aria-label="Main navigation">
+        <div class="navitem"><b>⌂</b><span>My world</span></div>
+        <div class="navitem active"><b>◒</b><span>Discover</span></div>
+        <div class="navitem"><b>♣</b><span>Play time</span></div>
+        <div class="navitem"><b>✿</b><span>My garden</span></div>
+      </nav>
+    </main>
+  </body>
+</html>

@@ -2,29 +2,25 @@ import React, { useEffect, useRef, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import {
   Screen,
-  ScreenHeader,
   TextLabel,
   Tap,
   Button,
   Icon,
-  Mascot,
   SpeechBubble,
-  ProgressBar,
 } from "../components/ui";
 import { useApp } from "../context/AppContext";
-import { matchRounds } from "../data/learning";
+import { matchRounds, memoryDeck, memoryFriends } from "../data/learning";
+import { gameAudioSources } from "../data/game-audio-sources";
 import Picture from "../components/Picture";
+import useRecordedGameAudio from "../components/useRecordedGameAudio";
+import GameHeader from "../components/GameHeader";
+import { appAudio } from "../audio/app-audio";
 
-const friends = [
-  { picture: "🐰", urdu: "خرگوش" },
-  { picture: "🐱", urdu: "بلی" },
-  { picture: "🐦", urdu: "چڑیا" },
-];
-const deck = [0, 2, 1, 2, 0, 1];
 export default function GameScreen() {
-  const { route, complete } = useApp();
-  const { width } = useWindowDimensions();
-  const contentWidth = Math.min(
+  const { route, complete, progress, back, updateProgress } = useApp();
+  const { width, height } = useWindowDimensions();
+  const [measuredWidth, setMeasuredWidth] = useState(0);
+  const contentWidth = measuredWidth || Math.min(
     650,
     width - (width >= 900 ? 235 : 0) - (width < 500 ? 40 : 64),
   );
@@ -36,8 +32,12 @@ export default function GameScreen() {
   const [open, setOpen] = useState<number[]>([]);
   const [matched, setMatched] = useState<number[]>([]);
   const [peek, setPeek] = useState(false);
+  const item = matchRounds[round];
   const turnTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { play: playAudio, stop: stopAudio } = useRecordedGameAudio(
+    progress.sound,
+  );
   useEffect(
     () => () => {
       if (turnTimer.current) clearTimeout(turnTimer.current);
@@ -46,6 +46,7 @@ export default function GameScreen() {
     [],
   );
   useEffect(() => {
+    stopAudio();
     if (turnTimer.current) clearTimeout(turnTimer.current);
     if (peekTimer.current) clearTimeout(peekTimer.current);
     setRound(0);
@@ -53,15 +54,36 @@ export default function GameScreen() {
     setOpen([]);
     setMatched([]);
     setPeek(false);
-  }, [memory]);
+  }, [memory, stopAudio]);
+  useEffect(() => {
+    if (memory) {
+      playAudio(gameAudioSources.peekabooPairs.directions);
+      return;
+    }
+    const key = matchRounds[
+      round
+    ].roman.toLowerCase() as keyof typeof gameAudioSources.picturePals.rounds;
+    playAudio(gameAudioSources.picturePals.rounds[key]);
+  }, [memory, playAudio, round]);
   const flip = (n: number) => {
     if (peek || open.length === 2 || matched.includes(n) || open.includes(n))
       return;
     const next = [...open, n];
+    appAudio.play("memory-flip");
     setOpen(next);
+    const friend = memoryFriends[memoryDeck[n]];
     if (next.length === 2) {
-      const same = deck[next[0]] === deck[next[1]];
+      const same = memoryDeck[next[0]] === memoryDeck[next[1]];
+      const finalPair = same && matched.length + 2 === memoryDeck.length;
+      appAudio.play(same ? finalPair ? "lesson-complete" : "answer-correct" : "try-again");
       setFeedback(same ? "yes" : "try");
+      playAudio(
+        finalPair
+          ? gameAudioSources.peekabooPairs.complete
+          : same
+            ? gameAudioSources.common.correct
+            : gameAudioSources.common.tryAgain,
+      );
       turnTimer.current = setTimeout(
         () => {
           if (same) setMatched((old) => [...old, ...next]);
@@ -70,48 +92,91 @@ export default function GameScreen() {
         },
         same ? 550 : 1200,
       );
+    } else {
+      playAudio(
+        gameAudioSources.peekabooPairs.words[
+          friend.id as keyof typeof gameAudioSources.peekabooPairs.words
+        ],
+      );
     }
   };
   const givePeek = () => {
     if (open.length === 2 || peek) return;
+    appAudio.play("hint-reveal");
+    if (!progress.sound) updateProgress({ sound: true });
     setPeek(true);
+    playAudio(gameAudioSources.peekabooPairs.peek);
     peekTimer.current = setTimeout(() => setPeek(false), 1800);
   };
-  const item = matchRounds[round];
+  const choosePicture = (option: string) => {
+    const correct = option === item.answer;
+    appAudio.play(correct ? "answer-correct" : "try-again");
+    setFeedback(correct ? "yes" : "try");
+    playAudio(
+      correct
+        ? round === matchRounds.length - 1
+          ? gameAudioSources.picturePals.complete
+          : gameAudioSources.common.correct
+        : gameAudioSources.common.tryAgain,
+    );
+  };
   const finished = memory
-    ? matched.length === deck.length
+    ? matched.length === memoryDeck.length
     : round === matchRounds.length - 1 && feedback === "yes";
+  const finishGame = () => {
+    stopAudio();
+    complete(
+      memory ? "game-memory" : "game-match",
+      memory ? "Peekaboo pairs" : "Picture pals",
+      memory ? 5 : 4,
+    );
+  };
   return (
     <Screen background={memory ? "#FBF9FF" : "#FFFDFA"}>
-      <View style={{ width: "100%", maxWidth: 650, alignSelf: "center" }}>
-        <View style={{ marginBottom: 22 }}>
-          <ScreenHeader
-            title={memory ? "Peekaboo pairs" : "Picture pals"}
-            subtitle={
-              memory
-                ? "Little friends are hiding here"
-                : "Find a matching little friend"
+      <View
+        testID={memory ? "peekaboo-pairs-game" : "picture-pals-game"}
+        style={{ width: "100%", maxWidth: 650, alignSelf: "center" }}
+        onLayout={(event) => {
+          const nextWidth = event.nativeEvent.layout.width;
+          if (nextWidth > 0) setMeasuredWidth(nextWidth);
+        }}
+      >
+        <GameHeader
+          testID={memory ? "peekaboo-pairs-header" : "picture-pals-header"}
+          progressTestID={memory ? "peekaboo-pairs-progress" : "picture-pals-progress"}
+          exitTestID={memory ? "peekaboo-pairs-back" : "picture-pals-back"}
+          soundTestID={memory ? "peekaboo-pairs-sound" : "picture-pals-sound"}
+          hintTestID={memory ? "memory-peek" : "picture-pals-hint"}
+          width={contentWidth}
+          height={height}
+          total={memory ? memoryDeck.length / 2 : matchRounds.length}
+          completed={memory ? matched.length / 2 : round + (feedback === "yes" ? 1 : 0)}
+          onExit={() => {
+            stopAudio();
+            back();
+          }}
+          soundEnabled={progress.sound}
+          onSound={() => {
+            if (!progress.sound) updateProgress({ sound: true });
+            if (memory) {
+              playAudio(gameAudioSources.peekabooPairs.directions);
+            } else {
+              const key = item.roman.toLowerCase() as keyof typeof gameAudioSources.picturePals.rounds;
+              playAudio(gameAudioSources.picturePals.rounds[key]);
             }
-          />
-        </View>
-        <View style={s.progress}>
-          <Icon name="star" size={20} color="#EABC53" />
-          <View style={{ flex: 1 }}>
-            <ProgressBar
-              value={
-                memory
-                  ? matched.length / deck.length
-                  : (round + (feedback === "yes" ? 1 : 0)) / matchRounds.length
-              }
-              color={memory ? "#A18CCB" : "#67B796"}
-            />
-          </View>
-          <TextLabel size={13} weight="extra" color="#849892">
-            {memory
-              ? `${matched.length / 2} / 3`
-              : `${round + (feedback === "yes" ? 1 : 0)} / 4`}
-          </TextLabel>
-        </View>
+          }}
+          onHint={memory ? givePeek : () => {
+            if (!progress.sound) updateProgress({ sound: true });
+            const key = item.roman.toLowerCase() as keyof typeof gameAudioSources.picturePals.rounds;
+            playAudio(gameAudioSources.picturePals.rounds[key]);
+          }}
+          hintDisabled={finished || (memory && (peek || open.length === 2))}
+          hintActive={memory && peek}
+          hintLabel={memory ? "Peek at all the friends" : "Hear the picture clue"}
+          soundLabel={memory
+            ? progress.sound ? "Hear how to find a pair" : "Enable sound and hear how to find a pair"
+            : progress.sound ? "Listen to this word" : "Enable sound and listen to this word"}
+        />
         {memory ? (
           <>
             <View style={s.instructions}>
@@ -121,15 +186,18 @@ export default function GameScreen() {
               </TextLabel>
             </View>
             <View style={s.memoryGrid}>
-              {deck.map((friend, n) => {
+              {memoryDeck.map((friendIndex, n) => {
+                const friend = memoryFriends[friendIndex];
                 const show = peek || open.includes(n) || matched.includes(n);
                 const done = matched.includes(n);
                 return (
                   <Tap
                     key={n}
+                    testID={`memory-card-${n}`}
+                    sound={null}
                     label={
                       show
-                        ? `${friends[friend].picture} ${friends[friend].urdu}`
+                        ? `${friend.picture} ${friend.urdu}`
                         : `Hidden friend ${n + 1}`
                     }
                     onPress={() => flip(n)}
@@ -144,12 +212,9 @@ export default function GameScreen() {
                   >
                     {show ? (
                       <>
-                        <Picture
-                          value={friends[friend].picture}
-                          size={tileSize}
-                        />
+                        <Picture value={friend.picture} size={tileSize} />
                         <TextLabel urdu size={19} color="#657A71">
-                          {friends[friend].urdu}
+                          {friend.urdu}
                         </TextLabel>
                         {done && (
                           <View style={s.cornerCheck}>
@@ -175,17 +240,6 @@ export default function GameScreen() {
                 );
               })}
             </View>
-            <Tap
-              label="Peek at all the friends"
-              onPress={givePeek}
-              disabled={peek || open.length === 2}
-              style={s.hint}
-            >
-              <Icon name="eye-outline" size={22} color="#9476B9" />
-              <TextLabel size={14} weight="bold" color="#9476B9">
-                {peek ? "Hello, little friends!" : "A little peek"}
-              </TextLabel>
-            </Tap>
           </>
         ) : (
           <>
@@ -210,11 +264,11 @@ export default function GameScreen() {
               {item.options.map((option, n) => (
                 <Tap
                   key={`${round}-${n}`}
+                  testID={`picture-choice-${n}`}
+                  sound="memory-flip"
                   label={`Choose ${option}`}
                   disabled={feedback === "yes"}
-                  onPress={() =>
-                    setFeedback(option === item.answer ? "yes" : "try")
-                  }
+                  onPress={() => choosePicture(option)}
                   style={[
                     s.choice,
                     feedback === "yes" &&
@@ -262,13 +316,7 @@ export default function GameScreen() {
             title="My happy star!"
             icon="star"
             color="#E6AE42"
-            onPress={() =>
-              complete(
-                memory ? "game-memory" : "game-match",
-                memory ? "Peekaboo pairs" : "Picture pals",
-                memory ? 5 : 4,
-              )
-            }
+            onPress={finishGame}
           />
         ) : !memory && feedback === "yes" ? (
           <Button
@@ -293,12 +341,6 @@ export default function GameScreen() {
   );
 }
 const s = StyleSheet.create({
-  progress: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 11,
-    marginBottom: 20,
-  },
   instructions: {
     flexDirection: "row",
     alignItems: "center",
@@ -366,16 +408,6 @@ const s = StyleSheet.create({
   },
   cardStars: { position: "absolute", top: 9, right: 9 },
   cornerCheck: { position: "absolute", right: 4, bottom: 5 },
-  hint: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 8,
-    paddingVertical: 18,
-    marginTop: 8,
-    backgroundColor: "#F0EBF7",
-    borderRadius: 20,
-  },
   bottomNote: {
     flexDirection: "row",
     alignItems: "center",

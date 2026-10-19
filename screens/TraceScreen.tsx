@@ -1,6 +1,13 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   AppState,
+  BackHandler,
   Image,
   PanResponder,
   Platform,
@@ -13,8 +20,19 @@ import * as Haptics from "expo-haptics";
 import { TextLabel, Tap, Icon } from "../components/ui";
 import { useApp } from "../context/AppContext";
 import { tracingLetters } from "../data/tracing-letters";
-import { ActivityButton, useActivitySize } from "../components/ActivityStage";
-import { activitySizes } from "../data/activity-layout";
+import {
+  ActivityButton,
+  useActivitySize,
+  useFullBleedActivityBackground,
+} from "../components/ActivityStage";
+import { tracingLayout } from "../data/tracing-layout";
+import {
+  createTracingAccuracy,
+  scoreTracingInput,
+  tracingResult,
+} from "../data/tracing-score";
+import type { TracingResult } from "../data/tracing-score";
+import { gameAudioSources } from "../data/game-audio-sources";
 import { tracingFills, tracingSilhouettes } from "../data/tracing-fill";
 import { TracingInk } from "../components/TracingInk";
 import {
@@ -27,6 +45,12 @@ import {
 import type { Point, TraceState, TraceStep } from "../data/tracing-engine";
 import { finishActivity } from "../data/progress";
 import { tracingGuideArrows } from "../data/tracing-guidance";
+import {
+  tracingCoachAudioSources,
+  tracingLetterAudioSources,
+} from "../data/tracing-audio-sources";
+import { useRecordedLessonAudio } from "../components/useRecordedLessonAudio";
+import { appAudio } from "../audio/app-audio";
 
 const crayons = [
   { name: "purple", color: "#8B67BE" },
@@ -88,23 +112,75 @@ export default function TraceScreen() {
   const [clock, setClock] = useState(0);
   const [foreground, setForeground] = useState(true);
   const [earned, setEarned] = useState(0);
+  const accuracyRef = useRef(createTracingAccuracy());
+  const [result, setResult] = useState<TracingResult | null>(null);
+  const [audioCue, setAudioCue] = useState<{
+    source: number;
+    token: number;
+  } | null>(null);
+  const audioToken = useRef(0);
+  const retryPromptedStep = useRef(-1);
+  const pencilTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stopPencil = useCallback(() => {
+    if (pencilTimer.current) clearTimeout(pencilTimer.current);
+    pencilTimer.current = null;
+    appAudio.stop("pencil-loop");
+  }, []);
+  useEffect(() => stopPencil, [stopPencil]);
+  const playAudio = useCallback((source: number) => {
+    stopPencil();
+    audioToken.current += 1;
+    setAudioCue({ source, token: audioToken.current });
+  }, [stopPencil]);
+  const { stop: stopAudio } = useRecordedLessonAudio(
+    audioCue?.source ?? null,
+    progress.sound,
+    true,
+    audioCue?.token ?? 0,
+  );
   const { width, height } = useActivitySize();
-  const sizes = activitySizes(width, height);
-  const coachHeight = Math.min(470, Math.max(180, height * 0.82));
-  const coachWidth = coachHeight * (2 / 3);
-  const swatchSize = sizes.compact ? 26 : 36;
-  const swatchGap = sizes.compact ? 5 : 7;
-  const palettePadding = sizes.compact ? 6 : 8;
-  const paletteHeight =
-    crayons.length * swatchSize +
-    (crayons.length - 1) * swatchGap +
-    palettePadding * 2;
+  const fullBleedBackground = useFullBleedActivityBackground();
+  const sizes = tracingLayout(width, height);
+  const {
+    coachLeft,
+    coachHeight,
+    coachWidth,
+    swatchSize,
+    swatchGap,
+    palettePadding,
+  } = sizes;
   const canvasWidth = useRef(320);
   const progressRef = useRef(progress);
   progressRef.current = progress;
   const letter = tracingLetters[index];
   const done = isComplete(letter, trace);
+  useEffect(() => {
+    if (!result) return;
+    const timers = Array.from({ length: result.stars }, (_, i) =>
+      setTimeout(() => appAudio.play("star-collect"), 1200 + i * 430));
+    return () => timers.forEach(clearTimeout);
+  }, [result]);
   const current = letter.steps[trace.step];
+
+  const closeLibrary = useCallback(() => {
+    appAudio.play("panel-close");
+    setLibrary(false);
+    playAudio(tracingLetterAudioSources[letter.id]);
+  }, [letter.id, playAudio]);
+
+  useEffect(() => {
+    if (!library || Platform.OS !== "android") return;
+    const listener = BackHandler.addEventListener("hardwareBackPress", () => {
+      closeLibrary();
+      return true;
+    });
+    return () => listener.remove();
+  }, [library, closeLibrary]);
+
+  useEffect(() => {
+    retryPromptedStep.current = -1;
+    playAudio(tracingLetterAudioSources[letter.id]);
+  }, [letter.id, playAudio]);
 
   useEffect(() => {
     const listener = AppState.addEventListener("change", (state) => {
@@ -136,38 +212,90 @@ export default function TraceScreen() {
     setTrace(state);
   };
   const reset = () => {
+    stopPencil();
     commit(createTraceState());
     setDemo(false);
     setStaticStep(0);
     setClock(0);
     setEarned(0);
+    accuracyRef.current = createTracingAccuracy();
+    setResult(null);
+    retryPromptedStep.current = -1;
   };
   const choose = (n: number) => {
     if (n < 0 || n >= tracingLetters.length) return;
+    appAudio.play("card-select");
     setIndex(n);
     reset();
     setLibrary(false);
+    if (n === index) playAudio(tracingLetterAudioSources[letter.id]);
   };
   const inputRef = useRef<
     (action: "start" | "move" | "end", point?: Point) => void
   >(() => {});
   inputRef.current = (action, point) => {
-    if (demo || library || !foreground) return;
+    if (demo || library || result || !foreground) return;
     const before = traceRef.current;
     const next = traceInput(letter, before, action, point);
+    if (action === "end" || next.step !== before.step || !next.engaged) stopPencil();
+    else if (action === "move" && next.travel > before.travel) {
+      appAudio.play("pencil-loop");
+      if (pencilTimer.current) clearTimeout(pencilTimer.current);
+      pencilTimer.current = setTimeout(stopPencil, 160);
+    }
+    accuracyRef.current = scoreTracingInput(
+      letter,
+      accuracyRef.current,
+      before,
+      next,
+      action,
+      point,
+    );
     commit(next);
+    if (
+      action === "end" &&
+      (before.feedback === "start" || before.feedback === "resume") &&
+      retryPromptedStep.current !== before.step
+    ) {
+      retryPromptedStep.current = before.step;
+      appAudio.play("try-again");
+      playAudio(tracingCoachAudioSources["try-again"]);
+    }
     if (next.step !== before.step) {
+      retryPromptedStep.current = -1;
       setClock(0);
       if (Platform.OS !== "web")
         Haptics.notificationAsync(
           Haptics.NotificationFeedbackType.Success,
         ).catch(() => {});
       if (isComplete(letter, next)) {
+        appAudio.play("lesson-complete");
         const old = progressRef.current;
-        const saved = finishActivity(old, `trace-${letter.id}`, 3);
-        setEarned(saved.stars - old.stars);
+        const completedResult = tracingResult(
+          letter,
+          next,
+          accuracyRef.current,
+        );
+        setResult(completedResult);
+        const saved = finishActivity(
+          old,
+          `trace-${letter.id}`,
+          completedResult.stars,
+        );
+        const reward = saved.stars - old.stars;
+        setEarned(reward);
         progressRef.current = saved;
         updateProgress(saved);
+        playAudio(
+          reward === 3
+            ? tracingCoachAudioSources["complete-new"]
+            : reward === 0
+              ? tracingCoachAudioSources["complete-again"]
+              : gameAudioSources.common.letterComplete,
+        );
+      } else {
+        appAudio.play("trace-step");
+        playAudio(tracingCoachAudioSources["step-done"]);
       }
     }
   };
@@ -223,12 +351,14 @@ export default function TraceScreen() {
       : 0;
   const travel = demo ? demoTravel : trace.travel;
   const start = shownStep ? pointAt(shownStep, demo ? 0 : travel) : null;
+  const followingGuide =
+    demo || (trace.engaged && trace.feedback === "tracing");
   const guideArrows =
     shownStep?.kind === "stroke"
       ? tracingGuideArrows({
           stepLength: shownStep.length,
           travel,
-          following: trace.engaged || demo,
+          following: followingGuide,
           motion: progress.motion,
           clock,
         })
@@ -256,30 +386,67 @@ export default function TraceScreen() {
             : current.hint;
 
   const watch = () => {
+    appAudio.play("hint-reveal");
     inputRef.current("end");
-    setDemo(!demo);
+    const watching = !demo;
+    setDemo(watching);
     setStaticStep(0);
     setClock(0);
+    playAudio(
+      watching
+        ? tracingCoachAudioSources.watch
+        : tracingLetterAudioSources[letter.id],
+    );
+  };
+  const nextLetter = () => {
+    appAudio.play("navigate-next");
+    if (index < tracingLetters.length - 1) choose(index + 1);
+    else {
+      reset();
+      stopAudio();
+      setLibrary(true);
+    }
+  };
+  const redo = () => {
+    appAudio.play("erase-reset");
+    reset();
+    playAudio(tracingLetterAudioSources[letter.id]);
   };
   return (
     <View style={s.root}>
-      <Image
-        source={require("../assets/tracing/trace-garden-background.png")}
-        resizeMode="cover"
-        fadeDuration={0}
-        accessible={false}
-        style={s.background}
-      />
-      <View style={[s.scene, library && { display: "none" }]}>
+      {!fullBleedBackground && (
+        <Image
+          source={require("../assets/tracing/trace-garden-background.webp")}
+          resizeMode="stretch"
+          fadeDuration={0}
+          accessible={false}
+          style={s.background}
+        />
+      )}
+      <View
+        style={[s.scene, library && { display: "none" }]}
+        pointerEvents={result ? "none" : "auto"}
+        accessibilityElementsHidden={!!result}
+        importantForAccessibility={result ? "no-hide-descendants" : "auto"}
+      >
         <View style={s.leftRail}>
-          <ActivityButton icon="arrow-back" label="Go back" onPress={back} />
+          <ActivityButton
+            icon="arrow-back"
+            label="Go back"
+            onPress={() => {
+              stopAudio();
+              back();
+            }}
+          />
           <ActivityButton
             icon="grid-outline"
             label="Choose a letter"
             selected={library}
             onPress={() => {
               inputRef.current("end");
+              stopAudio();
               setLibrary(!library);
+              appAudio.play(library ? "panel-close" : "panel-open");
               setDemo(false);
             }}
           />
@@ -353,42 +520,44 @@ export default function TraceScreen() {
                       number={arrow.number}
                     />
                   ))}
-                {start && !done && !trace.engaged && (
-                  <G>
-                    <Circle
-                      cx={start.x}
-                      cy={start.y}
-                      r={shownStep.kind === "dot" ? 20 : 14}
-                      fill="#F8D777"
-                      opacity={
-                        shownStep.kind === "dot" && progress.motion
-                          ? Math.floor(clock / 480) % 3 === 1
-                            ? 0.4
-                            : 0.85
-                          : 0.96
-                      }
-                      stroke="#FFF"
-                      strokeWidth={2.5}
-                    />
-                    {shownStep.kind === "dot" ? (
-                      <SvgText
-                        x={start.x}
-                        y={start.y + 4.5}
-                        fontSize={13}
-                        fontWeight="bold"
-                        fill="#946721"
-                        textAnchor="middle"
-                      >
-                        {shownIndex + 1}
-                      </SvgText>
-                    ) : (
-                      <Path
-                        d={`M ${start.x} ${start.y - 7} l 2.1 4.5 4.9 .6 -3.6 3.4 .9 4.9 -4.3 -2.4 -4.3 2.4 .9 -4.9 -3.6 -3.4 4.9 -.6 Z`}
-                        fill="#A6772B"
+                {start &&
+                  !done &&
+                  (!trace.engaged || trace.feedback === "resume") && (
+                    <G>
+                      <Circle
+                        cx={start.x}
+                        cy={start.y}
+                        r={shownStep.kind === "dot" ? 20 : 14}
+                        fill="#F8D777"
+                        opacity={
+                          shownStep.kind === "dot" && progress.motion
+                            ? Math.floor(clock / 480) % 3 === 1
+                              ? 0.4
+                              : 0.85
+                            : 0.96
+                        }
+                        stroke="#FFF"
+                        strokeWidth={2.5}
                       />
-                    )}
-                  </G>
-                )}
+                      {shownStep.kind === "dot" ? (
+                        <SvgText
+                          x={start.x}
+                          y={start.y + 4.5}
+                          fontSize={13}
+                          fontWeight="bold"
+                          fill="#946721"
+                          textAnchor="middle"
+                        >
+                          {shownIndex + 1}
+                        </SvgText>
+                      ) : (
+                        <Path
+                          d={`M ${start.x} ${start.y - 7} l 2.1 4.5 4.9 .6 -3.6 3.4 .9 4.9 -4.3 -2.4 -4.3 2.4 .9 -4.9 -3.6 -3.4 4.9 -.6 Z`}
+                          fill="#A6772B"
+                        />
+                      )}
+                    </G>
+                  )}
               </Svg>
             </View>
           </View>
@@ -396,6 +565,10 @@ export default function TraceScreen() {
             pointerEvents="none"
             style={s.progress}
             accessibilityRole="progressbar"
+            testID="tracing-progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(traceProgress(letter, trace) * 100)}
             accessibilityValue={{
               min: 0,
               max: 100,
@@ -428,7 +601,7 @@ export default function TraceScreen() {
           <ActivityButton
             icon="refresh"
             label="Restart this letter"
-            onPress={reset}
+            onPress={redo}
           />
           <View style={{ flex: 1 }} />
           {demo && !progress.motion && letter.steps.length > 1 ? (
@@ -444,11 +617,7 @@ export default function TraceScreen() {
               icon="arrow-forward"
               label="Next letter"
               color={done ? "#259775" : "#276E69"}
-              onPress={() =>
-                index < tracingLetters.length - 1
-                  ? choose(index + 1)
-                  : setLibrary(true)
-              }
+              onPress={nextLetter}
             />
           )}
         </View>
@@ -457,7 +626,7 @@ export default function TraceScreen() {
           style={[
             s.palette,
             {
-              top: Math.max(8, (height - paletteHeight) / 2),
+              top: sizes.paletteTop,
               gap: swatchGap,
               padding: palettePadding,
             },
@@ -491,26 +660,123 @@ export default function TraceScreen() {
           ))}
         </View>
         <View
+          testID="tracing-mascot"
           accessible
           accessibilityLabel="Bhalu points toward the tracing path"
           pointerEvents="none"
-          style={[s.coach, { width: coachWidth, height: coachHeight }]}
+          style={[
+            s.coach,
+            {
+              left: coachLeft,
+              width: coachWidth,
+              height: coachHeight,
+              bottom: sizes.coachBottom,
+            },
+          ]}
         >
           <Image
-            source={require("../assets/tracing/trace-coach-bhalu.png")}
+            source={require("../assets/tracing/trace-coach-bhalu.webp")}
             resizeMode="contain"
             accessible={false}
             style={s.coachImage}
           />
         </View>
       </View>
+      {result && (
+        <View style={s.completionOverlay} accessibilityViewIsModal>
+          <View
+            testID="tracing-completion-card"
+            role="dialog"
+            accessibilityLabel={`${letter.name} complete. ${result.stars} out of 3 stars. ${result.accuracy} percent tracing accuracy.`}
+            style={[
+              s.completionCard,
+              { width: sizes.cardWidth, maxHeight: height - 32 },
+            ]}
+          >
+            <ScrollView
+              style={{ flexGrow: 0 }}
+              contentContainerStyle={s.completionContent}
+              showsVerticalScrollIndicator={false}
+            >
+              <TextLabel
+                size={sizes.compact ? 24 : 28}
+                weight="extra"
+                color="#276E69"
+                accessibilityRole="header"
+              >
+                Well done!
+              </TextLabel>
+              <View
+                testID="tracing-score-stars"
+                accessible
+                accessibilityLabel={`${result.stars} out of 3 stars`}
+                style={s.stars}
+              >
+                {[1, 2, 3].map((n) => (
+                  <Icon
+                    key={n}
+                    name={n <= result.stars ? "star" : "star-outline"}
+                    size={sizes.compact ? 36 : 44}
+                    color={n <= result.stars ? "#F2B839" : "#D7E0D9"}
+                  />
+                ))}
+              </View>
+              <TextLabel
+                size={16}
+                color="#466B65"
+                style={{ textAlign: "center" }}
+              >
+                {letter.name} complete · {result.accuracy}% accuracy
+              </TextLabel>
+              <TextLabel
+                size={13}
+                weight="semibold"
+                color="#70847D"
+                style={{ textAlign: "center" }}
+              >
+                {earned
+                  ? `${earned} ${earned === 1 ? "star" : "stars"} added!`
+                  : "Practice round · stars already saved"}
+              </TextLabel>
+              <View style={s.completionActions}>
+                <Tap
+                  testID="tracing-redo"
+                  label="Redo this letter"
+                  onPress={redo}
+                  style={[s.completionButton, s.redoButton]}
+                >
+                  <Icon name="refresh" size={22} color="#276E69" />
+                  <TextLabel size={18} color="#276E69">
+                    Redo
+                  </TextLabel>
+                </Tap>
+                <Tap
+                  testID="tracing-next"
+                  label={
+                    index < tracingLetters.length - 1
+                      ? "Next letter"
+                      : "Choose another letter"
+                  }
+                  onPress={nextLetter}
+                  style={[s.completionButton, s.nextButton]}
+                >
+                  <TextLabel size={18} color="#FFFFFF">
+                    Next
+                  </TextLabel>
+                  <Icon name="arrow-forward" size={22} color="#FFFFFF" />
+                </Tap>
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+      )}
       {library && (
         <View style={s.library} accessibilityViewIsModal>
           <View style={s.libraryHeader}>
             <ActivityButton
               icon="close"
               label="Back to tracing"
-              onPress={() => setLibrary(false)}
+              onPress={closeLibrary}
             />
           </View>
           <ScrollView
@@ -551,7 +817,7 @@ const s = StyleSheet.create({
   root: {
     flex: 1,
     minHeight: 0,
-    backgroundColor: "#DDEFC1",
+    backgroundColor: "transparent",
   },
   background: {
     ...StyleSheet.absoluteFillObject,
@@ -608,10 +874,51 @@ const s = StyleSheet.create({
   },
   coach: {
     position: "absolute",
-    left: 76,
-    bottom: 44,
     zIndex: 2,
   },
+  completionOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "#183E354D",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 10,
+  },
+  completionCard: {
+    backgroundColor: "#FFFDF6",
+    borderRadius: 28,
+    borderWidth: 3,
+    borderColor: "#FFFFFF",
+    shadowColor: "#163D32",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.2,
+    shadowRadius: 20,
+    elevation: 12,
+    overflow: "hidden",
+  },
+  completionContent: { padding: 16, alignItems: "center", gap: 4 },
+  stars: { flexDirection: "row", gap: 12, marginVertical: 2 },
+  completionActions: {
+    flexDirection: "row",
+    gap: 12,
+    width: "100%",
+    marginTop: 10,
+  },
+  completionButton: {
+    flex: 1,
+    minHeight: 52,
+    paddingHorizontal: 12,
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 18,
+  },
+  redoButton: {
+    backgroundColor: "#E6F1E9",
+    borderColor: "#D1E3D7",
+    borderWidth: 2,
+  },
+  nextButton: { backgroundColor: "#27987B" },
   coachImage: { width: "100%", height: "100%" },
   library: {
     ...StyleSheet.absoluteFillObject,
@@ -621,7 +928,8 @@ const s = StyleSheet.create({
   },
   libraryHeader: { alignItems: "flex-end", height: 54 },
   libraryGrid: {
-    flexDirection: "row",
+    flexDirection: "row-reverse",
+    direction: "ltr",
     flexWrap: "wrap",
     justifyContent: "center",
     gap: 10,

@@ -4,23 +4,25 @@ import { Mood } from "../theme";
 import { useApp } from "../context/AppContext";
 
 const mascotSources: Record<Mood, number> = {
-  happy: require("../assets/review-v2/mascots/hello-backpack.png"),
-  gentle: require("../assets/review-v2/mascots/hello-backpack.png"),
-  curious: require("../assets/review-v2/mascots/curious-pointing.png"),
-  sleepy: require("../assets/review-v2/mascots/sleepy-pillow.png"),
-  celebrating: require("../assets/review-v2/mascots/celebrate-star.png"),
-  thinking: require("../assets/review-v2/mascots/thinking.png"),
+  happy: require("../assets/review-v2/mascots/hello-backpack.webp"),
+  gentle: require("../assets/review-v2/mascots/hello-backpack.webp"),
+  curious: require("../assets/review-v2/mascots/curious-pointing.webp"),
+  sleepy: require("../assets/review-v2/mascots/sleepy-pillow.webp"),
+  celebrating: require("../assets/review-v2/mascots/celebrate-star.webp"),
+  thinking: require("../assets/review-v2/mascots/thinking.webp"),
 };
 export default function Mascot({
   mood = "happy",
   size = 120,
   style,
   animated = true,
+  accessible = true,
 }: {
   mood?: Mood;
   size?: number;
   style?: StyleProp<ViewStyle>;
   animated?: boolean;
+  accessible?: boolean;
 }) {
   const { progress } = useApp();
   const bob = useRef(new Animated.Value(0)).current;
@@ -47,8 +49,8 @@ export default function Mascot({
   const source = mascotSources[mood];
   return (
     <Animated.View
-      accessible
-      accessibilityLabel={`Bhalu is ${mood}`}
+      accessible={accessible}
+      accessibilityLabel={accessible ? `Bhalu is ${mood}` : undefined}
       style={[
         {
           width: size,

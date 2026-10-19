@@ -7,15 +7,15 @@ import {
   TextLabel,
   Tap,
   Icon,
-  Mascot,
   SpeechBubble,
   Button,
   SectionTitle,
-  ProgressBar,
 } from "../components/ui";
 import { colors, fonts } from "../theme";
 import { stickerArt } from "./GardenScreen";
 import Picture from "../components/Picture";
+import { LevelAvatar } from "../components/LevelAvatar";
+import { getLevelStatus } from "../data/level";
 
 const avatars = [
   { id: "bear", label: "Bhalu", emoji: "🧸", color: "#FFF0CB" },
@@ -29,8 +29,7 @@ export default function ProfileScreen() {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(progress.name);
   const [saved, setSaved] = useState(false);
-  const avatar =
-    avatars.find((item) => item.id === progress.avatar) || avatars[0];
+  const levelStatus = getLevelStatus(progress.completed.length);
   const cards = [
     {
       icon: "star" as const,
@@ -97,19 +96,12 @@ export default function ProfileScreen() {
           }
         />
         <View style={styles.hero}>
-          <View style={styles.spark1}>
-            <Icon name="sparkles" size={24} color="#E7B251" />
-          </View>
-          <View style={styles.spark2}>
-            <Icon name="leaf" size={23} color="#8DB77A" />
-          </View>
-          <View style={[styles.avatar, { backgroundColor: avatar.color }]}>
-            {avatar.id === "bear" ? (
-              <Mascot mood="happy" size={123} />
-            ) : (
-              <Picture value={avatar.emoji} size={87} />
-            )}
-          </View>
+          <LevelAvatar
+            avatar={progress.avatar}
+            progress={levelStatus.progress}
+            level={levelStatus.level}
+            size={136}
+          />
           <Tap
             onPress={() => {
               setName(progress.name);
@@ -127,6 +119,18 @@ export default function ProfileScreen() {
             </TextLabel>
             <Icon name="pencil" color={colors.tealDark} size={17} />
           </Tap>
+          <View style={styles.levelBadge}>
+            <TextLabel size={14} weight="black" color={colors.purple}>
+              Level {levelStatus.level}
+            </TextLabel>
+            <View style={styles.levelDivider} />
+            <TextLabel size={12} weight="extra" color={colors.navy}>
+              {levelStatus.label}
+            </TextLabel>
+            <TextLabel size={12} weight="black" color={colors.purple}>
+              {levelStatus.percent}%
+            </TextLabel>
+          </View>
           <View style={styles.badge}>
             <Icon name="compass" color={colors.tealDark} size={14} />
             <TextLabel size={12} weight="extra" color={colors.tealDark}>
@@ -202,6 +206,27 @@ export default function ProfileScreen() {
           mood="gentle"
           compact
         />
+        <View style={styles.languageCard}>
+          <View style={styles.languageIcon}>
+            <Icon name="language-outline" size={23} color={colors.purple} />
+          </View>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <TextLabel size={16} weight="extra">
+              Learning language
+            </TextLabel>
+            <TextLabel size={12} color={colors.muted} weight="semibold">
+              Urdu with gentle English guidance
+            </TextLabel>
+          </View>
+          <View style={styles.languageNames}>
+            <TextLabel urdu size={17} color={colors.coral}>
+              اردو
+            </TextLabel>
+            <TextLabel size={12} color={colors.purple} weight="extra">
+              English
+            </TextLabel>
+          </View>
+        </View>
         <SectionTitle
           title="Pick your little picture"
           subtitle="Tap the one that feels like you."
@@ -332,18 +357,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#E2EBD9",
   },
-  avatar: {
-    width: 120,
-    height: 120,
-    borderRadius: 43,
-    justifyContent: "center",
-    alignItems: "center",
-    borderWidth: 4,
-    borderColor: "#FFFFFF",
-    overflow: "hidden",
-  },
-  spark1: { position: "absolute", left: "18%", top: 36 },
-  spark2: { position: "absolute", right: "18%", top: 72 },
   nameRow: {
     flexDirection: "row",
     gap: 9,
@@ -361,6 +374,21 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     paddingHorizontal: 11,
   },
+  levelBadge: {
+    minHeight: 38,
+    maxWidth: "100%",
+    marginTop: 7,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: 19,
+    backgroundColor: "#FFFFFFE6",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 7,
+  },
+  levelDivider: { width: 1, height: 17, backgroundColor: "#D8CBEA" },
   stats: {
     flexDirection: "row",
     width: "100%",
@@ -385,6 +413,32 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     gap: 15,
+  },
+  languageCard: {
+    minHeight: 78,
+    borderRadius: 23,
+    backgroundColor: "#F7F1FF",
+    borderWidth: 1,
+    borderColor: "#E9DCF9",
+    padding: 14,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 11,
+  },
+  languageIcon: {
+    width: 46,
+    height: 46,
+    flexShrink: 0,
+    borderRadius: 16,
+    backgroundColor: "#FFFFFF",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  languageNames: {
+    flexShrink: 0,
+    alignItems: "flex-end",
+    justifyContent: "center",
   },
   input: {
     minHeight: 54,

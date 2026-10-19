@@ -63,14 +63,21 @@ const aliases: Record<string, string> = {
 };
 
 const jorTorPictures: Record<string, ImageSourcePropType> = {
-  "jor-tor:dil": require("../assets/jor-tor/words/dil.png"),
-  "jor-tor:aam": require("../assets/jor-tor/words/aam.png"),
-  "jor-tor:seb": require("../assets/jor-tor/words/seb.png"),
-  "jor-tor:billi": require("../assets/jor-tor/words/billi.png"),
-  "jor-tor:qalam": require("../assets/jor-tor/words/qalam.png"),
-  "jor-tor:paani": require("../assets/jor-tor/words/paani.png"),
-  "jor-tor:kitaab": require("../assets/jor-tor/words/kitaab.png"),
-  "jor-tor:phool": require("../assets/jor-tor/words/phool.png"),
+  "jor-tor:dil": require("../assets/jor-tor/words/dil.webp"),
+  "jor-tor:aam": require("../assets/jor-tor/words/aam.webp"),
+  "jor-tor:seb": require("../assets/jor-tor/words/seb.webp"),
+  "jor-tor:billi": require("../assets/jor-tor/words/billi.webp"),
+  "jor-tor:qalam": require("../assets/jor-tor/words/qalam.webp"),
+  "jor-tor:paani": require("../assets/jor-tor/words/paani.webp"),
+  "jor-tor:kitaab": require("../assets/jor-tor/words/kitaab.webp"),
+  "jor-tor:phool": require("../assets/jor-tor/words/phool.webp"),
+};
+
+const learning3dPictures: Record<string, ImageSourcePropType> = {
+  "learning-3d:egg": require("../assets/learning-objects-3d/egg-v1.webp"),
+  "learning-3d:banana": require("../assets/learning-objects-3d/banana-v1.webp"),
+  "learning-3d:grapes": require("../assets/learning-objects-3d/grapes-v1.webp"),
+  "learning-3d:watermelon": require("../assets/learning-objects-3d/watermelon-v1.webp"),
 };
 
 export default function Picture({
@@ -80,6 +87,17 @@ export default function Picture({
   value: string;
   size?: number;
 }) {
+  const learning3dPicture = learning3dPictures[value];
+  if (learning3dPicture) {
+    return (
+      <Image
+        source={learning3dPicture}
+        resizeMode="contain"
+        style={{ width: size, height: size }}
+        accessibilityLabel={value.slice("learning-3d:".length)}
+      />
+    );
+  }
   const jorTorPicture = jorTorPictures[value];
   if (jorTorPicture) {
     return (
@@ -150,7 +168,7 @@ export default function Picture({
           }}
         >
           <Image
-            source={require("../assets/art/learning-objects.png")}
+            source={require("../assets/art/learning-objects.webp")}
             resizeMode="stretch"
             style={{
               position: "absolute",
