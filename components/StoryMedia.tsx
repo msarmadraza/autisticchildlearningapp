@@ -149,6 +149,7 @@ function VideoStoryCard({
   width: DimensionValue;
   onPress: () => void;
 }) {
+  const mediaLength = story.video?.duration ?? `${story.pages.length} pages`;
   const content = (
     <>
       <View
@@ -161,18 +162,22 @@ function VideoStoryCard({
             <ComingSoonBanner story={story} aspectRatio={16 / 9} />
           ) : (
             <>
-              <StoryScene
-                object={story.icon}
-                background={story.pages[0]?.sky}
-                mood="curious"
-                compact
-                illustrated={story.id === "little-seed"}
-                aspectRatio={16 / 9}
-                style={styles.videoScene}
-              />
+              {story.video ? (
+                <Image source={story.video.poster} style={styles.videoThumbnail} resizeMode="cover" />
+              ) : (
+                <StoryScene
+                  object={story.icon}
+                  background={story.pages[0]?.sky}
+                  mood="curious"
+                  compact
+                  illustrated={story.id === "little-seed"}
+                  aspectRatio={16 / 9}
+                  style={styles.videoScene}
+                />
+              )}
               <View style={styles.durationBadge}>
                 <TextLabel size={10} weight="extra" color={colors.navy}>
-                  {story.pages.length} pages
+                  {mediaLength}
                 </TextLabel>
               </View>
               {done && (
@@ -220,7 +225,7 @@ function VideoStoryCard({
   return (
     <Tap
       testID={`video-story-${story.id}`}
-      label={`Open video story ${story.title}. ${story.pages.length} pages.`}
+      label={`Open video story ${story.title}. ${mediaLength}.`}
       accessibilityHint="Opens the story reader"
       onPress={onPress}
       style={[styles.videoCard, { width }]}
@@ -631,6 +636,11 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   videoMedia: { position: "relative", margin: 6 },
+  videoThumbnail: {
+    width: "100%",
+    aspectRatio: 16 / 9,
+    borderRadius: storyTokens.radius.media,
+  },
   videoScene: { borderRadius: storyTokens.radius.media },
   durationBadge: {
     position: "absolute",

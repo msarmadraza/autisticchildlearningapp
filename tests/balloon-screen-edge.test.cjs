@@ -1,9 +1,11 @@
+require("../scripts/register-typescript.cjs");
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const ts = require("typescript");
+const { getBalloonTrack } = require("../components/balloon-track-layout.ts");
 
 const source = fs.readFileSync(
   path.join(__dirname, "../components/UrduBalloonPopGame.tsx"),
@@ -57,7 +59,7 @@ const viewports = [
 
 function renderField(viewport) {
   return load(`export function renderField() { return (${fieldNode.getText(parsed)}); }`, {
-    React, View: "View", FloatingBalloon: "FloatingBalloon", GoldenLearningObject: "GoldenLearningObject",
+    React, View: "View", FloatingBalloon: "FloatingBalloon", GoldenLearningObject: "GoldenLearningObject", getBalloonTrack,
     StyleSheet: { absoluteFill: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0 } },
     phase: "playing", waveItems: [item], round, waveIndex: 0,
     fieldTop: viewport.fieldTop, fieldHeight: viewport.height - viewport.fieldTop,

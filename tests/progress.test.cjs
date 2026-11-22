@@ -22,6 +22,7 @@ test("fresh and reset defaults start a clean, private, un-onboarded journey", ()
     completed: [],
     stickers: [],
     sound: true,
+    dashboardMusic: true,
     motion: true,
     dailyGoal: 5,
     activeDates: [],
@@ -128,6 +129,7 @@ test("restoration preserves valid settings and finite progress while removing du
   const restored = restoreProgress(saved);
   assert.deepEqual(restored, {
     ...saved,
+    dashboardMusic: true,
     completed: ["lesson-colors", "game-memory"],
     stickers: ["flower", "butterfly"],
     activeDates: ["2026-09-07", "2026-09-08"],
@@ -194,12 +196,13 @@ test("restoration rejects impossible calendar dates while preserving real leap d
 
 test("saved JSON round trip retains earned progress, preferences, and idempotence", () => {
   const completed = finishActivity(
-    { ...fresh(), name: "Noor", onboarded: true, sound: false },
+    { ...fresh(), name: "Noor", onboarded: true, dashboardMusic: false },
     "story-garden",
     4,
   );
   const restored = restoreProgress(JSON.parse(JSON.stringify(completed)));
   assert.deepEqual(restored, completed);
+  assert.equal(restored.sound, true);
   assert.deepEqual(finishActivity(restored, "story-garden", 4), restored);
 });
 

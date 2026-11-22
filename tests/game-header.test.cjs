@@ -58,3 +58,19 @@ test('progress conveys completed stages accurately and uses one dot style',()=>{
   assert.equal(dots.filter(n=>n.props.style.backgroundColor==='#6AAF99').length,4);
   assert.equal(dots.filter(n=>n.props.style.backgroundColor==='#8867C1').length,1);
 });
+
+test('progress moves below 48dp controls when a split pane is too narrow',()=>{
+  const width=240,height=360,total=12;
+  const l=getGameHeaderLayout(width,height,total);
+  assert.equal(l.progressInline,false);
+  assert.equal(l.buttonSize,48);
+  assert.ok(l.progressCenterY-l.dotSize/2>=l.inset+l.buttonSize+l.gap);
+  assert.ok(l.progressCenterY+l.dotSize/2<=l.height-l.inset);
+  assert.ok(l.progressLeft>=l.padding);
+  assert.ok(l.progressLeft+l.progressWidth<=width-l.padding);
+  const tree=header({width,height,total,onExit(){},onHint(){},onSound(){}});
+  const [controls,progressRow]=tree.children;
+  assert.equal(nodes(controls).filter(n=>n.type==='ToyButton').length,3);
+  assert.equal(nodes(controls).filter(n=>n.props?.accessibilityRole==='progressbar').length,0);
+  assert.equal(nodes(progressRow).filter(n=>n.props?.accessibilityRole==='progressbar').length,1);
+});

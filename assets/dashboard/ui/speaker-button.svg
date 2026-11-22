@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-labelledby="speaker-title">
+  <title id="speaker-title">Sound</title>
+  <defs>
+    <linearGradient id="speaker-face" x2="0" y2="1">
+      <stop stop-color="#388CF0"/>
+      <stop offset=".55" stop-color="#276BD6"/>
+      <stop offset="1" stop-color="#2553B6"/>
+    </linearGradient>
+  </defs>
+  <rect x="2.5" y="4.5" width="39" height="37.5" rx="13" fill="#102D53" opacity=".22"/>
+  <rect x="3" y="2" width="38" height="38" rx="12" fill="#164179" stroke="#102D53" stroke-width="1.65"/>
+  <rect x="4.5" y="3.5" width="35" height="33" rx="10.5" fill="url(#speaker-face)"/>
+  <path d="M8 11.7a7 7 0 0 1 6.5-5.2h6.8" fill="none" stroke="#D2F2FF" stroke-opacity=".64" stroke-width="1.45" stroke-linecap="round"/>
+  <path d="M10.5 16.7h4.1l5-4.1a1.1 1.1 0 0 1 1.8.9v13a1.1 1.1 0 0 1-1.8.9l-5-4.1h-4.1A1.5 1.5 0 0 1 9 21.8v-3.6c0-.8.7-1.5 1.5-1.5Z" fill="#F7FCFF"/>
+  <path d="M25.5 16.7a4.7 4.7 0 0 1 0 6.6m3.7-9.6a8.8 8.8 0 0 1 0 12.6" fill="none" stroke="#F7FCFF" stroke-width="2.05" stroke-linecap="round"/>
+</svg>

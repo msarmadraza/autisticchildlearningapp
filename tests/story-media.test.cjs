@@ -74,8 +74,8 @@ test("the stories page and reader expose the selected media hierarchy", () => {
 });
 
 test("reader presentation adapts orientation and keeps media branding unified", () => {
-  assert.match(readerSource, /useActivityOrientation\(!isPoem\)/);
-  assert.match(readerSource, /scroll=\{!isPoem\}/);
+  assert.doesNotMatch(readerSource, /useActivityOrientation/);
+  assert.match(readerSource, /scroll=\{!immersivePoem\}/);
   assert.match(readerSource, /immersive/);
   assert.match(readerComponentsSource, /spotifyCardImmersive/);
   assert.match(readerComponentsSource, /name="play-circle"/);

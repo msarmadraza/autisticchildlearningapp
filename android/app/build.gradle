@@ -1,3 +1,13 @@
+import com.android.build.api.instrumentation.AsmClassVisitorFactory
+import com.android.build.api.instrumentation.ClassContext
+import com.android.build.api.instrumentation.ClassData
+import com.android.build.api.instrumentation.FramesComputationMode
+import com.android.build.api.instrumentation.InstrumentationParameters
+import com.android.build.api.instrumentation.InstrumentationScope
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.MethodVisitor
+import org.objectweb.asm.Opcodes
+
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
@@ -106,8 +116,8 @@ android {
         applicationId 'com.orbly.urduforkids'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 21
-        versionName "1.0.20"
+        versionCode 23
+        versionName "1.0.22"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
@@ -198,5 +208,67 @@ dependencies {
         implementation("com.facebook.react:hermes-android")
     } else {
         implementation jscFlavor
+    }
+}
+
+// React Native 0.81.5 is consumed as a prebuilt Android AAR. Migrate its
+// obsolete bar-colour calls in the packaged classes (including dependencies),
+// rather than editing unused Kotlin sources in node_modules. The application
+// uses inset controllers for visibility and appearance, with theme colours on
+// older Android releases. This keeps RN's inset, modal and cutout logic intact.
+abstract class LegacySystemBarsVisitor implements AsmClassVisitorFactory<InstrumentationParameters.None> {
+    private static final String STATUS_BAR = 'com.facebook.react.modules.statusbar.StatusBarModule'
+    private static final String WINDOW_UTIL = 'com.facebook.react.views.view.WindowUtilKt'
+
+    @Override
+    boolean isInstrumentable(ClassData data) {
+        def name = data.className
+        return name == STATUS_BAR || name.startsWith(STATUS_BAR + '$') || name == WINDOW_UTIL
+    }
+
+    @Override
+    ClassVisitor createClassVisitor(ClassContext context, ClassVisitor next) {
+        return new ClassVisitor(Opcodes.ASM9, next) {
+            @Override
+            MethodVisitor visitMethod(int access, String name, String descriptor,
+                    String signature, String[] exceptions) {
+                MethodVisitor delegate = super.visitMethod(access, name, descriptor, signature, exceptions)
+                if (delegate == null) return null
+
+                return new MethodVisitor(Opcodes.ASM9, delegate) {
+                    @Override
+                    void visitMethodInsn(int opcode, String owner, String method, String desc, boolean isInterface) {
+                        if (opcode == Opcodes.INVOKEVIRTUAL && owner == 'android/view/Window') {
+                            if (method == 'getStatusBarColor' && desc == '()I') {
+                                // Match the transparent status bar, without querying Window.
+                                super.visitInsn(Opcodes.POP)
+                                super.visitInsn(Opcodes.ICONST_0)
+                                return
+                            }
+                            if ((method == 'setStatusBarColor' || method == 'setNavigationBarColor') && desc == '(I)V') {
+                                // Consume the Window and colour operands; the inset controller owns the bars.
+                                super.visitInsn(Opcodes.POP2)
+                                return
+                            }
+                        }
+                        super.visitMethodInsn(opcode, owner, method, desc, isInterface)
+                    }
+                }
+            }
+        }
+    }
+}
+
+def rnPackage = rootProject.file('../node_modules/react-native/package.json')
+def rnVersion = new groovy.json.JsonSlurper().parse(rnPackage).version
+if (rnVersion != '0.81.5') {
+    throw new GradleException("Review the legacy system-bar migration for React Native ${rnVersion}; it is scoped to 0.81.5.")
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.instrumentation.transformClassesWith(LegacySystemBarsVisitor, InstrumentationScope.ALL) { }
+        // Replacements preserve both input/output stack types and maximum depth.
+        variant.instrumentation.setAsmFramesComputationMode(FramesComputationMode.COPY_FRAMES)
     }
 }

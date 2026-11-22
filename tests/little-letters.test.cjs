@@ -13,7 +13,6 @@ const {
   littleLetterLayout,
   nextLetterCue,
   letterWindow,
-  letterLessonGlyphOffset,
 } = require("../data/little-letters.ts");
 const {
   letterArtBounds,
@@ -131,16 +130,17 @@ test("letter menu keeps all forty selections visible in a full, bounded window",
   }
 });
 
-test("low-sitting letter shapes are lifted into both the board and menu tab", () => {
-  for (const id of ["tay", "ttay", "say", "seen", "choti-ye", "bari-ye"]) {
-    assert.ok(letterLessonGlyphOffset(id, 320, "board") < -35, `${id} board`);
-    assert.ok(letterLessonGlyphOffset(id, 55, "tab") < -10, `${id} tab`);
+test("letter viewBoxes contain and center every complete outline, including low strokes", () => {
+  const { Path } = require("opentype.js");
+  for (const [id, glyph] of Object.entries(glyphs)) {
+    const [x, y, width, height] = glyph.viewBox.split(" ").map(Number);
+    const bounds = Path.fromSVG(glyph.path, { flipY: false }).getBoundingBox();
+    assert.ok(bounds.x1 > x && bounds.y1 > y, `${id} upper strokes`);
+    assert.ok(bounds.x2 < x + width && bounds.y2 < y + height, `${id} lower strokes`);
+    // Paths are rounded to two decimals after their viewBoxes are measured.
+    assert.ok(Math.abs((bounds.x1 + bounds.x2) / 2 - (x + width / 2)) < 0.1, `${id} horizontal center`);
+    assert.ok(Math.abs((bounds.y1 + bounds.y2) / 2 - (y + height / 2)) < 0.1, `${id} vertical center`);
   }
-  assert.equal(letterLessonGlyphOffset("alif", 320, "board"), 0);
-  assert.equal(letterLessonGlyphOffset("bari-ye", 320, "board", "web"), 0);
-  const source = fs.readFileSync(require("node:path").join(__dirname, "..", "components", "LittleLettersActivity.tsx"), "utf8");
-  assert.match(source, /letterLessonGlyphOffset\(\s*letter\.id/);
-  assert.match(source, /letterLessonGlyphOffset\(\s*item\.id/);
 });
 
 test("future recordings retain the three-tap letter, word, spelling sequence", () => {

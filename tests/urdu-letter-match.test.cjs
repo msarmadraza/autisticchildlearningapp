@@ -341,7 +341,7 @@ test("the active matching scene is mascot-free, copy-light and has no white boar
   );
   assert.match(
     component,
-    /const columnInset\s*=/,
+    /left: columnInset[\s\S]*right: columnInset/,
     "the two card columns use an inward responsive inset",
   );
 

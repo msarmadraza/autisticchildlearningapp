@@ -4,13 +4,15 @@ param(
   [string]$JavaRoot = $env:JAVA_HOME,
   [string]$Architectures = 'arm64-v8a,armeabi-v7a',
   [ValidatePattern('^[a-zA-Z0-9._-]+\.aab$')]
-  [string]$BundleName = 'urdu-learning-for-kids-1.0.20.aab'
+  [string]$BundleName,
+  [switch]$Offline
 )
 $ErrorActionPreference = 'Stop'
 $workspaceRoot = [IO.Path]::GetFullPath((Split-Path $PSScriptRoot -Parent))
 $expoConfig = Get-Content -LiteralPath (Join-Path $workspaceRoot 'app.json') -Raw | ConvertFrom-Json
 $releaseVersion = [string]$expoConfig.expo.version
 $releaseCode = [int]$expoConfig.expo.android.versionCode
+if (-not $BundleName) { $BundleName = "urdu-learning-for-kids-$releaseVersion.aab" }
 $nativeBuild = Get-Content -LiteralPath (Join-Path $workspaceRoot 'android/app/build.gradle') -Raw
 if ($nativeBuild -notmatch ('(?m)^\s*versionCode\s+{0}\s*$' -f $releaseCode) -or
     $nativeBuild -notmatch ('(?m)^\s*versionName\s+"{0}"\s*$' -f [regex]::Escape($releaseVersion))) {
@@ -31,9 +33,13 @@ if (-not (Test-Path (Join-Path $workspaceRoot 'android/keystore.properties'))) {
 if (-not (Test-Path (Join-Path $workspaceRoot 'android/app/upload-keystore.jks'))) { throw 'Missing private upload keystore.' }
 $stagingProject = Join-Path $buildRootPath 'project'
 New-Item -ItemType Directory -Force -Path $stagingProject,(Join-Path $buildRootPath 'tmp') | Out-Null
-$excludedDirectories = @('.git', '.expo', 'dist', 'design-review', 'docs', 'artifacts', 'release-secrets') | ForEach-Object { Join-Path $workspaceRoot $_ }
-& robocopy $workspaceRoot $stagingProject /E /XD $excludedDirectories /NFL /NDL /NJH /NJS /NP /R:1 /W:1
+$excludedDirectories = @('.git', '.expo', 'dist', 'design-review', 'docs', 'artifacts', 'output', 'release-secrets', 'android/build', 'android/app/build') | ForEach-Object { Join-Path $workspaceRoot $_ }
+& robocopy $workspaceRoot $stagingProject /E /XD .gradle .cxx $excludedDirectories /NFL /NDL /NJH /NJS /NP /R:1 /W:1
 if ($LASTEXITCODE -ge 8) { throw "Staging failed: robocopy exit $LASTEXITCODE" }
+# React Native's generated autolinking cache contains absolute paths. Refresh
+# it so a previous build on another drive cannot link workspace modules.
+$autolinkingCache = Join-Path $stagingProject 'android/build/generated/autolinking/autolinking.json'
+if (Test-Path -LiteralPath $autolinkingCache) { Remove-Item -LiteralPath $autolinkingCache -Force }
 $stagedAppBuild = [IO.Path]::GetFullPath((Join-Path $stagingProject 'android/app/build'))
 if (-not $stagedAppBuild.StartsWith($stagingProject, [StringComparison]::OrdinalIgnoreCase)) {
   throw 'Refusing to clean a build directory outside the staging project.'
@@ -52,7 +58,16 @@ $gradleCommand = Join-Path $buildRootPath 'gradle-runtime/gradle-8.14.3/bin/grad
 if (-not (Test-Path $gradleCommand)) { $gradleCommand = Join-Path $stagingProject 'android/gradlew.bat' }
 Push-Location (Join-Path $stagingProject 'android')
 try {
-  & $gradleCommand :app:bundleRelease --no-daemon --max-workers=2 --console=plain "-PreactNativeArchitectures=$Architectures" '-Dorg.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=768m' '-Pkotlin.compiler.execution.strategy=in-process' '-Dorg.gradle.internal.http.socketTimeout=60000' '-Dorg.gradle.internal.http.connectionTimeout=30000'
+  $gradleOptions = @(
+    ':app:bundleRelease', '--no-daemon', '--max-workers=2', '--console=plain',
+    "-PreactNativeArchitectures=$Architectures",
+    '-Dorg.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=768m',
+    '-Pkotlin.compiler.execution.strategy=in-process',
+    '-Dorg.gradle.internal.http.socketTimeout=60000',
+    '-Dorg.gradle.internal.http.connectionTimeout=30000'
+  )
+  if ($Offline) { $gradleOptions += '--offline' }
+  & $gradleCommand @gradleOptions
   if ($LASTEXITCODE -ne 0) { throw "Android App Bundle build failed: exit $LASTEXITCODE" }
 } finally { Pop-Location }
 $artifactDir = Join-Path $workspaceRoot 'artifacts'

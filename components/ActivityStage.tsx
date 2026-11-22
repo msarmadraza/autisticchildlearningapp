@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState } from "react";
-import { Image, Platform, StyleSheet, View, ViewStyle } from "react-native";
+import { Image, Platform, StyleSheet, useWindowDimensions, View, ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   ResponsivePresentationContext,
@@ -92,15 +92,19 @@ export default function ActivityStage({
 }) {
   const { back } = useApp();
   const insets = useSafeAreaInsets();
-  const [size, setSize] = useState({ width: 844, height: 390 });
+  const window = useWindowDimensions();
+  const [size, setSize] = useState(() => ({
+    width: Math.max(1, window.width - insets.left - insets.right),
+    height: Math.max(1, window.height - insets.top - insets.bottom),
+  }));
   const [portrait, setPortrait] = useState(false);
   const [responsivePresentation, setResponsivePresentation] = useState(false);
   const isLearningTheme = learningThemes.has(theme);
-  // Every Learn page now reflows in portrait. Use the route theme as well as
-  // the opt-in registration so overlapping route transitions cannot let the
-  // departing stage's cleanup hide the newly mounted learning stage.
-  // Native orientation locking remains owned by useActivityOrientation.
+  // Android activities can run in portrait on tablets, foldables or split
+  // windows, where rotating the device may not change the app window's shape.
+  // Keep the existing preview prompt on platforms that still use it.
   const requiresRotation =
+    Platform.OS !== "android" &&
     portrait && !isLearningTheme && !responsivePresentation;
   return (
     <View
@@ -142,7 +146,13 @@ export default function ActivityStage({
           style={{ flex: 1 }}
           onLayout={(e) => {
             const { width, height } = e.nativeEvent.layout;
-            if (width > 0 && height > 0) setSize({ width, height });
+            if (width > 0 && height > 0) {
+              setSize((previous) =>
+                previous.width === width && previous.height === height
+                  ? previous
+                  : { width, height },
+              );
+            }
           }}
         >
           <StageSize.Provider value={size}>

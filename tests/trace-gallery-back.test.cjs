@@ -31,6 +31,7 @@ const descendants = (node) => !node || typeof node !== "object" || Array.isArray
 function mount(os = "android") {
   const slots = [], effects = [], listeners = [];
   let cursor = 0, dirty = false, tree, navigations = 0, rewardWrites = 0;
+  let windowSize = { width: 844, height: 390 };
   const audio = [];
   const same = (a, b) => a && b && a.length === b.length && a.every((value, i) => Object.is(value, b[i]));
   const memo = (factory, deps) => {
@@ -98,7 +99,7 @@ function mount(os = "android") {
     "../components/ui": { TextLabel: "TextLabel", Tap: "Tap", Icon: "Icon" },
     "../context/AppContext": { useApp: () => context },
     "../components/ActivityStage": {
-      ActivityButton: "ActivityButton", useActivitySize: () => ({ width: 844, height: 390 }),
+      ActivityButton: "ActivityButton", useActivitySize: () => windowSize,
       useFullBleedActivityBackground: () => true,
     },
     "../components/TracingInk": { TracingInk: "TracingInk" },
@@ -140,6 +141,7 @@ function mount(os = "android") {
   });
   return {
     render, press, byId, byLabel, snapshot, audio,
+    resize(width, height) { windowSize = { width, height }; render(); },
     get count() { return listeners.length; },
     get navigations() { return navigations; },
     get rewardWrites() { return rewardWrites; },
@@ -160,6 +162,29 @@ function mount(os = "android") {
     dispose() { slots.forEach((slot) => slot.cleanup?.()); removeProvider?.(); },
   };
 }
+
+test("resizing active tracing between tablet portrait and narrow split preserves work and controls", () => {
+  const h = mount();
+  h.press("Choose pink crayon");
+  h.partiallyTrace();
+  const original = h.snapshot();
+  assert.ok(original.progress > 0);
+  h.resize(800, 1280);
+  const canvasWidth = () => h.byId("tracing-canvas").props.style[0].width;
+  assert.equal(canvasWidth(), 680);
+  assert.deepEqual(h.snapshot(), original);
+  h.resize(360, 610);
+  assert.ok(canvasWidth() >= 300 && canvasWidth() < 360);
+  assert.deepEqual(h.snapshot(), original);
+  for (const label of ["Go back", "Choose a letter", "Watch how to write", "Restart this letter", "Next letter"])
+    assert.ok(h.byLabel(label), `${label} is still available`);
+  h.press("Choose a letter");
+  assert.equal(h.dispatch(), true);
+  h.render();
+  assert.deepEqual(h.snapshot(), original);
+  assert.equal(h.navigations, 0);
+  h.dispose();
+});
 
 test("Android Back closes Trace gallery first and preserves the active letter, ink and partial trace", () => {
   const h = mount();

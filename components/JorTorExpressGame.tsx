@@ -8,6 +8,7 @@ import {
   Image,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -25,7 +26,8 @@ import { fonts } from "../theme";
 import Picture from "./Picture";
 import useRecordedGameAudio from "./useRecordedGameAudio";
 import { useFullBleedActivityBackground } from "./ActivityStage";
-import GameHeader, { getGameHeaderLayout } from "./GameHeader";
+import GameHeader from "./GameHeader";
+import { getJorTorLayout } from "./jor-tor-layout";
 
 export type JorTorExpressGameProps = {
   soundEnabled?: boolean;
@@ -47,6 +49,7 @@ const choiceColors = [
 
 const clampRound = (value: number | undefined) =>
   Math.max(0, Math.min(jorTorRounds.length - 1, Math.trunc(value ?? 0)));
+const maxWordTiles = Math.max(...jorTorRounds.map((round) => Array.from(round.word).length));
 
 export default function JorTorExpressGame({
   soundEnabled = true,
@@ -83,15 +86,9 @@ export default function JorTorExpressGame({
   );
   const completedWords =
     roundIndex + (phase === "correct" || phase === "complete" ? 1 : 0);
-  const compact = size.width < 820 || size.height < 480;
-  const tiny = size.width < 610 || size.height < 365;
-  const playHeight = Math.max(
-    180,
-    size.height - getGameHeaderLayout(size.width, size.height, jorTorRounds.length).height - (compact ? 11 : 32),
-  );
-  const pictureSize = Math.min(tiny ? 128 : compact ? 174 : 245, playHeight * 0.7);
-  const letterSize = tiny ? 58 : compact ? 70 : 88;
-  const optionSize = tiny ? 62 : compact ? 76 : 96;
+  const layout = getJorTorLayout(size.width, size.height, jorTorRounds.length, maxWordTiles);
+  const { compact, stacked, playHeight, pictureSize, letterSize, optionSize } = layout;
+  const PlayArea = stacked ? ScrollView : View;
   const {
     play: playRecordedAudio,
     stop: stopAudio,
@@ -422,11 +419,16 @@ export default function JorTorExpressGame({
         }}
       />
 
+      <PlayArea
+        style={s.playArea}
+        {...(stacked && { contentContainerStyle: s.stackedContent, showsVerticalScrollIndicator: false })}
+      >
       <Animated.View
         key={round.id}
         style={[
           s.stage,
           compact && s.stageCompact,
+          stacked && [s.stageStacked, { width: layout.stageWidth }],
           {
             opacity: roundEnter,
             transform: [
@@ -452,6 +454,7 @@ export default function JorTorExpressGame({
               borderColor: `${round.palette.accent}42`,
               backgroundColor: `${round.palette.pale}F2`,
             },
+            stacked && [s.picturePodStacked, { width: layout.podWidth }],
             pressed && s.pressed,
           ]}
         >
@@ -462,10 +465,16 @@ export default function JorTorExpressGame({
           </View>
         </Pressable>
 
-        <View style={[s.puzzle, compact && s.puzzleCompact, { minHeight: Math.min(compact ? 270 : 420, playHeight) }]}>
+        <View style={[
+          s.puzzle,
+          compact && s.puzzleCompact,
+          { minHeight: Math.min(compact ? 270 : 420, playHeight) },
+          stacked && [s.puzzleStacked, { paddingHorizontal: layout.puzzlePadding }],
+        ]}>
           <View
             style={[
               s.instructionPill,
+              stacked && s.instructionPillStacked,
               { backgroundColor: `${round.palette.pale}E8` },
             ]}
           >
@@ -494,7 +503,7 @@ export default function JorTorExpressGame({
           </View>
           <View
             testID="jor-tor-word"
-            style={s.wordRow}
+            style={[s.wordRow, stacked && { gap: layout.wordGap }]}
             accessibilityLabel={`Missing letter in ${round.roman}`}
           >
             {letters.map((character, index) => {
@@ -564,7 +573,7 @@ export default function JorTorExpressGame({
             })}
           </View>
 
-          <View style={s.choiceRow}>
+          <View style={[s.choiceRow, stacked && { gap: layout.choiceGap }]}>
             {round.choices.map((choice, index) => {
               const wrong = wrongChoice === choice.id;
               const correct = correctChoice === choice.id;
@@ -684,6 +693,7 @@ export default function JorTorExpressGame({
           </Animated.View>
         </View>
       </Animated.View>
+      </PlayArea>
 
       <Text accessibilityLiveRegion="polite" style={s.hiddenStatus}>
         {phase === "wrong"
@@ -812,6 +822,8 @@ const s = StyleSheet.create({
     elevation: 3,
   },
   roundButtonCompact: { width: 40, height: 40, minWidth: 40, borderRadius: 14 },
+  playArea: { flex: 1, minHeight: 0 },
+  stackedContent: { flexGrow: 1, justifyContent: "center" },
   stage: {
     flex: 1,
     minHeight: 0,
@@ -826,6 +838,14 @@ const s = StyleSheet.create({
     gap: 30,
   },
   stageCompact: { width: "96%", paddingTop: 2, paddingBottom: 9, gap: 14 },
+  stageStacked: {
+    flex: 0,
+    flexShrink: 0,
+    flexDirection: "column",
+    paddingTop: 12,
+    paddingBottom: 18,
+    gap: 16,
+  },
   picturePod: {
     width: "39%",
     maxWidth: 430,
@@ -843,6 +863,7 @@ const s = StyleSheet.create({
     elevation: 6,
   },
   picturePodCompact: { minWidth: 144, maxWidth: 255, borderRadius: 36 },
+  picturePodStacked: { aspectRatio: 1, minWidth: 0, maxWidth: 328, maxHeight: 328, borderRadius: 34 },
   pictureHalo: {
     alignItems: "center",
     justifyContent: "center",
@@ -874,6 +895,13 @@ const s = StyleSheet.create({
     paddingVertical: 13,
     borderRadius: 32,
   },
+  puzzleStacked: {
+    flex: 0,
+    alignSelf: "stretch",
+    minHeight: 0,
+    gap: 14,
+    paddingVertical: 14,
+  },
   instructionPill: {
     minWidth: "76%",
     minHeight: 54,
@@ -884,6 +912,7 @@ const s = StyleSheet.create({
     justifyContent: "center",
     gap: 14,
   },
+  instructionPillStacked: { minWidth: 0, maxWidth: "100%", minHeight: 48, paddingHorizontal: 10, gap: 8 },
   instructionText: {
     color: "#304C8F",
     fontSize: 30,

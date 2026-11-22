@@ -3,12 +3,14 @@ import {
   ActivityIndicator,
   AppState,
   GestureResponderEvent,
+  Image,
+  Platform,
   Pressable,
   StyleSheet,
   View,
   useWindowDimensions,
 } from "react-native";
-import { useEvent } from "expo";
+import { useEvent, useEventListener } from "expo";
 import {
   useAudioPlayer,
   useAudioPlayerStatus,
@@ -36,19 +38,22 @@ function formatTime(value: number) {
 function CompactMediaStatus({
   state,
   kind,
+  message,
   onRetry,
 }: {
   state: Exclude<ReaderState, "ready">;
   kind: "audio" | "video";
+  message?: string;
   onRetry?: () => void;
 }) {
   const isAudio = kind === "audio";
-  const label =
+  const label = message ?? (
     state === "loading"
       ? "Loading media"
       : state === "error"
         ? "Media unavailable"
-        : `Add ${isAudio ? "MP3" : "MP4"}`;
+        : `Add ${isAudio ? "MP3" : "MP4"}`
+  );
 
   if (state === "error" && onRetry) {
     return (
@@ -91,42 +96,26 @@ export function VideoStoryPlayer({
   source,
   story,
   page,
+  onFinished,
 }: {
   source?: VideoSource;
   story: Story;
-  page: StoryPage;
+  page?: StoryPage;
+  onFinished?: () => void;
 }) {
-  const player = useVideoPlayer(source ?? null, (instance) => {
-    instance.loop = false;
-    instance.timeUpdateEventInterval = 0.25;
-  });
-  const statusEvent = useEvent(player, "statusChange", {
-    status: player.status,
-  });
-  const hasSource = source != null;
-  const status = statusEvent.status;
-  const { progress: preferences } = useApp();
-  useEffect(() => {
-    player.muted = !preferences.sound;
-    if (!preferences.sound) player.pause();
-  }, [player, preferences.sound]);
-  useEffect(() => {
-    const subscription = AppState.addEventListener("change", state => {
-      if (state !== "active") player.pause();
-    });
-    return () => subscription.remove();
-  }, [player]);
-
-  if (!hasSource) {
+  const [attempt, setAttempt] = useState(0);
+  const resumeTime = useRef(0);
+  const completionReported = useRef(false);
+  if (source == null) {
     return (
       <View
         accessibilityLabel={`${story.title} video. Add MP4 to enable playback.`}
         style={styles.videoShell}
       >
         <StoryScene
-          object={page.object}
-          background={page.sky}
-          mood={page.mood}
+          object={page?.object}
+          background={page?.sky}
+          mood={page?.mood}
           illustrated={story.id === "little-seed"}
           aspectRatio={16 / 9}
           style={styles.videoPoster}
@@ -159,29 +148,130 @@ export function VideoStoryPlayer({
   }
 
   return (
+    <StreamingStoryVideo
+      key={attempt}
+      source={source}
+      poster={story.video?.poster}
+      startTime={resumeTime.current}
+      onRetry={(position) => {
+        resumeTime.current = position;
+        setAttempt((current) => current + 1);
+      }}
+      onFinished={() => {
+        if (completionReported.current) return;
+        completionReported.current = true;
+        onFinished?.();
+      }}
+    />
+  );
+}
+
+function StreamingStoryVideo({
+  source,
+  poster,
+  startTime,
+  onRetry,
+  onFinished,
+}: {
+  source: NonNullable<VideoSource>;
+  poster?: number;
+  startTime: number;
+  onRetry: (position: number) => void;
+  onFinished: () => void;
+}) {
+  const { progress: preferences } = useApp();
+  const player = useVideoPlayer(source, (instance) => {
+    instance.loop = false;
+    instance.staysActiveInBackground = false;
+  });
+  const { status } = useEvent(player, "statusChange", { status: player.status });
+  const { isPlaying } = useEvent(player, "playingChange", { isPlaying: player.playing });
+  const [readyOnce, setReadyOnce] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+  const voiceOwner = useRef(Symbol("story-video"));
+  const needsLoad = status === "loading" || status === "idle";
+  const failed = status === "error" || (needsLoad && timedOut);
+
+  useEffect(() => {
+    player.muted = !preferences.sound;
+  }, [player, preferences.sound]);
+
+  useEffect(() => {
+    const owner = voiceOwner.current;
+    appAudio.narration(owner, isPlaying && preferences.sound);
+    return () => appAudio.narration(owner, false);
+  }, [isPlaying, preferences.sound]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") player.pause();
+    });
+    return () => subscription.remove();
+  }, [player]);
+
+  useEffect(() => {
+    if (status !== "readyToPlay" || readyOnce) return;
+    setReadyOnce(true);
+    if (startTime > 0 && startTime < player.duration) player.currentTime = startTime;
+  }, [player, status, readyOnce, startTime]);
+
+  useEffect(() => {
+    if (!needsLoad) {
+      setTimedOut(false);
+      return;
+    }
+    const timeout = setTimeout(() => setTimedOut(true), 25000);
+    return () => clearTimeout(timeout);
+  }, [needsLoad]);
+
+  useEventListener(player, "playToEnd", onFinished);
+
+  return (
     <View style={styles.videoShell}>
       <VideoView
         testID="video-story-player"
         player={player}
-        nativeControls
-        contentFit="cover"
-        fullscreenOptions={{ enable: true, orientation: "landscape" }}
+        nativeControls={readyOnce && !failed}
+        contentFit="contain"
+        fullscreenOptions={{ enable: true, orientation: Platform.OS === "android" ? "default" : "landscape" }}
         playsInline
         surfaceType="textureView"
         style={styles.videoView}
       />
-      {(status === "loading" || status === "idle") && (
-        <View style={styles.videoStatusPosition}>
-          <CompactMediaStatus state="loading" kind="video" />
+      {!readyOnce && poster != null && (
+        <Image
+          source={poster}
+          resizeMode="cover"
+          style={styles.videoLoadingPoster}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        />
+      )}
+      {needsLoad && !failed && (
+        <View
+          pointerEvents="none"
+          style={[styles.videoOverlay, !readyOnce && styles.videoOverlayShade]}
+        >
+          <CompactMediaStatus
+            state="loading"
+            kind="video"
+            message={readyOnce ? "Buffering…" : "Loading video…"}
+          />
         </View>
       )}
-      {status === "error" && (
-        <View style={styles.videoStatusPosition}>
-          <CompactMediaStatus
-            state="error"
-            kind="video"
-            onRetry={() => player.replaceAsync(source).catch(() => {})}
-          />
+      {failed && (
+        <View style={[styles.videoOverlay, styles.videoOverlayShade]}>
+          <TextLabel size={15} weight="extra" color="#FFFFFF">
+            Video unavailable
+          </TextLabel>
+          <Tap
+            label="Retry video"
+            onPress={() => onRetry(player.currentTime || startTime)}
+            style={styles.videoRetry}
+          >
+            <Icon name="refresh" size={17} color="#FFFFFF" />
+            <TextLabel size={13} weight="extra" color="#FFFFFF">Try again</TextLabel>
+          </Tap>
         </View>
       )}
     </View>
@@ -297,7 +387,6 @@ export function AudioPoemPlayer({
       ),
     ),
   );
-  const immersiveArtworkHeight = immersiveArtworkWidth * (5 / 4);
 
   useEffect(() => {
     if (status.didJustFinish && !completionReported.current) {
@@ -358,8 +447,10 @@ export function AudioPoemPlayer({
           style={[
             styles.albumArt,
             immersive && {
-              width: immersiveArtworkWidth,
-              height: immersiveArtworkHeight,
+              width: "100%",
+              maxWidth: immersiveArtworkWidth,
+              height: undefined,
+              aspectRatio: 4 / 5,
             },
           ]}
         >
@@ -489,6 +580,23 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   videoView: { width: "100%", height: "100%" },
+  videoLoadingPoster: { ...StyleSheet.absoluteFillObject, width: "100%", height: "100%" },
+  videoOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+  videoOverlayShade: { backgroundColor: "#101226B8" },
+  videoRetry: {
+    minHeight: 44,
+    paddingHorizontal: 14,
+    borderRadius: 14,
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 7,
+    backgroundColor: storyTokens.color.media,
+  },
   videoPoster: { borderRadius: 0 },
   videoShade: {
     ...StyleSheet.absoluteFillObject,

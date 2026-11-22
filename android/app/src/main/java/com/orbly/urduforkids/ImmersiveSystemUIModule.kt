@@ -11,12 +11,36 @@ import com.facebook.react.module.annotations.ReactModule
 import com.facebook.react.module.model.ReactModuleInfo
 import com.facebook.react.module.model.ReactModuleInfoProvider
 
-/** A small native request API; MainActivity owns the actual system-bar policy. */
+/** A small native request API; MainActivity owns the actual window policy. */
 @ReactModule(name = ImmersiveSystemUIModule.NAME)
 class ImmersiveSystemUIModule(reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext) {
 
   override fun getName(): String = NAME
+
+  @ReactMethod
+  fun setPreferredCompactOrientation(landscape: Boolean, promise: Promise) {
+    try {
+      val scheduled = UiThreadUtil.runOnUiThread {
+        val activity = reactApplicationContext.currentActivity as? MainActivity
+        if (activity == null || activity.isFinishing || activity.isDestroyed) {
+          promise.reject("E_ACTIVITY_UNAVAILABLE", "The app's main Android activity is not available.")
+        } else {
+          try {
+            activity.setPreferredCompactOrientation(landscape)
+            promise.resolve(null)
+          } catch (error: Exception) {
+            promise.reject("E_ORIENTATION", "Unable to apply the Android orientation preference.", error)
+          }
+        }
+      }
+      if (!scheduled) {
+        promise.reject("E_ORIENTATION", "Unable to schedule the Android orientation request.")
+      }
+    } catch (error: Exception) {
+      promise.reject("E_ORIENTATION", "Unable to schedule the Android orientation request.", error)
+    }
+  }
 
   @ReactMethod
   fun hideSystemBars(promise: Promise) {

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-labelledby="gift-title">
+  <title id="gift-title">Gift and rewards</title>
+  <defs>
+    <linearGradient id="gift-face" x2="0" y2="1">
+      <stop stop-color="#D45FAA"/>
+      <stop offset=".55" stop-color="#AD397E"/>
+      <stop offset="1" stop-color="#892B72"/>
+    </linearGradient>
+  </defs>
+  <rect x="2.5" y="4.5" width="39" height="37.5" rx="13" fill="#261947" opacity=".22"/>
+  <rect x="3" y="2" width="38" height="38" rx="12" fill="#632251" stroke="#421849" stroke-width="1.65"/>
+  <rect x="4.5" y="3.5" width="35" height="33" rx="10.5" fill="url(#gift-face)"/>
+  <path d="M8 11.7a7 7 0 0 1 6.5-5.2h6.8" fill="none" stroke="#FFE0F2" stroke-opacity=".64" stroke-width="1.45" stroke-linecap="round"/>
+  <path d="M21.9 17c-3.8-.9-6.1-2.1-6.1-4.3 0-1.4 1.1-2.3 2.5-2.2 2.3.2 3.5 3.6 3.7 6.4m0 .1c3.9-.9 6.2-2.1 6.2-4.3 0-1.4-1.1-2.3-2.5-2.2-2.3.2-3.5 3.6-3.7 6.4" fill="none" stroke="#FFE295" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13.9 20.4h16.2v7.1a1.9 1.9 0 0 1-1.9 1.9H15.8a1.9 1.9 0 0 1-1.9-1.9Z" fill="#FFF5D9"/>
+  <rect x="12.2" y="16.5" width="19.6" height="4.65" rx="1.55" fill="#FFF9E9"/>
+  <path d="M20.4 16.5h3.2v12.9h-3.2Z" fill="#F2AC36"/>
+</svg>

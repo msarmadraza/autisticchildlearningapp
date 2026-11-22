@@ -9,6 +9,7 @@ export const initialProgress: Progress = {
   completed: [],
   stickers: [],
   sound: true,
+  dashboardMusic: true,
   motion: true,
   dailyGoal: 5,
   activeDates: [],
@@ -74,6 +75,7 @@ export function restoreProgress(value: unknown): Progress {
       ? [...new Set(p.stickers.filter((x) => stickerOrder.includes(x)))]
       : [],
     sound: p.sound !== false,
+    dashboardMusic: p.dashboardMusic !== false,
     motion: p.motion !== false,
     dailyGoal: [3, 5, 10].includes(p.dailyGoal!) ? p.dailyGoal! : 5,
     activeDates: Array.isArray(p.activeDates)

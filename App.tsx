@@ -46,6 +46,7 @@ import PreAppLoadingScreen from "./components/PreAppLoadingScreen";
 import RouteTransition from "./components/RouteTransition";
 import { isPreloadRoute, preloadActivityRoute } from "./data/activity-preload";
 import { categories } from "./data/learning";
+import { getStoryById } from "./data/stories";
 import useAppAudio from "./components/useAppAudio";
 
 const screens: Record<RouteName, React.ComponentType> = {
@@ -80,10 +81,18 @@ function Shell() {
   const { width, height } = useWindowDimensions();
   const [showLaunchLoader, setShowLaunchLoader] = useState(true);
   const activity = showLaunchLoader || isLandscapeActivity(route.name);
-  useActivityOrientation(activity);
+  const preferLandscape =
+    activity ||
+    route.name === "home" ||
+    (route.name === "story" && getStoryById(route.params?.id).kind === "STORY");
+  useActivityOrientation(preferLandscape);
+  const homeBackdrop = route.name === "home";
   const landscape = width > height;
   const tabletSized = Math.min(width, height) >= 600;
-  const desktop = !landscape && (width >= 900 || tabletSized);
+  const desktop =
+    !landscape &&
+    (width >= 900 || tabletSized) &&
+    (Platform.OS !== "android" || (width >= 720 && height >= 740));
   const [menuOpen, setMenuOpen] = useState(false);
   const levelStatus = getLevelStatus(progress.completed.length);
   const [unlocked, setUnlocked] = useState(false);
@@ -108,7 +117,9 @@ function Shell() {
                 ? "Urdu Letter Match"
                 : "Your activity";
   const routeLoading = routeNeedsPreload && preparedRouteKey !== routeKey;
-  useAppAudio(progress.sound, !showLaunchLoader && !routeLoading && route.name === "home", routeKey);
+  const playDashboardMusic =
+    progress.dashboardMusic && !showLaunchLoader && !routeLoading && route.name === "home";
+  useAppAudio(progress.sound, playDashboardMusic, routeKey);
 
   useEffect(() => {
     if (!landscape) setMenuOpen(false);
@@ -343,91 +354,93 @@ function Shell() {
         </View>
       )}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <View
-          testID="dashboard-topbar"
-          style={[
-            s.topbar,
-            {
-              paddingHorizontal: desktop
-                ? 34
-                : width < dashboardTokens.breakpoint.narrow
-                  ? 12
-                  : 20,
-              minHeight: desktop ? 78 : dashboardTokens.size.topbar,
-            },
-          ]}
-        >
-          {landscape ? (
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-              <Tap
-                label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-                sound={menuOpen ? "panel-close" : "panel-open"}
-                onPress={() => setMenuOpen(!menuOpen)}
-                style={s.roundIcon}
-              >
-                <Icon name={menuOpen ? "close" : "menu"} size={22} color={colors.purple} />
-              </Tap>
-              <Brand compact mini />
-            </View>
-          ) : !desktop ? (
-            <View testID="dashboard-topbar-brand">
-              <Brand compact mini={width < dashboardTokens.breakpoint.narrow} />
-            </View>
-          ) : <View />}
+        {!homeBackdrop && (
           <View
-            testID="dashboard-topbar-actions"
+            testID="dashboard-topbar"
             style={[
-              s.topbarActions,
-              { gap: width < dashboardTokens.breakpoint.narrow ? 6 : 8 },
+              s.topbar,
+              {
+                paddingHorizontal: desktop
+                  ? 34
+                  : width < dashboardTokens.breakpoint.narrow
+                    ? 12
+                    : 20,
+                minHeight: desktop ? 78 : dashboardTokens.size.topbar,
+              },
             ]}
           >
-            <Tap
-              label="Parent corner"
-              onPress={() => navigate("parents")}
-              style={s.roundIcon}
+            {landscape ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Tap
+                  label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+                  sound={menuOpen ? "panel-close" : "panel-open"}
+                  onPress={() => setMenuOpen(!menuOpen)}
+                  style={s.roundIcon}
+                >
+                  <Icon name={menuOpen ? "close" : "menu"} size={22} color={colors.purple} />
+                </Tap>
+                <Brand compact mini />
+              </View>
+            ) : !desktop ? (
+              <View testID="dashboard-topbar-brand">
+                <Brand compact mini={width < dashboardTokens.breakpoint.narrow} />
+              </View>
+            ) : <View />}
+            <View
+              testID="dashboard-topbar-actions"
+              style={[
+                s.topbarActions,
+                { gap: width < dashboardTokens.breakpoint.narrow ? 6 : 8 },
+              ]}
             >
-              <Icon name="shield-checkmark-outline" size={20} color="#73938B" />
-            </Tap>
-            <Tap
-              label={
-                progress.sound
-                  ? "Turn sound preference off"
-                  : "Turn sound preference on"
-              }
-              onPress={() => {
-                updateProgress({ sound: !progress.sound });
-                showHint(
+              <Tap
+                label="Parent corner"
+                onPress={() => navigate("parents")}
+                style={s.roundIcon}
+              >
+                <Icon name="shield-checkmark-outline" size={20} color="#73938B" />
+              </Tap>
+              <Tap
+                label={
                   progress.sound
-                    ? "Sound preference off"
-                    : "Sound on",
-                );
-              }}
-              style={s.roundIcon}
-            >
-              <Icon
-                name={
-                  progress.sound ? "volume-high-outline" : "volume-mute-outline"
+                    ? "Turn sound preference off"
+                    : "Turn sound preference on"
                 }
-                size={21}
-                color="#73938B"
+                onPress={() => {
+                  updateProgress({ sound: !progress.sound });
+                  showHint(
+                    progress.sound
+                      ? "Sound preference off"
+                      : "Sound on",
+                  );
+                }}
+                style={s.roundIcon}
+              >
+                <Icon
+                  name={
+                    progress.sound ? "volume-high-outline" : "volume-mute-outline"
+                  }
+                  size={21}
+                  color="#73938B"
+                />
+              </Tap>
+              <LevelProfileButton
+                avatar={progress.avatar}
+                progress={levelStatus.progress}
+                level={levelStatus.level}
+                showLabelBeside={desktop}
+                onPress={() => navigate("profile")}
               />
-            </Tap>
-            <LevelProfileButton
-              avatar={progress.avatar}
-              progress={levelStatus.progress}
-              level={levelStatus.level}
-              showLabelBeside={desktop}
-              onPress={() => navigate("profile")}
-            />
+            </View>
           </View>
-        </View>
+        )}
         <RouteTransition
           key={routeKey}
           motion={progress.motion}
         >
           <Current />
         </RouteTransition>
-        {!tabletSized && (
+        {!homeBackdrop && (!tabletSized || (!landscape && !desktop)) && (
           <View style={s.bottomNav}>
             {[navigation[0], navigation[1], navigation[3], navigation[5]].map(
               (n) => (

@@ -26,6 +26,7 @@ export type Progress = {
   completed: string[];
   stickers: string[];
   sound: boolean;
+  dashboardMusic: boolean;
   motion: boolean;
   dailyGoal: number;
   activeDates: string[];

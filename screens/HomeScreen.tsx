@@ -1,183 +1,246 @@
-import React, { useEffect, useRef, useState } from "react";
-import { StyleSheet, View, useWindowDimensions } from "react-native";
+import React, { useState } from "react";
+import { ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import {
-  AdventureHero,
   DashboardStateCard,
-  LearningPath,
-  LearningPathCard,
+  UrduKidsBrand,
+  WinterArtButton,
+  WinterBackdrop,
+  WinterMascot,
+  WinterTile,
+  WinterTileItem,
 } from "../components/Dashboard";
-import { Screen, TextLabel } from "../components/ui";
 import { useApp } from "../context/AppContext";
 import { RouteName } from "../context/types";
-import { colors, dashboardTokens } from "../theme";
+import { dashboardTokens } from "../theme";
 
-type HomePath = LearningPath & { route: RouteName };
+type WinterPath = WinterTileItem & { route: RouteName; params?: Record<string, any> };
 
-const paths: HomePath[] = [
+const TILE_COLUMNS = 5;
+const TILE_GAP_RATIO = 0.085;
+const GRID_HEIGHT_RATIO = 2 + TILE_GAP_RATIO;
+const GRID_WIDTH_RATIO = TILE_COLUMNS + (TILE_COLUMNS - 1) * TILE_GAP_RATIO;
+const MASCOT_HEIGHT_RATIO = 0.96;
+const MASCOT_COLUMN_RATIO = 0.58;
+const MASCOT_GAP_RATIO = 0.15;
+const GRID_TOP_PADDING = 8;
+const MAX_TILE_SIZE = 232;
+
+const winterTiles: WinterPath[] = [
   {
-    title: "Learn",
-    subtitle: "Fun lessons to build Urdu words.",
-    shortSubtitle: "Urdu lessons",
-    route: "learn",
-    tint: "#F4F9E7",
-    ink: "#328B22",
-    image: require("../assets/review-v2/mascots/learn-reading.webp"),
-    icon: require("../assets/review-v2/graphics/learn-tile.webp"),
+    id: "alphabets",
+    title: "Alphabets",
+    accent: "#2F9E8F",
+    route: "lesson",
+    params: { category: "alphabets" },
+    cover: require("../assets/dashboard/winter-tiles/alphabets.webp"),
   },
   {
+    id: "numbers",
+    title: "Numbers",
+    accent: "#7026E9",
+    route: "lesson",
+    params: { category: "numbers" },
+    cover: require("../assets/dashboard/winter-tiles/numbers-apples.webp"),
+  },
+  {
+    id: "trace-write",
     title: "Trace & Write",
-    subtitle: "Trace letters and write with confidence.",
-    shortSubtitle: "Write letters",
+    accent: "#B14FE0",
     route: "trace",
-    tint: "#F6EEFF",
-    ink: "#7026E9",
-    image: require("../assets/review-v2/mascots/trace-pencil.webp"),
-    icon: require("../assets/review-v2/graphics/trace-pencil.webp"),
+    cover: require("../assets/dashboard/winter-tiles/trace-write.webp"),
   },
   {
-    title: "Games",
-    subtitle: "Play games and learn happily.",
-    shortSubtitle: "Learning games",
-    route: "games",
-    tint: "#FFF4E5",
-    ink: "#D95708",
-    image: require("../assets/review-v2/mascots/games-goggles.webp"),
-    icon: require("../assets/review-v2/graphics/games-controller.webp"),
-  },
-  {
+    id: "stories-poems",
     title: "Stories & Poems",
-    subtitle: "Read, listen and enjoy Urdu rhymes.",
-    shortSubtitle: "Poems & stories",
+    accent: "#4C6FE0",
     route: "stories",
-    tint: "#EDF6FF",
-    ink: "#1459D6",
-    image: require("../assets/review-v2/mascots/stories-book.webp"),
-    icon: require("../assets/review-v2/graphics/stories-book.webp"),
+    cover: require("../assets/dashboard/winter-tiles/stories-poems-open-book.webp"),
+  },
+  {
+    id: "balloon-pop",
+    title: "Balloon Pop",
+    accent: "#1C9AD6",
+    route: "balloonPop",
+    cover: require("../assets/dashboard/winter-tiles/balloon-pop.webp"),
+  },
+  {
+    id: "missing-letter",
+    title: "Missing Letter",
+    accent: "#C23B8E",
+    route: "jorTor",
+    cover: require("../assets/dashboard/winter-tiles/missing-letter.webp"),
+  },
+  {
+    id: "letter-match",
+    title: "Letter Match",
+    accent: "#D98B1F",
+    route: "letterMatch",
+    cover: require("../assets/dashboard/winter-tiles/letter-match.webp"),
+  },
+  {
+    id: "peekaboo-pairs",
+    title: "Peekaboo Pairs",
+    accent: "#3F7FE0",
+    route: "game",
+    params: { type: "memory" },
+    cover: require("../assets/dashboard/winter-tiles/peekaboo-pairs.webp"),
+  },
+  {
+    id: "more-to-learn",
+    title: "More to Learn",
+    accent: "#E0572A",
+    route: "learn",
+    wide: true,
+    cover: require("../assets/dashboard/winter-tiles/more-to-learn-body-parts.webp"),
   },
 ];
 
 export default function HomeScreen() {
-  const { navigate } = useApp();
-  const { width, height, fontScale } = useWindowDimensions();
+  const { navigate, progress, updateProgress } = useApp();
+  const { width, height } = useWindowDimensions();
   const [contentWidth, setContentWidth] = useState(0);
-  const [copyHeights, setCopyHeights] = useState<{ key: string; values: Record<string, number> }>({ key: "", values: {} });
-  const [celebrate, setCelebrate] = useState(false);
-  const celebrationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [gridViewportHeight, setGridViewportHeight] = useState(0);
 
-  useEffect(
-    () => () => {
-      if (celebrationTimer.current) clearTimeout(celebrationTimer.current);
-    },
-    [],
-  );
-
-  const startLesson = () => {
-    setCelebrate(true);
-    if (celebrationTimer.current) clearTimeout(celebrationTimer.current);
-    celebrationTimer.current = setTimeout(() => setCelebrate(false), 900);
-    navigate("lesson", { category: "alphabets" });
-  };
-
-  const twoColumns = width > height && contentWidth >= 270 && fontScale <= 1.2;
-  const denseLandscape = width > height && height <= 430 && width >= 680 && contentWidth > 0 && fontScale <= 1.2;
-  const compactCards = twoColumns && contentWidth < 680 && !denseLandscape;
-  const columnGap = denseLandscape ? 8 : 14;
-  const heroWidth = denseLandscape ? contentWidth * 0.38 : contentWidth;
-  const gridWidth = denseLandscape ? contentWidth - heroWidth - 12 : contentWidth;
-  const cardWidth: number | `${number}%` = twoColumns
-    ? Math.max(0, (gridWidth - columnGap) / 2)
-    : contentWidth || "100%";
   const horizontalPadding =
     width < dashboardTokens.breakpoint.narrow ? 14 : width < 500 ? 20 : 32;
-  const cardLayoutKey = `${cardWidth}:${compactCards}:${denseLandscape}:${fontScale}`;
-  // Measure intrinsic copy, not the stretched card. The longest title and
-  // description set one shared height, recalculated after width/font changes.
-  const minimumCardHeight = copyHeights.key === cardLayoutKey
-    ? Math.max(118, ...Object.values(copyHeights.values).map((value) => Math.ceil(value) + 22))
-    : 118;
+  const wordmarkWidth = Math.round(Math.min(360, width * 0.72, height * 0.61));
+  const actionSize = Math.round(
+    Math.max(dashboardTokens.size.touch, Math.min(64, width * 0.15, height * 0.14)),
+  );
+  const gridBottomPadding = height < 500 ? 12 : 30;
+  const showMascot = contentWidth >= (width > height ? 380 : 460);
+  const mascotWidthRatio = showMascot
+    ? GRID_HEIGHT_RATIO * MASCOT_HEIGHT_RATIO * MASCOT_COLUMN_RATIO + MASCOT_GAP_RATIO
+    : 0;
+  const blockWidthLimit = showMascot ? Math.min(contentWidth, width * 0.81) : contentWidth;
+  const tileWidthLimit = (blockWidthLimit || width - horizontalPadding * 2) /
+    (GRID_WIDTH_RATIO + mascotWidthRatio);
+  const tileHeightLimit = gridViewportHeight > 0
+    ? (gridViewportHeight - GRID_TOP_PADDING - gridBottomPadding) / GRID_HEIGHT_RATIO
+    : MAX_TILE_SIZE;
+  const tileUnit = Math.max(
+    dashboardTokens.size.touch,
+    Math.floor(Math.min(MAX_TILE_SIZE, tileWidthLimit, tileHeightLimit)),
+  );
+  const gridGap = Math.floor(tileUnit * TILE_GAP_RATIO);
+  const gridContentWidth = TILE_COLUMNS * tileUnit + (TILE_COLUMNS - 1) * gridGap;
+  const gridContentHeight = 2 * tileUnit + gridGap;
+  const mascotSize = Math.floor(gridContentHeight * MASCOT_HEIGHT_RATIO);
+  const mascotColumnWidth = Math.floor(mascotSize * MASCOT_COLUMN_RATIO);
+  const mascotGap = showMascot ? Math.floor(tileUnit * MASCOT_GAP_RATIO) : 0;
+  const blockWidth = gridContentWidth + (showMascot ? mascotColumnWidth + mascotGap : 0);
 
   return (
-    <Screen
-      background="#FFFFFF"
-      contentStyle={{
-        maxWidth: 1040,
-        paddingHorizontal: horizontalPadding,
-        paddingTop: denseLandscape ? 12 : 16,
-        paddingBottom: denseLandscape ? 12 : 30,
-        gap: 0,
-      }}
-    >
-      <View
-        testID="dashboard-content"
-        onLayout={(event) => setContentWidth(event.nativeEvent.layout.width)}
-        style={[styles.content, denseLandscape && styles.contentDense]}
+    <View style={styles.screen}>
+      <WinterBackdrop height={height} />
+      <View style={styles.topBrandRow}>
+        <UrduKidsBrand width={wordmarkWidth} />
+      </View>
+      <ScrollView
+        onLayout={(event) => setGridViewportHeight(event.nativeEvent.layout.height)}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingHorizontal: horizontalPadding, paddingBottom: gridBottomPadding },
+        ]}
       >
-        <View style={denseLandscape ? { width: heroWidth } : undefined}>
-          <AdventureHero celebrating={celebrate} onPress={startLesson} dense={denseLandscape} />
-        </View>
+        <View
+          testID="dashboard-content"
+          onLayout={(event) => setContentWidth(event.nativeEvent.layout.width)}
+          style={styles.content}
+        >
+          <View style={[styles.block, { width: blockWidth, gap: mascotGap }]}>
+            {showMascot && (
+              <WinterMascot size={mascotSize} width={mascotColumnWidth} />
+            )}
 
-        <View style={denseLandscape ? { width: gridWidth } : styles.menuContent}>
-
-        <View style={[styles.sectionHeading, denseLandscape && styles.sectionHeadingDense]}>
-          <TextLabel size={denseLandscape ? 16 : 22} color={colors.navy} weight="black">
-            Pick a happy path
-          </TextLabel>
-          {!denseLandscape && (
-            <TextLabel size={13} color={colors.muted} weight="semibold">
-              Four playful ways to learn today
-            </TextLabel>
-          )}
-        </View>
-
-        {paths.length ? (
-          <View testID="dashboard-path-grid" style={[styles.pathGrid, denseLandscape && styles.pathGridDense]}>
-            {paths.map((item) => {
-              const slug = item.title.toLowerCase().replace(/[^a-z]+/g, "-");
-              return (
-                <View
-                  key={`${item.title}:${cardLayoutKey}`}
-                  style={{ width: cardWidth, maxWidth: "100%" }}
-                >
-                  <LearningPathCard
+            {winterTiles.length ? (
+              <View
+                testID="dashboard-tile-grid"
+                style={[styles.tileGrid, { width: gridContentWidth, gap: gridGap }]}
+              >
+                {winterTiles.map((item) => (
+                  <WinterTile
+                    key={item.id}
                     item={item}
-                    compact={compactCards}
-                    dense={denseLandscape}
-                    minimumHeight={minimumCardHeight}
-                    onCopyHeight={(copyHeight) => setCopyHeights((current) => {
-                      const values = current.key === cardLayoutKey ? current.values : {};
-                      if (values[item.route] === copyHeight) return current;
-                      return { key: cardLayoutKey, values: { ...values, [item.route]: copyHeight } };
-                    })}
-                    testID={`path-card-${slug}`}
-                    onPress={() => navigate(item.route)}
+                    size={tileUnit}
+                    gap={gridGap}
+                    testID={`winter-tile-${item.id}`}
+                    onPress={() => navigate(item.route, item.params)}
                   />
-                </View>
-              );
-            })}
+                ))}
+              </View>
+            ) : (
+              <DashboardStateCard variant="empty" />
+            )}
           </View>
-        ) : (
-          <DashboardStateCard variant="empty" />
-        )}
+        </View>
+      </ScrollView>
+      <View style={[styles.footer, { paddingHorizontal: horizontalPadding }]}>
+        <View
+          testID="dashboard-action-row"
+          style={[styles.actionRow, contentWidth > 0 && { maxWidth: blockWidth }]}
+        >
+          <WinterArtButton
+            testID="parent-corner-button"
+            control="parents"
+            label="For Parents"
+            size={actionSize}
+            onPress={() => navigate("parents")}
+          />
+          <View style={styles.actionRowRight}>
+            <WinterArtButton
+              testID="sound-toggle-button"
+              control="sound"
+              label={progress.dashboardMusic ? "Mute dashboard music" : "Unmute dashboard music"}
+              size={actionSize}
+              muted={!progress.dashboardMusic}
+              onPress={() => updateProgress({ dashboardMusic: !progress.dashboardMusic })}
+            />
+            <WinterArtButton
+              testID="rewards-button"
+              control="rewards"
+              label="Your rewards"
+              size={actionSize}
+              onPress={() => navigate("profile")}
+            />
+          </View>
         </View>
       </View>
-    </Screen>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    width: "100%",
-    gap: dashboardTokens.spacing.section,
+  screen: { flex: 1, backgroundColor: "#8FC6E8" },
+  scrollContent: { flexGrow: 1, paddingTop: GRID_TOP_PADDING },
+  topBrandRow: {
+    alignItems: "center",
+    paddingTop: 12,
   },
-  contentDense: { flexDirection: "row", gap: 12 },
-  menuContent: { gap: dashboardTokens.spacing.section },
-  sectionHeading: { gap: 1 },
-  sectionHeadingDense: { height: 24, justifyContent: "center" },
-  pathGrid: {
+  footer: { paddingBottom: 14 },
+  actionRow: {
+    alignSelf: "center",
     width: "100%",
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 14,
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
   },
-  pathGridDense: { gap: 8 },
+  actionRowRight: { flexDirection: "row", gap: 10 },
+  content: {
+    flex: 1,
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  block: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+  },
+  tileGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignContent: "flex-start",
+  },
 });

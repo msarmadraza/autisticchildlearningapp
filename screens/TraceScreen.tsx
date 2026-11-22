@@ -429,7 +429,7 @@ export default function TraceScreen() {
         accessibilityElementsHidden={!!result}
         importantForAccessibility={result ? "no-hide-descendants" : "auto"}
       >
-        <View style={s.leftRail}>
+        <View style={[s.leftRail, sizes.stacked && [s.stackedRail, { left: 8, gap: sizes.railGap }]]}>
           <ActivityButton
             icon="arrow-back"
             label="Go back"
@@ -451,7 +451,7 @@ export default function TraceScreen() {
             }}
           />
         </View>
-        <View style={s.center}>
+        <View style={[s.center, sizes.stacked && { paddingTop: sizes.topReserved, paddingBottom: sizes.bottomReserved }]}>
           <View
             testID="tracing-canvas"
             onLayout={(e) => {
@@ -563,7 +563,7 @@ export default function TraceScreen() {
           </View>
           <View
             pointerEvents="none"
-            style={s.progress}
+            style={[s.progress, sizes.stacked && { bottom: sizes.paletteBottom + sizes.paletteHeight + 5 }]}
             accessibilityRole="progressbar"
             testID="tracing-progress"
             aria-valuemin={0}
@@ -590,7 +590,10 @@ export default function TraceScreen() {
             )}
           </View>
         </View>
-        <View style={s.rightRail}>
+        <View style={[
+          s.rightRail,
+          sizes.stacked && [s.stackedRail, { right: 8, gap: sizes.railGap, top: sizes.splitToolbar ? 58 : 6 }],
+        ]}>
           <ActivityButton
             icon={demo ? "hand-left-outline" : "play"}
             label={demo ? "Back to tracing" : "Watch how to write"}
@@ -603,7 +606,7 @@ export default function TraceScreen() {
             label="Restart this letter"
             onPress={redo}
           />
-          <View style={{ flex: 1 }} />
+          {!sizes.stacked && <View style={{ flex: 1 }} />}
           {demo && !progress.motion && letter.steps.length > 1 ? (
             <ActivityButton
               icon="play-skip-forward"
@@ -626,10 +629,16 @@ export default function TraceScreen() {
           style={[
             s.palette,
             {
-              top: sizes.paletteTop,
               gap: swatchGap,
               padding: palettePadding,
             },
+            sizes.stacked ? {
+              bottom: sizes.paletteBottom,
+              width: sizes.paletteWidth,
+              right: (width - sizes.paletteWidth) / 2,
+              flexDirection: "row",
+              flexWrap: "wrap",
+            } : { top: sizes.paletteTop },
           ]}
         >
           {crayons.map((c) => (
@@ -659,7 +668,7 @@ export default function TraceScreen() {
             </Tap>
           ))}
         </View>
-        <View
+        {coachHeight > 0 && <View
           testID="tracing-mascot"
           accessible
           accessibilityLabel="Bhalu points toward the tracing path"
@@ -680,7 +689,7 @@ export default function TraceScreen() {
             accessible={false}
             style={s.coachImage}
           />
-        </View>
+        </View>}
       </View>
       {result && (
         <View style={s.completionOverlay} accessibilityViewIsModal>
@@ -838,6 +847,13 @@ const s = StyleSheet.create({
     alignItems: "center",
     gap: 10,
     zIndex: 2,
+  },
+  stackedRail: {
+    position: "absolute",
+    top: 6,
+    width: "auto",
+    padding: 0,
+    flexDirection: "row",
   },
   center: {
     flex: 1,

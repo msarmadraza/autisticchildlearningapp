@@ -62,6 +62,21 @@ in `assets/little-numbers/audio/`, with explicit final-count markers driving 55
 object highlights. All eight Learn pages contain 106 individual clips in total.
 See `docs/little-numbers-audio.md` for regeneration and counting-timing details.
 
+The 5 November 2026 pronunciation review is installed for ten lessons:
+عین، غین، بڑی یے / تکیے، رے، جیم، تے / تتلی، the تتلی word lesson,
+تین تتلیاں، نیلا، and پیر. The user selected D for غین، رے، and جیم; B is
+used for the other accepted corrections. The voice and model settings are
+unchanged. Native lesson transcripts remain separate from the actual
+pronunciation aliases in alignment metadata. See
+`docs/urdu-pronunciation-review.md` for selections and timing provenance.
+
+After recutting an older category master, restore these approved takes and
+their compressed runtime copies without another API request:
+
+```powershell
+node scripts/install-reviewed-urdu-audio.cjs
+```
+
 ## Regeneration
 
 Provide the key only through the environment or standard input. Never commit it.

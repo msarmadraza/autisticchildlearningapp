@@ -33,6 +33,7 @@ import { fonts } from "../theme";
 import useRecordedGameAudio from "./useRecordedGameAudio";
 import GameHeader, { getGameHeaderLayout } from "./GameHeader";
 import { useFullBleedActivityBackground } from "./ActivityStage";
+import { getBalloonTrack } from "./balloon-track-layout";
 
 type Point = { x: number; y: number };
 type GamePhase = "intro" | "playing" | "popping" | "complete";
@@ -72,6 +73,7 @@ type BalloonProps = {
   fieldTop: number;
   fieldHeight: number;
   size: number;
+  horizontalTravel?: number;
   active: boolean;
   animationsEnabled: boolean;
   onCorrect: (point: Point) => void;
@@ -115,6 +117,7 @@ function FloatingBalloon({
   fieldTop,
   fieldHeight,
   size,
+  horizontalTravel,
   active,
   animationsEnabled,
   onCorrect,
@@ -140,6 +143,8 @@ function FloatingBalloon({
   const popped = useRef(false);
   const balloonHeight = size * 1.1;
   const totalHeight = size * 1.53;
+  const swing = horizontalTravel === undefined ? motion.swayPx : Math.min(motion.swayPx, horizontalTravel * 0.55);
+  const wobbleDistance = horizontalTravel === undefined ? 10 : Math.min(10, horizontalTravel * 0.2);
 
   const stopLoops = () => {
     riseAnimation.current?.stop();
@@ -162,8 +167,9 @@ function FloatingBalloon({
 
     if (!animationsEnabled) {
       // Keep stationary balloons fully inside the reserved field as well.
-      rise.setValue(8 + Math.max(0, fieldHeight - totalHeight - 16) * index / 3);
-      cycleX.setValue((index % 2 === 0 ? -1 : 1) * (5 + index * 2));
+      const inset = Math.min(8, Math.max(0, fieldHeight - totalHeight) / 2);
+      rise.setValue(inset + Math.max(0, fieldHeight - totalHeight - 16) * index / 3);
+      cycleX.setValue((index % 2 === 0 ? -1 : 1) * Math.min(5 + index * 2, horizontalTravel ?? Infinity));
       return;
     }
 
@@ -174,7 +180,7 @@ function FloatingBalloon({
       // horizontal bias, wait and speed prevent a repeating conveyor pattern.
       const startY =
         fieldHeight + 18 + size * startDepthRatio + Math.random() * size * 0.24;
-      const horizontalBias = (Math.random() - 0.5) * Math.min(34, size * 0.34);
+      const horizontalBias = (Math.random() - 0.5) * Math.min(34, size * 0.34, (horizontalTravel ?? Infinity) * 0.5);
       const waitMs = firstCycle
         ? motion.delayMs
         : 180 + Math.round(Math.random() * 980);
@@ -206,13 +212,13 @@ function FloatingBalloon({
     const swayLoop = Animated.loop(
       Animated.sequence([
         Animated.timing(sway, {
-          toValue: motion.swayPx,
+          toValue: swing,
           duration: motion.swayDurationMs,
           easing: Easing.inOut(Easing.sin),
           useNativeDriver: false,
         }),
         Animated.timing(sway, {
-          toValue: -motion.swayPx,
+          toValue: -swing,
           duration: Math.round(motion.swayDurationMs * 1.12),
           easing: Easing.inOut(Easing.sin),
           useNativeDriver: false,
@@ -239,15 +245,16 @@ function FloatingBalloon({
     choice.id,
     fieldHeight,
     fieldTop,
+    horizontalTravel,
     index,
     motion.delayMs,
     motion.durationMs,
     motion.swayDurationMs,
-    motion.swayPx,
     rise,
     size,
     startDepthRatio,
     sway,
+    swing,
     totalHeight,
     wobble,
     pop,
@@ -371,11 +378,11 @@ function FloatingBalloon({
 
   const wobbleX = wobble.interpolate({
     inputRange: [-1, 0, 1],
-    outputRange: [-10, 0, 10],
+    outputRange: [-wobbleDistance, 0, wobbleDistance],
   });
   const wobbleRotation = wobble.interpolate({
     inputRange: [-1, 0, 1],
-    outputRange: ["-8deg", "0deg", "8deg"],
+    outputRange: horizontalTravel === undefined ? ["-8deg", "0deg", "8deg"] : ["0deg", "0deg", "0deg"],
   });
   const scaleX = pop.interpolate({
     inputRange: [0, 0.3, 0.58, 1],
@@ -617,7 +624,7 @@ function GoldenLearningObject({
     bob.setValue(0);
 
     if (!animationsEnabled) {
-      rise.setValue(Math.max(30, fieldHeight * 0.5));
+      rise.setValue(Math.min(Math.max(30, fieldHeight * 0.5), Math.max(0, fieldHeight - size)));
       return;
     }
 
@@ -949,14 +956,13 @@ export default function UrduBalloonPopGame({
   const targetTop = headerLayout.height + 4;
   const targetLeft = (size.width - targetWidth) / 2;
   const fieldTop = targetTop + targetSize + 8;
-  const fieldHeight = Math.max(100, size.height - fieldTop);
+  const fieldHeight = Math.max(1, size.height - fieldTop);
   const fieldLeft = veryCompact ? 8 : 15;
   const fieldRight = veryCompact ? 8 : 15;
-  const fieldWidth = Math.max(300, size.width - fieldLeft - fieldRight);
-  const balloonSize = clamp(
-    fieldWidth / 4.22,
-    76,
-    veryCompact ? 106 : compact ? 116 : 126,
+  const fieldWidth = Math.max(1, size.width - fieldLeft - fieldRight);
+  const balloonSize = Math.min(
+    clamp(fieldWidth / 4.22, 76, veryCompact ? 106 : compact ? 116 : 126),
+    Math.max(48, (fieldHeight - 12) / 1.53),
   );
   const targetDestination = {
     x: targetLeft + targetWidth / 2,
@@ -972,10 +978,13 @@ export default function UrduBalloonPopGame({
   const introDeltaX = targetDestination.x - size.width / 2;
   const introDeltaY = targetDestination.y - (introTop + introSize * 0.54);
   const learningObjectSize = veryCompact ? 58 : compact ? 66 : 74;
+  const learningObjectEdge = fieldWidth < 504
+    ? 6 + Math.min(52, learningObjectSize * 0.72) / 2 + learningObjectSize * 0.14
+    : 5;
   const learningObjectLeft = clamp(
     fieldLeft + learningObjectXRatio * fieldWidth - learningObjectSize / 2,
-    fieldLeft + 5,
-    size.width - fieldRight - learningObjectSize - 5,
+    fieldLeft + learningObjectEdge,
+    size.width - fieldRight - learningObjectSize - learningObjectEdge,
   );
   const objectFocusStart = objectFocus?.start ?? {
     x: size.width / 2,
@@ -1394,17 +1403,18 @@ export default function UrduBalloonPopGame({
         style={[StyleSheet.absoluteFill, {overflow:"hidden"}]}>
       {(phase === "playing" || phase === "popping") &&
         waveItems.map((item, index) => {
-          const itemSize = balloonSize * item.sizeScale;
+          const track = getBalloonTrack(fieldLeft, fieldWidth, waveItems.map(({ xRatio }) => xRatio), index, balloonSize * item.sizeScale);
           return (
             <FloatingBalloon
               key={`${round.id}-${waveIndex}-${item.choice.id}`}
               item={item}
               round={round}
               index={index}
-              left={fieldLeft + item.xRatio * fieldWidth - itemSize / 2}
+              left={track.left}
               fieldTop={fieldTop}
               fieldHeight={fieldHeight}
-              size={itemSize}
+              size={track.size}
+              horizontalTravel={track.horizontalTravel}
               active={phase === "playing"}
               animationsEnabled={animationsEnabled}
               onCorrect={handleCorrect}

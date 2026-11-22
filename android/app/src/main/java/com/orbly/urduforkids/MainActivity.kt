@@ -1,5 +1,6 @@
 package com.orbly.urduforkids
 
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
@@ -16,6 +17,8 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 import expo.modules.ReactActivityDelegateWrapper
 
 class MainActivity : ReactActivity() {
+  private var preferLandscapeOnPhone: Boolean? = null
+
   override fun onCreate(savedInstanceState: Bundle?) {
     // Set the theme to AppTheme BEFORE onCreate to support
     // coloring the background, status bar, and navigation bar.
@@ -48,7 +51,42 @@ class MainActivity : ReactActivity() {
 
   override fun onConfigurationChanged(newConfig: Configuration) {
     super.onConfigurationChanged(newConfig)
+    applyCompactOrientation(newConfig)
     window.decorView.post { enterImmersiveMode() }
+  }
+
+  /** Keep familiar full-screen phone behavior without locking adaptive windows. */
+  fun setPreferredCompactOrientation(landscape: Boolean) {
+    preferLandscapeOnPhone = landscape
+    applyCompactOrientation(resources.configuration)
+  }
+
+  private fun applyCompactOrientation(
+    config: Configuration,
+    multiWindow: Boolean = isInMultiWindowMode,
+  ) {
+    val landscape = preferLandscapeOnPhone ?: return
+    val smallestWidth = config.smallestScreenWidthDp
+    val orientation = when {
+      multiWindow || smallestWidth <= 0 || smallestWidth >= 600 ->
+        ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+      landscape -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+      else -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
+    if (requestedOrientation != orientation) requestedOrientation = orientation
+  }
+
+  override fun onMultiWindowModeChanged(inMultiWindowMode: Boolean, newConfig: Configuration) {
+    super.onMultiWindowModeChanged(inMultiWindowMode, newConfig)
+    applyCompactOrientation(newConfig, inMultiWindowMode)
+  }
+
+  @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+  override fun onMultiWindowModeChanged(inMultiWindowMode: Boolean) {
+    super.onMultiWindowModeChanged(inMultiWindowMode)
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+      applyCompactOrientation(resources.configuration, inMultiWindowMode)
+    }
   }
 
   /**

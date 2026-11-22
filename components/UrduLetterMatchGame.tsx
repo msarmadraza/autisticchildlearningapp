@@ -30,7 +30,8 @@ import {
 import { gameAudioSources } from "../data/game-audio-sources";
 import { fonts } from "../theme";
 import { useActivitySize, useFullBleedActivityBackground } from "./ActivityStage";
-import GameHeader, { getGameHeaderLayout } from "./GameHeader";
+import GameHeader from "./GameHeader";
+import { getLetterMatchLayout } from "./letter-match-layout";
 import useRecordedGameAudio from "./useRecordedGameAudio";
 
 const GAME_BACKGROUND = require("../assets/letter-match/quiet-hills-background.webp");
@@ -219,38 +220,11 @@ export default function UrduLetterMatchGame({
     useRecordedGameAudio(soundEnabled);
 
   const page = urduLetterMatchPages[pageIndex];
-  const compact = size.height < 470 || size.width < 760;
-  const tiny = size.height < 350 || size.width < 620;
-  const headerLayout = getGameHeaderLayout(
-    size.width,
-    size.height,
-    URDU_LETTER_MATCH_PAGE_TOTAL,
-  );
-  const outerGap = tiny ? 7 : compact ? 12 : 20;
-  const boardPadding = tiny ? 8 : compact ? 10 : 14;
-  const rowGap = clamp(size.height * 0.023, 6, 16);
-  const boardWidth = Math.min(1260, Math.max(1, size.width - outerGap * 2));
-  const availableMatchHeight = Math.max(
-    1,
-    size.height - headerLayout.height - outerGap - boardPadding * 2,
-  );
-  // The board uses the space below the shared controls. Keeping its card,
-  // connector and drop-target bounds together also preserves native dragging.
-  const cardHeight = Math.max(
-    1,
-    Math.min(160, (availableMatchHeight - rowGap * 2) / 3),
-  );
-  const matchHeight = cardHeight * 3 + rowGap * 2;
-  const matchWidth = boardWidth - boardPadding * 2;
-  const letterCardWidth = Math.min(328, matchWidth * 0.28);
-  const objectCardWidth = Math.min(328, matchWidth * 0.28);
-  const imageSize = Math.min(
-    cardHeight * (tiny ? 0.76 : 0.82),
-    objectCardWidth * 0.68,
-  );
-  const columnInset = tiny ? 0 : clamp(matchWidth * 0.025, 10, 30);
-  const leftAnchor = columnInset + letterCardWidth;
-  const rightAnchor = matchWidth - columnInset - objectCardWidth;
+  const {
+    compact, tiny, outerGap, boardPadding, rowGap, boardWidth, cardHeight,
+    matchHeight, matchWidth, letterCardWidth, objectCardWidth, imageSize,
+    glyphSize, columnInset, leftAnchor, rightAnchor,
+  } = getLetterMatchLayout(size.width, size.height, URDU_LETTER_MATCH_PAGE_TOTAL);
 
   const matchedSet = useMemo(() => new Set(matchedPairs), [matchedPairs]);
   const letterRow = (pairId: string) =>
@@ -300,7 +274,11 @@ export default function UrduLetterMatchGame({
   }, [phase]);
 
   useEffect(() => {
-    if (activeDragRef.current) clearDrag();
+    // Pre-resize pointer coordinates no longer match the board.
+    if (activeDragRef.current) {
+      clearDrag();
+      setStatus("ready");
+    }
   }, [size.width, size.height]);
 
   const resetPage = (nextPage: number) => {
@@ -937,7 +915,7 @@ export default function UrduLetterMatchGame({
                         styles.urdu,
                         styles.letter,
                         {
-                          fontSize: cardHeight * (tiny ? 0.56 : 0.53),
+                          fontSize: glyphSize,
                           lineHeight: cardHeight * 0.76,
                         },
                       ]}

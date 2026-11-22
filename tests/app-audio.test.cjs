@@ -45,6 +45,23 @@ test('dashboard music waits for a web gesture, loops only on Home, and honors mu
   a.dispose();
 });
 
+test('disabling dashboard music leaves lesson and tracing effects audible', () => {
+  const h = fixture(), a = h.audio;
+  a.setDashboard(true);
+  a.play('button-tap');
+  a.setDashboard(false);
+  assert.equal(h.player('music').playing, false);
+  assert.equal(h.player('button-tap').playing, true);
+  a.leaveRoute();
+  a.play('trace-step');
+  assert.equal(h.player('trace-step').playing, true);
+  a.play('count-tick');
+  assert.equal(h.player('count-tick').playing, true);
+  a.setDashboard(true);
+  assert.equal(h.player('music').playing, true);
+  a.dispose();
+});
+
 for (const reason of ['mute', 'background', 'navigation', 'dispose']) {
   test(`${reason} invalidates a pending replay and cannot resurrect old effects`, async () => {
     const h = fixture(), a = h.audio;

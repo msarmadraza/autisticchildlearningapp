@@ -20,22 +20,22 @@ export default function LittleLetterGlyph({
   id,
   size,
   color = "#F25D58",
-  verticalOffset = 0,
 }: {
   id: string;
   size: number;
   /** The dominant colour of the lesson's illustration. */
   color?: string;
-  verticalOffset?: number;
 }) {
   const gradientId = `letter-${useId().replace(/:/g, "")}`;
   const glyph = glyphs[id as keyof typeof glyphs];
+  // Each viewBox already centers the full outline, including dots and tails.
+  // Keep the SVG viewport fixed instead of lifting it with native transforms.
   return (
     <Svg
       width={size}
       height={size}
       viewBox={glyph.viewBox}
-      style={verticalOffset ? { transform: [{ translateY: verticalOffset }] } : undefined}
+      preserveAspectRatio="xMidYMid meet"
       {...(Platform.OS === "web"
         ? { "aria-hidden": true }
         : { accessible: false })}

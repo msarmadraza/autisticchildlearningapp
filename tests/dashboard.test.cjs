@@ -32,12 +32,13 @@ test("level progress starts at 30 percent and rolls into later levels", () => {
   assert.equal(getLevelStatus(Number.NaN).percent, 30);
 });
 
-test("home removes the greeting, large progress card, language pill and duplicate CTA", () => {
+test("home is a full-bleed winter backdrop with no boxed hero card", () => {
   const home = source("screens/HomeScreen.tsx");
   assert.doesNotMatch(home, /ASSALAM-O-ALAIKUM|Ready to learn/);
   assert.doesNotMatch(home, /progressCard|languagePill|Start a tiny lesson/);
-  assert.match(home, /<AdventureHero/);
-  assert.match(home, /Pick a happy path/);
+  assert.doesNotMatch(home, /AdventureHero/);
+  assert.match(home, /<WinterBackdrop/);
+  assert.match(home, /<WinterMascot/);
 });
 
 test("top bar uses level profile, sound and safety without the old star control", () => {
@@ -53,15 +54,15 @@ test("top bar uses level profile, sound and safety without the old star control"
   assert.ok(actions.indexOf('label={') < actions.indexOf("<LevelProfileButton"));
 });
 
-test("dashboard components keep text and decorative art in separate measurable regions", () => {
+test("dashboard renders a full-bleed winter background with a mascot and bordered tiles", () => {
   const dashboard = source("components/Dashboard.tsx");
-  assert.match(dashboard, /dashboard-hero-copy/);
-  assert.match(dashboard, /dashboard-hero-art/);
-  assert.match(dashboard, /height: minHeight/);
-  assert.match(dashboard, /showMascot = width >= 280/);
-  assert.match(dashboard, /adventure-garden-background\.jpg/);
-  assert.match(dashboard, /roomy \? 118/);
-  assert.match(dashboard, /flexShrink: 1/);
+  assert.match(dashboard, /dashboard-winter-backdrop/);
+  assert.match(dashboard, /winter-background\.webp/);
+  assert.match(dashboard, /winter-mascot-standee\.webp/);
+  assert.match(dashboard, /export function SnowfallOverlay/);
+  assert.match(dashboard, /export function WinterBackdrop/);
+  assert.match(dashboard, /export function WinterMascot/);
+  assert.match(dashboard, /export function WinterTile/);
   assert.doesNotMatch(dashboard, /numberOfLines=/);
 });
 
@@ -69,17 +70,20 @@ test("native taps do not grow inside unbounded scrolling cards", () => {
   const ui = source("components/ui.tsx");
   assert.match(ui, /flexGrow: outside\.flex !== undefined \? 1 : 0/);
   const home = source("screens/HomeScreen.tsx");
-  for (const route of ["learn", "trace", "games", "stories"]) {
+  for (const route of ["learn", "trace", "stories", "balloonPop", "jorTor", "letterMatch", "game"]) {
     assert.match(home, new RegExp(`route: "${route}"`));
   }
 });
 
-test("home uses one column in portrait and a two-by-two menu in landscape", () => {
+test("home locks to landscape and lays out a responsive nine-tile grid", () => {
   const home = source("screens/HomeScreen.tsx");
-  assert.match(home, /const twoColumns = width > height && contentWidth >= 270/);
-  assert.match(home, /denseLandscape/);
+  const app = source("App.tsx");
   assert.match(home, /flexWrap: "wrap"/);
-  assert.match(home, /dense=\{denseLandscape\}/);
+  assert.match(home, /winterTiles\.length/);
+  assert.match(home, /TILE_COLUMNS = 5/);
+  assert.match(app, /route\.name === "home"/);
+  assert.match(app, /\{!homeBackdrop && \(/);
+  assert.match(app, /!homeBackdrop && \(!tabletSized/);
 });
 
 test("profile avatar exposes real progress semantics", () => {

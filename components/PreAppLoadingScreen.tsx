@@ -10,6 +10,8 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { adaptiveLaunchLayout } from "../data/activity-layout";
 
 const LOAD_DURATION = 3000;
 const STRIPE_COUNT = 18;
@@ -52,6 +54,7 @@ export default function PreAppLoadingScreen({
   motion?: boolean;
 }) {
   const { width, height } = useWindowDimensions();
+  const { top, right, bottom, left } = useSafeAreaInsets();
   const progress = useRef(new Animated.Value(motion ? 0.04 : 1)).current;
   const stripeOffset = useRef(new Animated.Value(0)).current;
   const mascotFloat = useRef(new Animated.Value(0)).current;
@@ -64,6 +67,20 @@ export default function PreAppLoadingScreen({
   const shortSide = Math.min(width, height);
 
   const metrics = useMemo(() => {
+    const safeWidth = Math.max(1, width - left - right);
+    const safeHeight = Math.max(1, height - top - bottom);
+    if (Platform.OS === "android" && (safeWidth < safeHeight * 1.25 || safeHeight < 300)) {
+      const adapted = adaptiveLaunchLayout(safeWidth, safeHeight);
+      return {
+        ...adapted,
+        logoTop: adapted.logoTop + top,
+        logoLeft: adapted.logoLeft + left,
+        mascotRight: adapted.mascotRight + right,
+        mascotBottom: adapted.mascotBottom + bottom,
+        loaderTop: adapted.loaderTop + top,
+        loaderLeft: adapted.loaderLeft + left,
+      };
+    }
     const logoWidth = clamp(width * 0.38, 270, 600);
     const logoTop = clamp(height * 0.15, 20, 150);
     const mascotWidth = clamp(
@@ -86,7 +103,7 @@ export default function PreAppLoadingScreen({
         clamp(shortSide * 0.018, 6, 18),
       trackHeight: clamp(shortSide * 0.037, 19, 34),
     };
-  }, [height, shortSide, width]);
+  }, [height, shortSide, width, top, right, bottom, left]);
 
   useEffect(() => {
     const listenerId = progress.addListener(({ value }) => {

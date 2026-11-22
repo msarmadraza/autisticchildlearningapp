@@ -2,7 +2,9 @@ param(
   [Parameter(Mandatory = $true)] [string]$BundlePath,
   [string]$BundleTool = 'D:\CodexAndroidBuild\downloads\bundletool-all-1.18.3.jar',
   [string]$JavaRoot = 'D:\CodexAndroidBuild\jdk\jdk-17.0.20.1+1',
-  [string]$OutputRoot = 'output\aab-release'
+  [string]$OutputRoot = 'output\aab-release',
+  [switch]$CheckAdaptiveAndroid,
+  [string]$DexDump = 'D:\CodexAndroidBuild\sdk\build-tools\36.0.0\dexdump.exe'
 )
 $ErrorActionPreference = 'Stop'
 $taskBundle = (Resolve-Path -LiteralPath $BundlePath).Path
@@ -75,6 +77,53 @@ try {
   $taskPermissions = @($taskManifest.manifest.SelectNodes('uses-permission') | ForEach-Object {
     $_.GetAttribute('name', $taskAndroidNamespace)
   })
+  $taskAdaptiveReport = $null
+  if ($CheckAdaptiveAndroid) {
+    $taskNs = [Xml.XmlNamespaceManager]::new($taskManifest.NameTable)
+    $taskNs.AddNamespace('android', $taskAndroidNamespace)
+    $taskMainActivity = $taskApp.SelectSingleNode("activity[@android:name='$taskPackage.MainActivity']", $taskNs)
+    if (-not $taskMainActivity) { throw 'The bundle is missing MainActivity.' }
+    foreach ($taskAttribute in @('screenOrientation', 'minAspectRatio', 'maxAspectRatio')) {
+      if ($taskMainActivity.HasAttribute($taskAttribute, $taskAndroidNamespace)) {
+        throw "MainActivity still sets $taskAttribute."
+      }
+    }
+    if ($taskMainActivity.GetAttribute('resizeableActivity', $taskAndroidNamespace) -ne 'true' -or
+        $taskApp.GetAttribute('resizeableActivity', $taskAndroidNamespace) -eq 'false' -or
+        ($taskManifestText -join "`n") -match 'PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY') {
+      throw 'The bundle does not support unrestricted large-screen resizing.'
+    }
+    $taskForegroundPermissions = @($taskPermissions | Where-Object { $_ -match '^android\.permission\.FOREGROUND_SERVICE(?:_|$)' })
+    $taskForegroundServices = @($taskApp.SelectNodes('service') | Where-Object { $_.HasAttribute('foregroundServiceType', $taskAndroidNamespace) })
+    if ($taskForegroundPermissions.Count -or $taskForegroundServices.Count) {
+      throw 'The foreground-only app still packages foreground-service permissions or declarations.'
+    }
+    $taskDexTool = (Resolve-Path -LiteralPath $DexDump).Path
+    $taskDexEntries = @($taskArchive.Entries | Where-Object FullName -Match '^base/dex/classes\d*\.dex$')
+    if (-not $taskDexEntries.Count) { throw 'No base DEX files to verify.' }
+    $taskLegacyInvocations = @(foreach ($taskDexEntry in $taskDexEntries) {
+      $taskDexFile = Join-Path $taskEvidence $taskDexEntry.Name
+      [IO.Compression.ZipFileExtensions]::ExtractToFile($taskDexEntry, $taskDexFile, $true)
+      try {
+        & $taskDexTool -d $taskDexFile | Select-String 'invoke-.*Landroid/view/Window;\.(getStatusBarColor|setStatusBarColor|setNavigationBarColor):' | ForEach-Object { $_.Line.Trim() }
+        if ($LASTEXITCODE -ne 0) { throw "DEX disassembly failed: $($taskDexEntry.Name)" }
+      } finally {
+        Remove-Item -LiteralPath $taskDexFile -Force
+      }
+    })
+    if ($taskLegacyInvocations.Count) {
+      $taskLegacyInvocations | Set-Content -LiteralPath (Join-Path $taskEvidence 'deprecated-window-invocations.txt') -Encoding utf8
+      throw 'The compiled app still calls one of the three deprecated Window color APIs.'
+    }
+    $taskAdaptiveReport = [ordered]@{
+      mainActivityHasFixedOrientation = $false
+      mainActivityResizable = $true
+      foregroundServicePermissions = $taskForegroundPermissions
+      foregroundServiceDeclarations = $taskForegroundServices.Count
+      dexFilesChecked = $taskDexEntries.Count
+      deprecatedWindowColorCalls = $taskLegacyInvocations.Count
+    }
+  }
   $taskReport = [ordered]@{
     artifact = $taskBundle
     sha256 = (Get-FileHash -LiteralPath $taskBundle -Algorithm SHA256).Hash
@@ -90,6 +139,7 @@ try {
     requests16KiBZipAlignment = (($taskConfigText -join "`n") -match 'PAGE_ALIGNMENT_16K')
     packagedPrivateFiles = $taskSecretEntries.Count
     permissions = $taskPermissions
+    adaptiveAndroid = $taskAdaptiveReport
     compressedContributors = $taskGroups
     largestEntries = @($taskEntries | Sort-Object compressedBytes -Descending | Select-Object -First 15)
     nativeRuntimeTests = 'NOT RUN: no connected Android device or configured emulator'

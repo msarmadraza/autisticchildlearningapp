@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, useWindowDimensions, View } from "react-native";
 import {
   AudioPoemPlayer,
   StoryPager,
@@ -7,21 +7,22 @@ import {
 } from "../components/StoryReaders";
 import { Icon, Screen, ScreenHeader } from "../components/ui";
 import { useApp } from "../context/AppContext";
-import { stories } from "../data/stories";
+import { getStoryById } from "../data/stories";
 import { storyTokens } from "../theme";
-import useActivityOrientation from "../components/useActivityOrientation";
 import { appAudio } from "../audio/app-audio";
 
 export default function StoryScreen() {
   const { route, complete } = useApp();
-  const story =
-    stories.find((item) => item.id === route.params?.id) || stories[0];
+  const story = getStoryById(route.params?.id);
+  const { width, height } = useWindowDimensions();
   const [page, setPage] = useState(0);
-  const current = story.pages[page];
+  const current = story.pages[page] ?? story.pages[0];
   const isPoem = story.kind === "RHYME";
   const accent = storyTokens.color.media;
 
-  useActivityOrientation(!isPoem);
+  // Compact Android windows can be short without rotating the full display.
+  const immersivePoem =
+    isPoem && !(Platform.OS === "android" && (height < 500 || (width > height && height < 650)));
 
   useEffect(() => setPage(0), [story.id]);
 
@@ -38,10 +39,10 @@ export default function StoryScreen() {
   return (
     <Screen
       background={storyTokens.color.canvas}
-      scroll={!isPoem}
-      contentStyle={isPoem ? styles.immersiveScreenContent : styles.screenContent}
+      scroll={!immersivePoem}
+      contentStyle={immersivePoem ? styles.immersiveScreenContent : styles.screenContent}
     >
-      <View style={[styles.content, isPoem && styles.immersiveContent]}>
+      <View style={[styles.content, immersivePoem && styles.immersiveContent]}>
         {isPoem ? (
           <ScreenHeader title={story.title} titleColor={storyTokens.color.media} />
         ) : (
@@ -65,21 +66,25 @@ export default function StoryScreen() {
             source={story.mediaSource}
             story={story}
             onFinished={() => complete(`story-${story.id}`, story.title, 3)}
-            immersive
+            immersive={immersivePoem}
           />
         ) : (
           <>
             <VideoStoryPlayer
+              key={story.id}
               source={story.mediaSource}
               story={story}
               page={current}
+              onFinished={story.video ? () => complete(`story-${story.id}`, story.title, 3) : undefined}
             />
-            <StoryPager
-              page={page}
-              total={story.pages.length}
-              onPrevious={previous}
-              onNext={next}
-            />
+            {current && (
+              <StoryPager
+                page={page}
+                total={story.pages.length}
+                onPrevious={previous}
+                onNext={next}
+              />
+            )}
           </>
         )}
       </View>

@@ -31,6 +31,7 @@ export type Story = {
   icon: string;
   /** MP3 for RHYME items and MP4 for STORY items. Local assets use require(...). */
   mediaSource?: StoryMediaSource;
+  video?: { poster: number; duration: string };
   /** Items marked as coming soon stay visible as non-interactive previews. */
   comingSoon?: boolean;
   /** Optional source lyrics; the player intentionally does not render a transcript. */
@@ -38,7 +39,42 @@ export type Story = {
   pages: StoryPage[];
 };
 
+const storyVideoBucket =
+  "https://arhcyiqzfjtwrckaxupj.supabase.co/storage/v1/object/public/story-videos";
+
 export const stories: Story[] = [
+  {
+    id: "the-illusion-of-knowledge",
+    title: "The Illusion of Knowledge",
+    urdu: "علم کا فریب",
+    subtitle: "A story about what it means to know",
+    kind: "STORY",
+    color: "#E4F3D9",
+    accent: "#6E9E58",
+    icon: "📖",
+    mediaSource: `${storyVideoBucket}/the-illusion-of-knowledge.mp4`,
+    video: {
+      poster: require("../assets/story-posters/the-illusion-of-knowledge.webp"),
+      duration: "5:47",
+    },
+    pages: [],
+  },
+  {
+    id: "the-helper",
+    title: "The Helper",
+    urdu: "مددگار",
+    subtitle: "A story about helping others",
+    kind: "STORY",
+    color: "#FFE9D8",
+    accent: "#D89158",
+    icon: "🤝",
+    mediaSource: `${storyVideoBucket}/the-helper.mp4`,
+    video: {
+      poster: require("../assets/story-posters/the-helper.webp"),
+      duration: "4:44",
+    },
+    pages: [],
+  },
   {
     id: "little-seed",
     title: "A little seed, a big hello",
@@ -433,3 +469,7 @@ Nanhi boondon mein naach jaao!
     ],
   },
 ];
+
+export function getStoryById(id: unknown) {
+  return stories.find((story) => story.id === id) ?? stories[0];
+}

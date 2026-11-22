@@ -1,13 +1,30 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-  <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+  <style name="AppThemeBase" parent="Theme.AppCompat.DayNight.NoActionBar">
     <item name="android:enforceNavigationBarContrast" tools:targetApi="29">false</item>
     <item name="android:windowFullscreen">true</item>
-    <item name="android:navigationBarColor">@android:color/transparent</item>
     <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
     <item name="colorPrimary">@color/colorPrimary</item>
+  </style>
+  <!-- Android 14 and earlier need the theme fallback for edge-to-edge. -->
+  <style name="AppTheme" parent="AppThemeBase">
+    <item name="android:navigationBarColor">@color/legacy_navigation_bar</item>
     <item name="android:statusBarColor">@android:color/transparent</item>
   </style>
   <style name="Theme.App.SplashScreen" parent="AppTheme">
     <item name="android:windowBackground">@drawable/ic_launcher_background</item>
   </style>
+
+  <!-- This mirrors React Native's fullscreen dialog surface. The default
+       and its animated children resolve the correct theme on every API. -->
+  <style name="AppReactDialogBase" parent="Theme">
+    <item name="android:windowNoTitle">true</item>
+    <item name="android:windowIsFloating">false</item>
+    <item name="android:windowBackground">@android:color/transparent</item>
+    <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+  </style>
+  <style name="Theme.FullScreenDialog" parent="AppReactDialogBase">
+    <item name="android:navigationBarColor">@color/legacy_navigation_bar</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+  </style>
+  <color name="legacy_navigation_bar">#801B1B1B</color>
 </resources>

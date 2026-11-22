@@ -22,7 +22,7 @@ The app bundles the generated Urdu teacher recordings, all 24 generated effects,
 | Number objects lighting up | Counting tick |
 | Earned stars / activity completion / actual new level | Star collect, completion flourish, level-up |
 
-Music stops on leaving Home and resumes only on returning Home. The saved sound preference controls music, effects, narration and story media. App backgrounding and browser tab hiding pause playback; returning does not replay old effects. Web background music waits for the first tap or key press, in accordance with browser autoplay behavior.
+Music stops on leaving Home. The Home speaker button saves a preference for the dashboard music loop. The app-wide Voice & sound setting controls music, effects, narration and story media. App backgrounding and browser tab hiding pause playback; returning does not replay old effects. Web background music waits for the first tap or key press, in accordance with browser autoplay behavior.
 
 Teacher narration remains in the generated Learn, number, game and tracing source registries. The poem MP3s remain lesson content. The former synthetic Letter Match error oscillator was removed, and the unused old loading tune was moved from assets to `output/previous-audio/` so it is excluded from the app.
 

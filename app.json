@@ -2,7 +2,7 @@
   "expo": {
     "name": "Urdu learning for kids",
     "slug": "urdu-learning-for-kids",
-    "version": "1.0.20",
+    "version": "1.0.22",
     "orientation": "default",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
@@ -14,8 +14,12 @@
     },
     "android": {
       "package": "com.orbly.urduforkids",
-      "versionCode": 21,
-      "edgeToEdgeEnabled": true
+      "versionCode": 23,
+      "edgeToEdgeEnabled": true,
+      "blockedPermissions": [
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "web": {
       "bundler": "metro",

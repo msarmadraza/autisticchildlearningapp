@@ -35,13 +35,8 @@ export default function GameHeader({
 }: GameHeaderProps) {
   const layout = getGameHeaderLayout(width, height, total);
   const finished = Math.max(0, Math.min(total, completed));
-  return (
-    <View testID={testID} style={[s.header, { height: layout.height, paddingHorizontal: layout.padding, paddingVertical: layout.inset }]}>
-      <View style={{ width: layout.sideWidth }}>
-        {onExit && <ToyButton icon="arrow-back" label="Back to games" color="white" width={layout.buttonSize} height={layout.buttonSize} onPress={onExit} testID={exitTestID} />}
-      </View>
-      <View style={s.center}>
-        <View
+  const progress = (
+    <View
           testID={progressTestID ?? `${testID}-progress`}
           accessibilityRole="progressbar"
           accessibilityLabel="Game progress"
@@ -60,24 +55,34 @@ export default function GameHeader({
               backgroundColor: index < finished ? "#6AAF99" : index === current ? "#8867C1" : "#FFFEFBE6",
             }} />
           ))}
+    </View>
+  );
+  return (
+    <View testID={testID} style={[s.header, { height: layout.height, paddingHorizontal: layout.padding, paddingVertical: layout.inset }]}>
+      <View style={[s.controls, { height: layout.buttonSize }]}>
+        <View style={{ width: layout.progressInline ? layout.sideWidth : layout.buttonSize }}>
+          {onExit && <ToyButton icon="arrow-back" label="Back to games" color="white" width={layout.buttonSize} height={layout.buttonSize} onPress={onExit} testID={exitTestID} />}
         </View>
-      </View>
-      <View style={[s.actions, { width: layout.sideWidth, gap: layout.gap }]}>
-        <View accessibilityState={{ selected: !!hintActive }}>
-          {onHint
-            ? <ToyButton icon="bulb-outline" label={hintLabel} color="white" width={layout.buttonSize} height={layout.buttonSize} onPress={onHint} disabled={hintDisabled} testID={hintTestID} />
+        {layout.progressInline && <View style={s.center}>{progress}</View>}
+        <View style={[s.actions, { width: layout.sideWidth, gap: layout.gap }]}>
+          <View accessibilityState={{ selected: !!hintActive }}>
+            {onHint
+              ? <ToyButton icon="bulb-outline" label={hintLabel} color="white" width={layout.buttonSize} height={layout.buttonSize} onPress={onHint} disabled={hintDisabled} testID={hintTestID} />
+              : <View style={{ width: layout.buttonSize, height: layout.buttonSize }} />}
+          </View>
+          {onSound
+            ? <ToyButton sound="replay" icon={soundEnabled ? "volume-high" : "volume-mute"} label={soundLabel} color="white" width={layout.buttonSize} height={layout.buttonSize} onPress={onSound} testID={soundTestID} />
             : <View style={{ width: layout.buttonSize, height: layout.buttonSize }} />}
         </View>
-        {onSound
-          ? <ToyButton sound="replay" icon={soundEnabled ? "volume-high" : "volume-mute"} label={soundLabel} color="white" width={layout.buttonSize} height={layout.buttonSize} onPress={onSound} testID={soundTestID} />
-          : <View style={{ width: layout.buttonSize, height: layout.buttonSize }} />}
       </View>
+      {!layout.progressInline && <View style={{ marginTop: layout.gap }}>{progress}</View>}
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  header: { width: "100%", flexDirection: "row", alignItems: "center", zIndex: 30 },
+  header: { width: "100%", alignItems: "stretch", zIndex: 30 },
+  controls: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   center: { flex: 1, minWidth: 0, alignItems: "center", justifyContent: "center" },
   progress: { flexDirection: "row", alignItems: "center", justifyContent: "center" },
   actions: { flexDirection: "row", alignItems: "center", justifyContent: "flex-end" },

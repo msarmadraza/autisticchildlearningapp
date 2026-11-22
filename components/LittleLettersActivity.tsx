@@ -17,7 +17,6 @@ import {
   LetterCue,
   littleLetters,
   letterWindow,
-  letterLessonGlyphOffset,
 } from "../data/little-letters";
 import { letterCueAtTime } from "../data/learn-audio";
 import { lettersAudioSources } from "../data/learn-audio-sources";
@@ -367,12 +366,6 @@ export default function LittleLettersActivity({
                           <LittleLetterGlyph
                             id={letter.id}
                             size={glyphSize}
-                            verticalOffset={letterLessonGlyphOffset(
-                              letter.id,
-                              glyphSize,
-                              "tab",
-                              Platform.OS,
-                            )}
                             color={
                               selected ? "#6B4B87" : letterArtColors[letter.art]
                             }
@@ -435,12 +428,6 @@ export default function LittleLettersActivity({
                       <LittleLetterGlyph
                         id={item.id}
                         size={layout.letterSize}
-                        verticalOffset={letterLessonGlyphOffset(
-                          item.id,
-                          layout.letterSize,
-                          "board",
-                          Platform.OS,
-                        )}
                         color={letterArtColors[item.art]}
                       />
                     </Animated.View>

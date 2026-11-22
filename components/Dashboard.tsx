@@ -1,239 +1,318 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  Animated,
+  Easing,
   Image,
-  ImageBackground,
   ImageSourcePropType,
   StyleSheet,
   View,
 } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { colors, dashboardTokens } from "../theme";
-import { Icon, Mascot, Tap, TextLabel } from "./ui";
+import { useApp } from "../context/AppContext";
+import { Icon, Tap, TextLabel } from "./ui";
 
-export type LearningPath = {
-  title: string;
-  subtitle: string;
-  shortSubtitle?: string;
-  tint: string;
-  ink: string;
-  image: ImageSourcePropType;
-  icon: ImageSourcePropType;
-};
+const WINTER_MASCOT = require("../assets/dashboard/winter-mascot-standee.webp");
+const WINTER_BACKGROUND = require("../assets/dashboard/winter-background.webp");
+const SNOWFALL_DURATION_MS = 10_000;
 
-export function AdventureHero({
-  celebrating,
-  onPress,
-  dense = false,
+// Dashboard covers have 22 px of outer padding. Clip 2 px farther into the art
+// so image interpolation cannot show the tile backing at the edge.
+const COVER_CROP_PER_EDGE = 24;
+const COVER_HEIGHT = 1024;
+const COVER_SCALE = COVER_HEIGHT / (COVER_HEIGHT - 2 * COVER_CROP_PER_EDGE);
+const WIDE_COVER_WIDTH = 2048;
+const WIDE_COVER_SCALE_X = WIDE_COVER_WIDTH / (WIDE_COVER_WIDTH - 2 * COVER_CROP_PER_EDGE);
+
+function Snowflake({
+  left,
+  phase,
+  size,
+  cycles,
+  opacity,
+  height,
+  reduceMotion,
+  snowfall,
 }: {
-  celebrating: boolean;
-  onPress: () => void;
-  dense?: boolean;
+  left: number;
+  phase: number;
+  size: number;
+  cycles: number;
+  opacity: number;
+  height: number;
+  reduceMotion: boolean;
+  snowfall: Animated.Value;
 }) {
-  const [width, setWidth] = useState(360);
-  const narrow = width < dashboardTokens.breakpoint.narrow;
-  const phone = width < 500;
-  const tablet = width >= dashboardTokens.breakpoint.tablet;
-  const minHeight = dense ? 186 : tablet
-    ? dashboardTokens.size.heroTablet
-    : narrow
-      ? dashboardTokens.size.heroNarrow
-      : dashboardTokens.size.heroPhone;
-  const mascotSize = Math.min(
-    tablet ? 214 : 166,
-    Math.max(dense ? 90 : narrow ? 118 : 138, width * (phone ? 0.4 : 0.43)),
-  );
+  const transform = useMemo(() => {
+    // Stagger each flake's starting position and wrap it after it leaves the screen.
+    const fall = Animated.modulo(Animated.add(Animated.multiply(snowfall, cycles), phase), 1);
+    return [
+      { translateY: fall.interpolate({ inputRange: [0, 1], outputRange: [-16, height + 16] }) },
+      { translateX: fall.interpolate({ inputRange: [0, 0.5, 1], outputRange: [0, size * 1.4, 0] }) },
+    ];
+  }, [snowfall, cycles, phase, height, size]);
   return (
-    <ImageBackground
-      testID="dashboard-hero"
-      source={require("../assets/dashboard/adventure-garden-background.jpg")}
-      resizeMode="cover"
-      imageStyle={styles.heroImage}
-      style={[styles.hero, { height: minHeight }]}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-    >
-      <LinearGradient
-        colors={["#FFFFFFF5", "#FFFFFFD9", "#FFFFFF20", "#FFFFFF00"]}
-        locations={[0, 0.43, 0.66, 0.82]}
-        start={{ x: 0, y: 0.5 }}
-        end={{ x: 1, y: 0.5 }}
-        style={StyleSheet.absoluteFill}
-      />
-      <View style={[styles.heroInner, { height: minHeight }]}>
-        <View
-          testID="dashboard-hero-copy"
-          style={[styles.heroCopy, dense && styles.heroCopyDense, { flex: phone ? 0.62 : 0.58 }]}
-        >
-          <View style={styles.heroBadge}>
-            <Icon name="sparkles" size={13} color="#B68100" />
-            <TextLabel
-              size={dense ? 8 : narrow ? 9 : 10}
-              color={colors.navy}
-              weight="extra"
-              style={{ flexShrink: 1 }}
-            >
-              TODAY&apos;S ADVENTURE
-            </TextLabel>
-          </View>
-          <TextLabel
-            size={dense ? 18 : tablet ? 34 : narrow ? 23 : 26}
-            color={colors.navy}
-            weight="black"
-            style={{ lineHeight: dense ? 21 : tablet ? 38 : narrow ? 27 : 30 }}
-          >
-            Let&apos;s learn Urdu
-          </TextLabel>
-          <TextLabel
-            size={dense ? 10 : narrow ? 11 : 12}
-            color={colors.navy}
-            weight="semibold"
-            style={{ flexShrink: 1 }}
-          >
-            One tiny step, one big smile.
-          </TextLabel>
-          <Tap
-            label="Start today's lesson"
-            sound="card-select"
-      onPress={onPress}
-            style={[styles.heroButton, dense && styles.heroButtonDense]}
-          >
-            <TextLabel size={dense ? 10 : narrow ? 12 : 13} color="#fff" weight="extra">
-              Start learning
-            </TextLabel>
-            <Icon name="arrow-forward" size={dense ? 13 : 17} color="#fff" />
-          </Tap>
-        </View>
-        <View
-          testID="dashboard-hero-art"
-          importantForAccessibility="no-hide-descendants"
-          accessibilityElementsHidden
-          style={[styles.heroArt, { flex: phone ? 0.38 : 0.42 }]}
-        >
-          <Mascot
-            mood={celebrating ? "celebrating" : "happy"}
-            size={mascotSize}
-            style={styles.heroMascot}
-          />
-        </View>
-      </View>
-    </ImageBackground>
+    <Animated.View
+      style={{
+        position: "absolute",
+        left: `${left}%`,
+        top: reduceMotion ? `${phase * 100}%` : 0,
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: "#FFFFFF",
+        opacity: reduceMotion ? opacity * 0.6 : opacity,
+        transform: reduceMotion ? undefined : transform,
+      }}
+    />
   );
 }
 
-export function LearningPathCard({
+export function SnowfallOverlay({ height }: { height: number }) {
+  const { progress } = useApp();
+  const snowfall = useRef(new Animated.Value(0)).current;
+  const [finished, setFinished] = useState(false);
+  useEffect(() => {
+    if (!progress.motion) return;
+
+    setFinished(false);
+    snowfall.setValue(0);
+    const animation = Animated.timing(snowfall, {
+      toValue: 1,
+      duration: SNOWFALL_DURATION_MS,
+      easing: Easing.linear,
+      useNativeDriver: true,
+      isInteraction: false,
+    });
+    animation.start(({ finished }) => {
+      if (finished) setFinished(true);
+    });
+    return () => animation.stop();
+  }, [progress.motion, snowfall]);
+
+  const flakes = useMemo(
+    () =>
+      Array.from({ length: 42 }).map((_, index) => ({
+        id: index,
+        left: Math.random() * 100,
+        phase: Math.random(),
+        size: 4 + Math.random() * 8,
+        cycles: SNOWFALL_DURATION_MS / (5000 + Math.random() * 6000),
+        opacity: 0.5 + Math.random() * 0.45,
+      })),
+    [],
+  );
+
+  if (progress.motion && finished) return null;
+
+  return (
+    <View
+      testID="dashboard-snowfall"
+      pointerEvents="none"
+      style={StyleSheet.absoluteFill}
+    >
+      {flakes.map((flake) => (
+        <Snowflake
+          key={flake.id}
+          {...flake}
+          height={height}
+          reduceMotion={!progress.motion}
+          snowfall={snowfall}
+        />
+      ))}
+    </View>
+  );
+}
+
+export function WinterBackdrop({ height }: { height: number }) {
+  return (
+    <View
+      testID="dashboard-winter-backdrop"
+      pointerEvents="none"
+      style={styles.backdrop}
+    >
+      <Image
+        source={WINTER_BACKGROUND}
+        accessible={false}
+        resizeMode="cover"
+        style={styles.fillImage}
+      />
+      <SnowfallOverlay height={height} />
+    </View>
+  );
+}
+
+export function WinterMascot({ size, width }: { size: number; width: number }) {
+  const { progress } = useApp();
+  const bob = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    bob.setValue(0);
+    if (!progress.motion) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(bob, { toValue: 1, duration: 1800, useNativeDriver: true }),
+        Animated.timing(bob, { toValue: 0, duration: 1800, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [progress.motion]);
+  return (
+    <Animated.View
+      testID="dashboard-mascot"
+      accessible
+      accessibilityLabel="Bhalu is waving hello"
+      style={{
+        width,
+        height: size,
+        overflow: "hidden",
+        transform: [
+          {
+            translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [0, -5] }),
+          },
+        ],
+      }}
+    >
+      <Image
+        source={WINTER_MASCOT}
+        accessible={false}
+        resizeMode="contain"
+        // Bhalu's silhouette is centered at 47.5% of the square artwork.
+        style={{ position: "absolute", left: width / 2 - size * 0.475, width: size, height: size }}
+      />
+    </Animated.View>
+  );
+}
+
+export type WinterTileItem = {
+  id: string;
+  title: string;
+  accent: string;
+  cover: ImageSourcePropType;
+  wide?: boolean;
+};
+
+export function WinterTile({
   item,
+  size,
+  gap,
   onPress,
   testID,
-  compact = false,
-  dense = false,
-  minimumHeight = 118,
-  onCopyHeight,
 }: {
-  item: LearningPath;
+  item: WinterTileItem;
+  size: number;
+  gap: number;
   onPress: () => void;
   testID: string;
-  compact?: boolean;
-  dense?: boolean;
-  minimumHeight?: number;
-  onCopyHeight?: (height: number) => void;
 }) {
-  const [width, setWidth] = useState(360);
-  const showMascot = width >= 280;
-  const tinyMascot = width < 320;
-  const compactMascot = width < 340;
-  const roomy = width >= 390;
-  const narrow = width < 250;
+  const width = item.wide ? size * 2 + gap : size;
+  const depth = Math.max(2, Math.round(size * 0.035));
+  const borderRadius = Math.round(size * 0.08);
   return (
     <Tap
       testID={testID}
-      label={`${item.title}. ${item.subtitle.replace(/\n/g, " ")}`}
+      label={item.title}
       sound="card-select"
       onPress={onPress}
-      style={[styles.pathCard, { minHeight: minimumHeight }, compact && styles.pathCardCompact, dense && styles.pathCardDense, { backgroundColor: item.tint }]}
+      style={{ width, height: size }}
     >
       <View
-        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-        style={[styles.pathInner, compact && styles.pathInnerCompact, dense && styles.pathInnerDense]}
-      >
-        {dense ? (
-          <>
-            <Image source={item.icon} style={styles.denseIcon} resizeMode="contain" />
-            <TextLabel size={13} color={item.ink} weight="black" style={{ flex: 1 }}>
-              {item.title}
-            </TextLabel>
-          </>
-        ) : compact ? (
-          <>
-            <View style={styles.compactArtRow}>
-              <Image source={item.icon} style={styles.compactIcon} resizeMode="contain" />
-              <Image source={item.image} style={styles.compactMascot} resizeMode="contain" />
-            </View>
-            <View testID={`${testID}-copy`} style={styles.compactCopy}>
-              <TextLabel size={14} color={item.ink} weight="black">
-                {item.title}
-              </TextLabel>
-              <TextLabel size={10} color={colors.navy} weight="semibold">
-                {item.shortSubtitle || item.subtitle}
-              </TextLabel>
-            </View>
-          </>
-        ) : (
-          <>
-        {!narrow && (
-          <View style={styles.pathIcon}>
-            <Image source={item.icon} style={styles.pathIconImage} resizeMode="contain" />
-          </View>
-        )}
-        <View testID={`${testID}-copy`} style={styles.pathCopy} onLayout={(event) => onCopyHeight?.(event.nativeEvent.layout.height)}>
-          <TextLabel
-            size={width < 340 ? 17 : 19}
-            color={item.ink}
-            weight="black"
-            style={{ flexShrink: 1 }}
-          >
-            {item.title}
-          </TextLabel>
-          <TextLabel
-            size={width < 340 ? 11 : 12}
-            color={colors.navy}
-            weight="semibold"
-            style={{ flexShrink: 1 }}
-          >
-            {item.subtitle}
-          </TextLabel>
-        </View>
-        {showMascot && (
-          <View
-            testID={`${testID}-art`}
-            importantForAccessibility="no-hide-descendants"
-            accessibilityElementsHidden
-            style={[
-              styles.pathMascotFrame,
-              {
-                width: roomy ? 96 : tinyMascot ? 64 : compactMascot ? 72 : 86,
-                minHeight: roomy ? 104 : tinyMascot ? 86 : compactMascot ? 90 : 96,
-              },
-            ]}
-          >
-            <Image
-              source={item.image}
-              style={[
-                styles.pathMascot,
-                {
-                  width: roomy ? 118 : tinyMascot ? 86 : compactMascot ? 94 : 106,
-                  height: roomy ? 118 : tinyMascot ? 86 : compactMascot ? 94 : 106,
-                },
-              ]}
-              resizeMode="contain"
-            />
-          </View>
-        )}
-        <View testID={`${testID}-arrow`} style={styles.pathArrow}>
-          <Icon name="arrow-forward" size={20} color="#fff" />
-        </View>
-          </>
-        )}
+        style={[
+          styles.tileShadow,
+          { top: depth, borderRadius, backgroundColor: shadeColor(item.accent, -0.3) },
+        ]}
+      />
+      <View style={[
+        styles.tileFace,
+        {
+          bottom: depth,
+          borderRadius,
+          borderWidth: Math.max(1.5, Math.min(3, size * 0.024)),
+          borderColor: item.accent,
+        },
+      ]}>
+        <Image
+          source={item.cover}
+          style={[styles.tileImage, item.wide && styles.wideTileImage]}
+          resizeMode="stretch"
+        />
       </View>
     </Tap>
+  );
+}
+
+export function shadeColor(hex: string, amount: number) {
+  const clean = hex.replace("#", "");
+  const value = parseInt(clean, 16);
+  const r = Math.max(0, Math.min(255, Math.round(((value >> 16) & 255) * (1 + amount))));
+  const g = Math.max(0, Math.min(255, Math.round(((value >> 8) & 255) * (1 + amount))));
+  const b = Math.max(0, Math.min(255, Math.round((value & 255) * (1 + amount))));
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+const dashboardButtonArt = {
+  parents: {
+    source: require("../assets/dashboard/ui-3d/for-parents-button.png"),
+    aspectRatio: 336 / 132,
+  },
+  sound: {
+    source: require("../assets/dashboard/ui-3d/speaker-button.png"),
+    aspectRatio: 1,
+  },
+  rewards: {
+    source: require("../assets/dashboard/ui-3d/gift-button.png"),
+    aspectRatio: 1,
+  },
+} as const;
+
+export function WinterArtButton({
+  control,
+  label,
+  size,
+  muted = false,
+  onPress,
+  testID,
+}: {
+  control: keyof typeof dashboardButtonArt;
+  label: string;
+  size: number;
+  muted?: boolean;
+  onPress: () => void;
+  testID?: string;
+}) {
+  const { source, aspectRatio } = dashboardButtonArt[control];
+
+  return (
+    <Tap
+      testID={testID}
+      label={label}
+      onPress={onPress}
+      style={{ width: size * aspectRatio, height: size }}
+    >
+      <Image
+        source={source}
+        accessible={false}
+        resizeMode="contain"
+        style={[styles.fillImage, muted && styles.mutedButtonArt]}
+      />
+      {muted && (
+        <View pointerEvents="none" style={styles.muteOverlay}>
+          <View style={[styles.muteSlash, { width: size * 0.62 }]} />
+        </View>
+      )}
+    </Tap>
+  );
+}
+
+export function UrduKidsBrand({ width }: { width: number }) {
+  return (
+    <Image
+      testID="dashboard-wordmark"
+      source={require("../assets/dashboard/ui-3d/urdu-for-kids-wordmark.png")}
+      accessible
+      accessibilityLabel="Urdu for Kids"
+      resizeMode="contain"
+      style={{ width, height: width * (168 / 522) }}
+    />
   );
 }
 
@@ -296,129 +375,42 @@ export function DashboardStateCard({
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    width: "100%",
-    borderRadius: dashboardTokens.radius.hero,
+  backdrop: { ...StyleSheet.absoluteFillObject, overflow: "hidden" },
+  tileShadow: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  tileFace: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "#FFFFFF",
     overflow: "hidden",
     shadowColor: dashboardTokens.shadow.color,
-    shadowOpacity: dashboardTokens.shadow.opacity,
-    shadowRadius: dashboardTokens.shadow.radius,
+    shadowOpacity: 0.18,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
-  heroImage: {
+  tileImage: {
     width: "100%",
     height: "100%",
-    objectFit: "cover",
-    borderRadius: dashboardTokens.radius.hero,
+    transform: [{ scale: COVER_SCALE }],
   },
-  heroInner: { flexDirection: "row", width: "100%" },
-  heroCopy: {
-    minWidth: 0,
-    paddingLeft: 17,
-    paddingTop: 16,
-    paddingBottom: 16,
-    paddingRight: 4,
-    alignItems: "flex-start",
+  wideTileImage: {
+    transform: [{ scaleX: WIDE_COVER_SCALE_X }, { scaleY: COVER_SCALE }],
   },
-  heroCopyDense: { paddingLeft: 10, paddingTop: 8, paddingBottom: 8 },
-  heroArt: {
-    minWidth: 0,
-    alignSelf: "stretch",
-    overflow: "hidden",
-    justifyContent: "flex-end",
-    alignItems: "flex-end",
-  },
-  heroBadge: {
-    maxWidth: "100%",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: 12,
-    backgroundColor: "#FFFFFFE8",
-    marginBottom: 7,
-  },
-  heroButton: {
-    minHeight: 46,
-    flexDirection: "row",
+  fillImage: { width: "100%", height: "100%" },
+  mutedButtonArt: { opacity: 0.66 },
+  muteOverlay: {
+    ...StyleSheet.absoluteFillObject,
     alignItems: "center",
     justifyContent: "center",
-    gap: 7,
-    paddingHorizontal: 13,
-    paddingVertical: 10,
-    borderRadius: 15,
-    backgroundColor: colors.purple,
-    marginTop: 13,
-    shadowColor: "#4E1CB4",
-    shadowOpacity: 0.28,
-    shadowRadius: 5,
-    elevation: 3,
   },
-  heroButtonDense: { minHeight: 38, paddingHorizontal: 8, paddingVertical: 6, marginTop: 5 },
-  heroMascot: { marginRight: 4, marginBottom: -2 },
-  pathCard: {
-    width: "100%",
-    minHeight: 118,
-    borderRadius: dashboardTokens.radius.card,
-    paddingHorizontal: 11,
-    paddingVertical: 10,
+  muteSlash: {
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: "#FFFFFF",
     borderWidth: 1,
-    borderColor: "#FFFFFF",
-    shadowColor: dashboardTokens.shadow.color,
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 2,
-    overflow: "hidden",
-  },
-  pathCardCompact: { minHeight: 130, height: 130, paddingHorizontal: 10, paddingVertical: 7 },
-  pathCardDense: { minHeight: 76, height: 76, paddingHorizontal: 9, paddingVertical: 6 },
-  pathInner: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 9,
-  },
-  pathInnerCompact: { flexDirection: "column", alignItems: "stretch", gap: 2 },
-  pathInnerDense: { flexDirection: "row", alignItems: "center", gap: 8 },
-  denseIcon: { width: 35, height: 35, flexShrink: 0 },
-  compactArtRow: {
-    height: 57,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  compactIcon: { width: 39, height: 39 },
-  compactMascot: { width: 66, height: 62 },
-  compactCopy: { flex: 1, minWidth: 0, justifyContent: "center" },
-  pathIcon: {
-    width: 54,
-    height: 54,
-    flexShrink: 0,
-    borderRadius: 27,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FFFFFFC7",
-  },
-  pathIconImage: { width: 48, height: 48 },
-  pathCopy: { flex: 1, minWidth: 0, justifyContent: "center" },
-  pathMascotFrame: {
-    flexShrink: 0,
-    alignSelf: "stretch",
-    overflow: "hidden",
-    alignItems: "center",
-    justifyContent: "flex-end",
-  },
-  pathMascot: { marginBottom: -7 },
-  pathArrow: {
-    width: 44,
-    height: 44,
-    flexShrink: 0,
-    borderRadius: 22,
-    backgroundColor: colors.navy,
-    justifyContent: "center",
-    alignItems: "center",
+    borderColor: "#174182",
+    transform: [{ rotate: "-45deg" }],
   },
   stateCard: {
     width: "100%",

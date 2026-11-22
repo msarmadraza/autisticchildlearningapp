@@ -1,0 +1,5 @@
+<resources>
+  <!-- Android 15+ supplies edge-to-edge without deprecated colour attributes. -->
+  <style name="AppTheme" parent="AppThemeBase" />
+  <style name="Theme.FullScreenDialog" parent="AppReactDialogBase" />
+</resources>
