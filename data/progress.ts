@@ -13,6 +13,8 @@ export const initialProgress: Progress = {
   motion: true,
   dailyGoal: 5,
   activeDates: [],
+  reviewPromptCount: 0,
+  reviewPromptedDay: null,
 };
 export const stickerOrder = [
   "flower",
@@ -90,5 +92,15 @@ export function restoreProgress(value: unknown): Progress {
           ),
         ]
       : [],
+    reviewPromptCount:
+      typeof p.reviewPromptCount === "number" &&
+      Number.isFinite(p.reviewPromptCount)
+        ? Math.max(0, Math.floor(p.reviewPromptCount))
+        : 0,
+    reviewPromptedDay:
+      typeof p.reviewPromptedDay === "string" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(p.reviewPromptedDay)
+        ? p.reviewPromptedDay
+        : null,
   };
 }

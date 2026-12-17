@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44" role="img" aria-labelledby="rate-title">
+  <title id="rate-title">Rate this app</title>
+  <defs>
+    <linearGradient id="rate-face" x2="0" y2="1">
+      <stop stop-color="#FFB63F"/>
+      <stop offset=".55" stop-color="#F28A1B"/>
+      <stop offset="1" stop-color="#D96E0C"/>
+    </linearGradient>
+  </defs>
+  <rect x="2.5" y="4.5" width="39" height="37.5" rx="13" fill="#55260A" opacity=".22"/>
+  <rect x="3" y="2" width="38" height="38" rx="12" fill="#9C4A07" stroke="#6E340A" stroke-width="1.65"/>
+  <rect x="4.5" y="3.5" width="35" height="33" rx="10.5" fill="url(#rate-face)"/>
+  <path d="M8 11.7a7 7 0 0 1 6.5-5.2h6.8" fill="none" stroke="#FFF1CF" stroke-opacity=".64" stroke-width="1.45" stroke-linecap="round"/>
+  <path d="M22 11.4 24.65 18.16 31.89 18.59 26.28 23.19 28.11 30.21 22 26.3 15.89 30.21 17.72 23.19 12.11 18.59 19.35 18.16Z" fill="#FFF8E4" stroke="#B4560A" stroke-width="1.15" stroke-linejoin="round"/>
+</svg>

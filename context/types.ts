@@ -30,6 +30,8 @@ export type Progress = {
   motion: boolean;
   dailyGoal: number;
   activeDates: string[];
+  reviewPromptCount: number;
+  reviewPromptedDay: string | null;
 };
 export type AppContextValue = {
   route: Route;

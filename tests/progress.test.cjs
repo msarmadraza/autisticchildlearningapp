@@ -26,6 +26,8 @@ test("fresh and reset defaults start a clean, private, un-onboarded journey", ()
     motion: true,
     dailyGoal: 5,
     activeDates: [],
+    reviewPromptCount: 0,
+    reviewPromptedDay: null,
   });
   assert.deepEqual(restoreProgress(null), initialProgress);
   assert.deepEqual(restoreProgress(undefined), initialProgress);
@@ -133,6 +135,8 @@ test("restoration preserves valid settings and finite progress while removing du
     completed: ["lesson-colors", "game-memory"],
     stickers: ["flower", "butterfly"],
     activeDates: ["2026-09-07", "2026-09-08"],
+    reviewPromptCount: 0,
+    reviewPromptedDay: null,
   });
   assert.equal(saved.completed.length, 3);
   assert.notEqual(restored.completed, saved.completed);

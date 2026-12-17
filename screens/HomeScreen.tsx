@@ -12,6 +12,7 @@ import {
 import { useApp } from "../context/AppContext";
 import { RouteName } from "../context/types";
 import { dashboardTokens } from "../theme";
+import { openStoreListing } from "../components/app-review";
 
 type WinterPath = WinterTileItem & { route: RouteName; params?: Record<string, any> };
 
@@ -24,6 +25,10 @@ const MASCOT_COLUMN_RATIO = 0.58;
 const MASCOT_GAP_RATIO = 0.15;
 const GRID_TOP_PADDING = 8;
 const MAX_TILE_SIZE = 232;
+// Footer action row: For Parents (336/132 wide) plus rate, sound and rewards,
+// each one actionSize square. Gaps are 10 inside each group and 8 between them.
+const ACTION_ROW_UNITS = 336 / 132 + 3;
+const ACTION_ROW_GAPS = 28;
 
 const winterTiles: WinterPath[] = [
   {
@@ -104,9 +109,6 @@ export default function HomeScreen() {
   const horizontalPadding =
     width < dashboardTokens.breakpoint.narrow ? 14 : width < 500 ? 20 : 32;
   const wordmarkWidth = Math.round(Math.min(360, width * 0.72, height * 0.61));
-  const actionSize = Math.round(
-    Math.max(dashboardTokens.size.touch, Math.min(64, width * 0.15, height * 0.14)),
-  );
   const gridBottomPadding = height < 500 ? 12 : 30;
   const showMascot = contentWidth >= (width > height ? 380 : 460);
   const mascotWidthRatio = showMascot
@@ -129,6 +131,22 @@ export default function HomeScreen() {
   const mascotColumnWidth = Math.floor(mascotSize * MASCOT_COLUMN_RATIO);
   const mascotGap = showMascot ? Math.floor(tileUnit * MASCOT_GAP_RATIO) : 0;
   const blockWidth = gridContentWidth + (showMascot ? mascotColumnWidth + mascotGap : 0);
+  // The footer carries the wide For Parents button plus three square controls,
+  // so size them against the row they share. Without this the fourth control
+  // wraps the row onto two lines on a narrow phone. Touch size still wins if
+  // the row is too tight for even that — wrapping beats an untappable button.
+  const actionRowWidth = blockWidth || width - horizontalPadding * 2;
+  const actionSize = Math.round(
+    Math.max(
+      dashboardTokens.size.touch,
+      Math.min(
+        64,
+        width * 0.15,
+        height * 0.14,
+        (actionRowWidth - ACTION_ROW_GAPS) / ACTION_ROW_UNITS,
+      ),
+    ),
+  );
 
   return (
     <View style={styles.screen}>
@@ -180,13 +198,24 @@ export default function HomeScreen() {
           testID="dashboard-action-row"
           style={[styles.actionRow, contentWidth > 0 && { maxWidth: blockWidth }]}
         >
-          <WinterArtButton
-            testID="parent-corner-button"
-            control="parents"
-            label="For Parents"
-            size={actionSize}
-            onPress={() => navigate("parents")}
-          />
+          <View style={styles.actionRowLeft}>
+            <WinterArtButton
+              testID="parent-corner-button"
+              control="parents"
+              label="For Parents"
+              size={actionSize}
+              onPress={() => navigate("parents")}
+            />
+            <WinterArtButton
+              testID="rate-app-button"
+              control="rate"
+              label="Rate this app"
+              size={actionSize}
+              onPress={() => {
+                void openStoreListing();
+              }}
+            />
+          </View>
           <View style={styles.actionRowRight}>
             <WinterArtButton
               testID="sound-toggle-button"
@@ -227,6 +256,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 8,
   },
+  actionRowLeft: { flexDirection: "row", alignItems: "center", gap: 10 },
   actionRowRight: { flexDirection: "row", gap: 10 },
   content: {
     flex: 1,

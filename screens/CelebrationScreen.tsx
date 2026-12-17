@@ -16,6 +16,12 @@ import Picture from "../components/Picture";
 import { gameAudioSources } from "../data/game-audio-sources";
 import { useRecordedLessonAudio } from "../components/useRecordedLessonAudio";
 import { appAudio } from "../audio/app-audio";
+import {
+  REVIEW_PROMPT_DELAY_MS,
+  markReviewPrompted,
+  shouldRequestReview,
+} from "../data/app-review";
+import { requestInAppReview } from "../components/app-review";
 
 const gameCompletionAudio: Record<string, number> = {
   "game-balloon-pop": gameAudioSources.balloonPop.complete,
@@ -26,7 +32,7 @@ const gameCompletionAudio: Record<string, number> = {
 };
 
 export default function CelebrationScreen() {
-  const { route, progress, navigate } = useApp();
+  const { route, progress, navigate, updateProgress } = useApp();
   const params = route.params || {};
   const earned = typeof params.stars === "number" ? params.stars : 0;
   const sticker =
@@ -40,6 +46,21 @@ export default function CelebrationScreen() {
     activityId,
     160,
   );
+  // The one place the app asks to be rated on its own: a grown-up is looking at
+  // a finished activity, which is the only honest moment to ask. Gated hard in
+  // data/app-review.ts, fired once per celebration, and silent if Play declines.
+  useEffect(() => {
+    if (!shouldRequestReview(progress)) return;
+    const timer = setTimeout(() => {
+      void requestInAppReview().then((asked) => {
+        if (asked) updateProgress(markReviewPrompted(progress));
+      });
+    }, REVIEW_PROMPT_DELAY_MS);
+    return () => clearTimeout(timer);
+    // Deliberately mount-only: the decision is made once, on the progress as it
+    // stood when this celebration opened.
+  }, []);
+
   const rise = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     appAudio.play(params.levelUp ? "level-up" : "lesson-complete");

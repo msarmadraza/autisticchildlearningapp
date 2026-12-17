@@ -10,6 +10,7 @@ import {
 import { colors, dashboardTokens } from "../theme";
 import { useApp } from "../context/AppContext";
 import { Icon, Tap, TextLabel } from "./ui";
+import RateButtonArt from "./RateButtonArt";
 
 const WINTER_MASCOT = require("../assets/dashboard/winter-mascot-standee.webp");
 const WINTER_BACKGROUND = require("../assets/dashboard/winter-background.webp");
@@ -262,6 +263,11 @@ const dashboardButtonArt = {
     source: require("../assets/dashboard/ui-3d/gift-button.png"),
     aspectRatio: 1,
   },
+  // Drawn rather than required: see RateButtonArt.
+  rate: {
+    source: null,
+    aspectRatio: 1,
+  },
 } as const;
 
 export function WinterArtButton({
@@ -288,12 +294,16 @@ export function WinterArtButton({
       onPress={onPress}
       style={{ width: size * aspectRatio, height: size }}
     >
-      <Image
-        source={source}
-        accessible={false}
-        resizeMode="contain"
-        style={[styles.fillImage, muted && styles.mutedButtonArt]}
-      />
+      {source ? (
+        <Image
+          source={source}
+          accessible={false}
+          resizeMode="contain"
+          style={[styles.fillImage, muted && styles.mutedButtonArt]}
+        />
+      ) : (
+        <RateButtonArt size={size} />
+      )}
       {muted && (
         <View pointerEvents="none" style={styles.muteOverlay}>
           <View style={[styles.muteSlash, { width: size * 0.62 }]} />
