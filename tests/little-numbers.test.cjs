@@ -13,6 +13,10 @@ const {
 } = require("../data/little-numbers.ts");
 const { categories } = require("../data/learning.ts");
 
+const localRecordingsDirectory = path.join(__dirname, "../assets/little-numbers/audio");
+const localRecordingsPresent = fs.existsSync(localRecordingsDirectory)
+  && fs.readdirSync(localRecordingsDirectory, { recursive: true }).some((file) => file.endsWith(".wav"));
+
 test("counting lessons teach exactly one through ten with Urdu numerals and names", () => {
   assert.equal(
     categories.find((category) => category.id === "numbers").items,
@@ -108,7 +112,8 @@ test("recorded count timings advance one object at each spoken number", () => {
   assert.equal(countedNumberAtTime(0, Number.NaN), 0);
 });
 
-test("number narration uses native Urdu contextual clips with count markers after the invitation", () => {
+test("number narration uses native Urdu contextual clips with count markers after the invitation",
+  { skip: !localRecordingsPresent && "Local recordings are absent" }, () => {
   const { lessons } = require("../scripts/number-audio-lessons.cjs");
   const root = path.join(__dirname, "..");
   const sources = fs.readFileSync(path.join(root, "data", "little-number-audio-sources.ts"), "utf8");

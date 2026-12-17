@@ -26,3 +26,21 @@ artifacts/play-console/
 *.pfx
 *.pem
 *.key
+
+# Local recordings and generated delivery artifacts.
+*.mp3
+*.wav
+*.ogg
+*.m4a
+*.aac
+*.flac
+*.opus
+*.aif
+*.aiff
+*.wma
+*.mp4
+*.zip
+/artifacts/body-web/
+/artifacts/days-web/
+/artifacts/months-web/
+/artifacts/demo-video-2026-10-18/

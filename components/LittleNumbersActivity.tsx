@@ -68,7 +68,7 @@ export default function LittleNumbersActivity({
     player.pause();
     setCounted(0);
     player.replace(numberAudioSources[index]);
-    if (progress.sound) playAudioSafely(player);
+    if (progress.sound && numberAudioSources[index] != null) playAudioSafely(player);
   }, [index, player, progress.sound]);
   const lastCount = useRef(0);
   useEffect(() => {
@@ -94,7 +94,7 @@ export default function LittleNumbersActivity({
     setCounted((previous) => (previous >= item.value ? 1 : previous + 1));
   const playNarration = async () => {
     appAudio.play("replay");
-    if (!progress.sound) {
+    if (!progress.sound || numberAudioSources[index] == null) {
       countNext();
       return;
     }

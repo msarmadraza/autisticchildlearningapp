@@ -4,7 +4,11 @@ const root=path.resolve(__dirname,'..');
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'data/runtime-audio-compression.json'),'utf8'));
 const hash=buffer=>crypto.createHash('sha256').update(buffer).digest('hex');
 
-test('compressed audio preserves every master and references the verified encoded bytes',()=>{
+const localRecordingsPresent = manifest.entries.some(({master, packaged}) =>
+  fs.existsSync(path.join(root, master)) || fs.existsSync(path.join(root, packaged)));
+
+test('compressed audio preserves every master and references the verified encoded bytes',
+  { skip: !localRecordingsPresent && 'Local recordings are absent' },()=>{
   assert.equal(manifest.entries.length,249);
   assert.equal(new Set(manifest.entries.map(item=>item.master)).size,249);
   for(const item of manifest.entries) {

@@ -13,7 +13,12 @@ const {
 
 const root = path.join(__dirname, "..");
 
-test("every remaining Learn item has a substantial Devi recording and alignment", () => {
+const localRecordingsDirectory = path.join(__dirname, "../assets/learn-audio");
+const localRecordingsPresent = fs.existsSync(localRecordingsDirectory)
+  && fs.readdirSync(localRecordingsDirectory, { recursive: true }).some((file) => file.endsWith(".wav"));
+
+test("every remaining Learn item has a substantial Devi recording and alignment",
+  { skip: !localRecordingsPresent && "Local recordings are absent" }, () => {
   assert.equal(lessons.length, 96);
   assert.deepEqual(
     Object.fromEntries(
@@ -66,7 +71,8 @@ test("month narration uses one stable native Urdu voice pattern", () => {
   }
 });
 
-test("body cards use native Urdu clips extracted after the spoken introduction", () => {
+test("body cards use native Urdu clips extracted after the spoken introduction",
+  { skip: !localRecordingsPresent && "Local recordings are absent" }, () => {
   const { littleBody } = require("../data/little-body.ts");
   const body = lessons.filter((lesson) => lesson.category === "body");
   assert.deepEqual(body.map((lesson) => lesson.id), littleBody.map((item) => item.id));
@@ -116,7 +122,8 @@ test("letter and word visuals follow recorded character timestamps", () => {
   }
 });
 
-test("every non-number Learn clip is native Urdu and follows the context-first recording method", () => {
+test("every non-number Learn clip is native Urdu and follows the context-first recording method",
+  { skip: !localRecordingsPresent && "Local recordings are absent" }, () => {
   const sourceMap = fs.readFileSync(path.join(root, "data", "learn-audio-sources.ts"), "utf8");
   for (const lesson of lessons) {
     assert.doesNotMatch(lesson.text, /[A-Za-z]/, `${lesson.category}/${lesson.id}`);

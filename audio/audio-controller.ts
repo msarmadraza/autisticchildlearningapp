@@ -18,9 +18,9 @@ const feedback = new Set<SoundEffectId>([
 /** Owns bounded, reusable players. Invalidated seeks cannot restart muted or exited audio. */
 export function createAudioController(
   makePlayer: (source: number) => AudioPort,
-  sources: Record<SoundEffectId, number>,
+  sources: Record<SoundEffectId, number | null>,
   options: Options,
-  musicSource: number,
+  musicSource: number | null,
   requiresGesture = false,
 ) {
   const entries = new Map<string, Entry>();
@@ -61,7 +61,7 @@ export function createAudioController(
     }
   };
   const syncMusic = () => {
-    if (!allowed() || !dashboard) { stop("music"); return; }
+    if (musicSource == null || !allowed() || !dashboard) { stop("music"); return; }
     const value = entry("music", musicSource);
     value.player.loop = true;
     value.player.volume = voices.size ? 0.15 : 0.65;
@@ -75,7 +75,8 @@ export function createAudioController(
   };
   return {
     play(id: SoundEffectId) {
-      if (!allowed() || (id === "pencil-loop" && voices.size)) return;
+      const source = sources[id];
+      if (source == null || !allowed() || (id === "pencil-loop" && voices.size)) return;
       const now = Date.now();
       if (feedback.has(id) && now < levelUntil && id !== "level-up") return;
       if (id === "level-up") levelUntil = now + 1050;
@@ -85,7 +86,7 @@ export function createAudioController(
       const previous = lanes.get(lane);
       if (previous && previous !== id) stop(previous);
       lanes.set(lane, id);
-      const value = entry(id, sources[id]);
+      const value = entry(id, source);
       value.player.loop = options[id].loop;
       value.player.volume = options[id].volume * (voices.size ? 0.3 : 1);
       // Repeated pointer-move events must not restart a pencil loop.

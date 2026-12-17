@@ -4,7 +4,7 @@ A complete, locally powered React Native + Expo frontend for ages 2–6. Bhalu, 
 
 ## Repository contents
 
-The repository includes the complete app source, Android project, local fonts and illustrations, recorded lessons, poems, music, sound effects, original asset files, tests, and development scripts. The audio and images needed to run the app are checked in under `assets/`; no separate media download is required.
+The repository includes the app source, Android project, local fonts and illustrations, tests and development scripts. Audio recordings, generated web exports, demo video files and asset archives are kept outside the current Git tree. The visual lessons, tracing, games and local progress run from a clean checkout. Lesson narration, music, effects and recorded poems are silent until the corresponding recordings are restored locally at their original paths under assets/. Hosted story videos use their existing online URLs.
 
 Install dependencies after cloning with `npm ci`. Generated exports in `output/`, installed dependencies, build caches, old release mappings, local account screenshots, and private credentials or release signing keys are excluded. For a signed Android release, supply your own private `android/keystore.properties` using `android/keystore.properties.example` as a guide.
 
@@ -52,7 +52,7 @@ Tracing and all eight lessons use a full-screen landscape layout. Tracing has a 
 
 **Intentionally absent:** microphone recording, pronunciation recognition, accounts, cloud syncing, purchases, analytics, push notifications and remote backend APIs. The app's data layer is local-first: progress, settings and rewards are persisted through AsyncStorage without an account. Speaking practice never pretends to listen or score. Age is a saved profile preference; these starter activities currently share the same curriculum. Sharing opens a text message; the illustrated milestone card can be screenshotted.
 
-Fonts and illustrations are packaged locally; the running app makes no third-party data calls. The development server is required when using Expo Go. Standalone builds package the local content.
+Fonts and illustrations are packaged locally. Story videos require a connection to hosted media. Expo Go requires the development server. Standalone builds package the local content available at build time. Media integrity tests are skipped in a checkout without the local recordings.
 
 Completed activities earn stars and one new garden sticker; replaying does not inflate rewards. No reward is lost for missing a day. Progress is device-specific. Parent corner → Reset progress returns to first-run onboarding.
 
